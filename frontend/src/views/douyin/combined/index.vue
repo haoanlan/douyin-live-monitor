@@ -1860,7 +1860,8 @@
     align-items: center;
     gap: 12px;
     padding: 12px 0 10px;
-    background: var(--default-box-color);
+    /* 不要白底：底栏在 flex 流里，列表不会从它下面透出来，直接跟页面底色一致 */
+    background: transparent;
     border-top: 1px solid var(--art-card-border);
     overflow: hidden;
   }
