@@ -62,20 +62,21 @@
                 style="width: 120px; height: 20px; vertical-align: middle"
               />
             </div>
-            <div class="mt-2 max-w-2xl text-sm leading-7">
-              <div>
-                <el-skeleton-item
-                  variant="text"
-                  style="width: 92%; height: 13px; vertical-align: middle"
-                />
-              </div>
-              <div>
-                <el-skeleton-item
-                  variant="text"
-                  style="width: 64%; height: 13px; vertical-align: middle"
-                />
-              </div>
-            </div>
+            <!--
+              正文骨架：原来画两条固定 13px 的条（占两行 = 56px），
+              而真实这句在 max-w-2xl（672px）下只有一行（28px）——
+              骨架比内容高 28px，数据到位时整卡变矮，用户反馈"骨架比实际高"。
+              改成用真实文案做「文字形状的灰块」：文字透明、背景铺骨架色，
+              行数随宽度自动与真实一致（窄屏换两行也跟着变），高度零误差。
+            -->
+            <p class="mt-2 max-w-2xl text-sm leading-7">
+              <span
+                class="select-none text-transparent"
+                style="background: var(--el-skeleton-color, #e9ecef); border-radius: 3px"
+                aria-hidden="true"
+                >聚合 Go 抓取代理、监控脚本与各房间 WebSocket 连接的健康状态，用于快速判断当前是否在正常采集。</span
+              >
+            </p>
           </div>
           <div class="dy-action-row flex flex-wrap items-center gap-3">
             <el-skeleton-item
