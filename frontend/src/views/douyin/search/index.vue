@@ -1,8 +1,11 @@
 <!-- 信息查询（原「匿名查询」）—— 按总览页卡片风格重做 -->
 <template>
-  <div class="douyin-page dy-stagger p-4">
+  <!-- art-full-height：由 useLayoutHeight 写入 --art-full-height（内容区剩余高度），
+       配合 flex column 让下面的引导卡用 flex-1 吃掉剩余空间，
+       不再靠 100dvh - 220px 硬算（估小了溢出一点、估大了留白）。 -->
+  <div class="douyin-page dy-stagger art-full-height p-4">
     <!-- 顶部工具条 -->
-    <div class="art-card dy-toolbar mb-5 flex items-center justify-between gap-4 flex-wrap">
+    <div class="art-card dy-toolbar mb-5 shrink-0 flex items-center justify-between gap-4 flex-wrap">
       <!--
         左侧标题块：标题 + 结果汇总（「N 个匹配用户」+ ⓘ）同一行。
         汇总原来有「匹配用户 / 参与场次 / 累计钻石」三段、且独占一整行（basis-full）——
@@ -950,9 +953,11 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    /* 顶部实际占位：顶栏 + tab 栏 + 页面 p-4 + 工具条卡(mb-5) ≈ 220px，
-       原来按 330px 估算，卡片比可用区域矮 100px 左右，下方留一条空白。 */
-    min-height: clamp(420px, calc(100dvh - 220px), 1000px);
+    /* 父级 .art-full-height 已给出确定高度，这里只负责吃掉工具条之外的剩余空间。
+       不要再用 100dvh - Npx 硬算：估小了卡片比可用区域高、页面永远能滚一点；
+       估大了又留一条空白（用户两次反馈的就是这两个方向）。 */
+    flex: 1 1 auto;
+    min-height: 320px;
   }
 
   .dy-search-guide {
