@@ -240,7 +240,7 @@
           -->
           <!-- 同形骨架：与真实 .dy-rank-row 一致（24 名次 + 32 头像 + 名字 + 数值），5 行 = Top 5 -->
           <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4">
-            <div v-for="i in 5" :key="i" class="flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2">
+            <div v-for="i in 5" :key="i" class="dy-rank-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2">
               <el-skeleton-item variant="text" style="width: 24px; height: 24px; border-radius: 6px" />
               <el-skeleton-item variant="circle" style="width: 32px; height: 32px" />
               <el-skeleton-item variant="text" style="flex: 1; height: 14px" />
@@ -279,7 +279,7 @@
           </div>
           <!-- 同形骨架：与真实 .dy-rank-row 一致（24 名次 + 32 头像 + 名字 + 数值），5 行 = Top 5 -->
           <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4">
-            <div v-for="i in 5" :key="i" class="flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2">
+            <div v-for="i in 5" :key="i" class="dy-rank-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2">
               <el-skeleton-item variant="text" style="width: 24px; height: 24px; border-radius: 6px" />
               <el-skeleton-item variant="circle" style="width: 32px; height: 32px" />
               <el-skeleton-item variant="text" style="flex: 1; height: 14px" />
@@ -326,15 +326,27 @@
       </div>
       <!-- 同形骨架：真实是「最新 8 场」的两行布局，这里也画 8 行，加载完不跳高度 -->
       <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4">
-        <div v-for="i in 8" :key="i" class="rounded-xl bg-g-100/50 px-3 py-2.5">
+        <!--
+          与真实 .recent-row 同形：第一行 34px 头像 + 标题/主播两行文字 + 时间 + 箭头，
+          第二行 border-t 分隔后的指标。原来这里只画了 3 条 14px 文本条，
+          每行比真实矮 33px，8 行差 264px —— 用户说的"骨架没占满"就是这个。
+        -->
+        <div v-for="i in 8" :key="i" class="recent-row rounded-xl bg-g-100/50 px-3 py-2.5">
           <div class="flex items-center gap-3">
-            <el-skeleton-item variant="text" style="width: 88px; height: 14px" />
-            <el-skeleton-item variant="text" style="flex: 1; height: 14px" />
-            <el-skeleton-item variant="text" style="width: 56px; height: 14px" />
+            <el-avatar :size="34" class="shrink-0">
+              <el-skeleton-item variant="circle" style="width: 100%; height: 100%" />
+            </el-avatar>
+            <div class="flex-1 min-w-0">
+              <el-skeleton-item variant="text" style="width: 62%; height: 14px" />
+              <el-skeleton-item variant="text" style="width: 36%; height: 12px; margin-top: 4px" />
+            </div>
+            <el-skeleton-item variant="text" style="width: 56px; height: 12px" />
+            <ArtSvgIcon icon="ri:arrow-right-s-line" class="text-base text-g-400 shrink-0" />
           </div>
-          <div class="mt-2 flex items-center gap-3">
-            <el-skeleton-item variant="text" style="width: 120px; height: 12px" />
-            <el-skeleton-item variant="text" style="width: 160px; height: 12px" />
+          <div class="flex items-center gap-4 mt-2 pt-2 border-t border-g-100/80 text-xs text-g-600 flex-wrap">
+            <el-skeleton-item variant="text" style="width: 72px; height: 12px" />
+            <el-skeleton-item variant="text" style="width: 56px; height: 12px" />
+            <el-skeleton-item variant="text" style="width: 64px; height: 12px" />
           </div>
         </div>
       </div>
