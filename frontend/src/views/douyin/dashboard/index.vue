@@ -522,8 +522,17 @@ import { consumeDataDirty } from '@/utils/data-freshness'
    * 90 秒里丢一次就报 —— 用户反馈"1 分钟就提醒"（90s 被格式化成"1 分钟前"）。
    * 改成 300 秒：真的停更 5 分钟才提示，偶发抖动不打扰。
    */
+  /**
+   * 当前是否有直播中的场次。
+   * 没有直播时数据本来就不动（没人送礼物、没人发弹幕），
+   * 拿"多久没更新"去报警只会误报 —— 用户反馈过"都没在录制还弹数据过期"。
+   */
+  const isLiveNow = computed(() => Number(overview.value?.summary?.live_sessions || 0) > 0)
+
   const overviewStale = computed(
-    () => Boolean(overviewError.value) || (overviewStaleSeconds.value > 300 && lastOverviewAt.value !== null)
+    () =>
+      Boolean(overviewError.value) ||
+      (isLiveNow.value && overviewStaleSeconds.value > 300 && lastOverviewAt.value !== null)
   )
 
   /**
@@ -606,6 +615,19 @@ import { consumeDataDirty } from '@/utils/data-freshness'
    * 所以：状态失败时不再弹"状态数据已停止更新"；总览失败时不再弹"总览不是最新"。
    */
 
+  /** 连接恢复（两个 error 都清空）→ 关掉之前挂着的那条，避免和后续提示叠在一起 */
+  watch(
+    () => Boolean(statusError.value || overviewError.value),
+    (failing) => {
+      if (failing) return
+      openNotices.get('conn')?.close()
+      openNotices.delete('conn')
+      notifiedKeys.forEach((k) => {
+        if (k.startsWith('conn:')) notifiedKeys.delete(k)
+      })
+    }
+  )
+
   /** 连接异常/加载失败 → 弹窗（带「重试」按钮） */
   watch(
     () => connAlert.value,
@@ -632,7 +654,8 @@ import { consumeDataDirty } from '@/utils/data-freshness'
 
   /** 状态数据久未刷新 → 弹窗（连接异常时已由 connAlert 说明，避免重复） */
   watch(
-    () => (lastStatusAt.value && staleSeconds.value > 180 ? lastStatusAt.value : null),
+    () =>
+      lastStatusAt.value && staleSeconds.value > 180 && isLiveNow.value ? lastStatusAt.value : null,
     (v) => {
       if (!v || statusError.value || document.hidden) return
       notifyOnce('stale', `stale:${v}`, {
