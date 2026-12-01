@@ -1853,8 +1853,9 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: flex-end;
-    /* 固定占位：页码从「1 / 1」变成「8 / 32」时宽度不变，浮条不会左右挪 */
-    min-width: 112px;
+    /* 固定占位：24(‹) + 4 + 34(输入) + 4 + 40(/ 32) + 4 + 24(›) = 134
+       —— 加载中与加载后同宽，浮条不再左右挪 */
+    min-width: 134px;
     gap: 4px;
   }
 
@@ -1903,10 +1904,14 @@
   }
 
   .combined-pagetotal {
+    /* 固定 40px：「/ 1」和「/ 32」占同样宽度，浮条宽度不随页数变化 */
+    display: inline-block;
+    width: 40px;
     font-size: 12px;
     color: var(--dy-text-muted);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    text-align: left;
   }
 
   .combined-floatbar__sep {
