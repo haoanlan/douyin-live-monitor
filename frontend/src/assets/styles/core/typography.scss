@@ -6,14 +6,15 @@
  * 同一套 12px 布局在不同机器上气口不一致，这是「随手拼的感觉」最大的一处来源。
  *
  * 这里只做三件事，不动任何尺寸和布局：
- *   1. 显式字体栈（中文优先；不引外部字体，避免首屏字体闪烁）
+ *   1. 显式字体栈：首位 MiSans（小米，免费商用），本地托管的分片 woff2，
+ *      按 unicode-range 按需下载；系统字体做兜底
  *   2. 数字统一 tabular-nums（排名 / 金额 / 时长不再左右跳）
  *   3. 打开字形抗锯齿（仅 macOS 生效，Windows 自动忽略）
  */
 
 :root {
   --font-sans:
-    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'MiSans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
     'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei',
     'Source Han Sans SC', 'Noto Sans CJK SC', sans-serif;
 }
