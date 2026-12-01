@@ -214,10 +214,16 @@
         翻页放进浮条：场次一页 15 个（一屏 5 行 × 3 列），翻页动作和「查看合并」
         都在同一个手能碰到的地方，不用滚回列表底部再找分页器。
       -->
-      <span v-if="total > pageSize" class="combined-floatbar__pager">
+      <!--
+        分页区**始终渲染**（不只 total 已知时）：
+        原来 v-if="total > pageSize"，浮条是居中定位（left:50% + translateX），
+        数据一到分页出现、宽度凭空多出 110px，浮条会左右挪一下（用户反馈"位置变动"）。
+        现在加载中就显示「‹ 1 / 1 ›」（按钮禁用），宽度一开始就是最终宽度。
+      -->
+      <span class="combined-floatbar__pager">
         <button
           class="combined-pagebtn"
-          :disabled="page <= 1"
+          :disabled="page <= 1 || total <= pageSize"
           aria-label="上一页"
           @click="onPageChange(page - 1)"
         >
@@ -226,6 +232,7 @@
         <input
           v-model.number="jumpInput"
           class="combined-pageinput"
+          :disabled="total <= pageSize"
           :aria-label="`当前第 ${page} 页，共 ${totalPages} 页，输入页码跳转`"
           @keyup.enter="jumpTo"
           @blur="jumpTo"
@@ -240,7 +247,7 @@
           ›
         </button>
       </span>
-      <span v-if="total > pageSize" class="combined-floatbar__sep" />
+      <span class="combined-floatbar__sep" />
       <span class="combined-floatbar__count">
         已选 <b>{{ selectedIds.size }}</b> 场
         <span v-if="selectedIds.size === 1" class="combined-floatbar__hint">再选 1 场可合并</span>
@@ -1845,6 +1852,9 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
+    justify-content: flex-end;
+    /* 固定占位：页码从「1 / 1」变成「8 / 32」时宽度不变，浮条不会左右挪 */
+    min-width: 112px;
     gap: 4px;
   }
 
