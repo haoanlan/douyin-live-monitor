@@ -616,7 +616,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, onActivated, onMounted, ref, watch } from 'vue'
+  import { computed, nextTick, onActivated, onMounted, onUnmounted, ref, watch } from 'vue'
   import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
   import {
@@ -692,7 +692,39 @@
   const items = ref<SessionItem[]>([])
   const total = ref(0)
   const page = ref(1)
+  /*
+   * 每页条数 = 列表区实际能放下几张（行 × 列），不是写死的 15。
+   * 15 只是 1920×1080 下的结果：窗口更大能放更多，缩小要跟着减，
+   * 否则卡片要么撑不满、要么被拉成异常高度（用户反馈）。
+   */
   const pageSize = ref(15)
+
+  /** 卡片高 + 行间距（与 .combined-list 的 grid-auto-rows / gap 保持一致） */
+  const CARD_BLOCK = 80 + 8
+
+  /** 按列表区实际尺寸算一页能放几张 */
+  function computePageSize(): number {
+    const el = listEl.value
+    if (!el) return pageSize.value
+    const list = el.querySelector('.combined-list') as HTMLElement | null
+    // 列数：grid-template-columns 展开后有几段就是几列（CSS auto-fill 已算好）
+    const cols = list
+      ? getComputedStyle(list).gridTemplateColumns.split(' ').filter(Boolean).length
+      : 1
+    const rows = Math.max(1, Math.floor((el.clientHeight + 8) / CARD_BLOCK))
+    return Math.max(1, rows * Math.max(1, cols))
+  }
+
+  let sizeTimer: ReturnType<typeof setTimeout> | null = null
+
+  /** 尺寸变了就重算并回到第一页（防抖，避免拖窗口时狂发请求） */
+  function syncPageSize() {
+    const next = computePageSize()
+    if (next === pageSize.value) return
+    pageSize.value = next
+    if (sizeTimer) clearTimeout(sizeTimer)
+    sizeTimer = setTimeout(() => refresh(1), 180)
+  }
   /*
    * 已选场次的元数据（跨页累积）。
    * 翻页后当前页不再包含之前勾的场次，合并弹窗里的「包含场次」chips 仍需它们的
@@ -1191,6 +1223,16 @@
   let activatedOnce = false
   onMounted(() => {
     refresh()
+    // 列表区尺寸变化（改窗口 / 侧边栏折叠 / 移动端转屏）都重算每页条数
+    nextTick(() => {
+      syncPageSize()
+      const el = listEl.value
+      if (el && typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => syncPageSize())
+        ro.observe(el)
+        onUnmounted(() => ro.disconnect())
+      }
+    })
   })
   onActivated(() => {
     if (!activatedOnce) {
@@ -1308,15 +1350,12 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     /*
-     * 一页 15 条（5 行 × 3 列）要正好铺满内容区：
-     * 行高用 1fr 按可用高度均分（minmax 兜底 76px，窗口极小时才溢出滚动），
-     * 容器 height: 100% 让 15 条正好等于可用高度 —— 否则卡片是固定高，
-     * 15 条总会比可用高度差几十像素，多出来的那点就能滚动（用户反馈）。
+     * 行高固定 80px：一页放几张由 JS 按可用尺寸算（pageSize），
+     * 所以这里不能让 1fr 去拉伸 —— 只剩 4 条时会被拉成两行超高卡片（用户反馈的异常）。
      */
-    grid-auto-rows: minmax(76px, 1fr);
-    height: 100%;
+    grid-auto-rows: 80px;
     gap: 8px;
-    align-items: stretch;
+    align-items: start;
     padding: 0;
   }
 
@@ -1326,6 +1365,8 @@
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     gap: 6px 8px;
+    height: 80px;
+    box-sizing: border-box;
     align-content: space-between;
     align-items: start;
     padding: 8px 10px;
