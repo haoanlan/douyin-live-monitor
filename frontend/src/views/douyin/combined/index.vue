@@ -1,7 +1,7 @@
 <template>
-  <div class="douyin-page dy-stagger p-4">
+  <div class="douyin-page dy-stagger art-full-height flex flex-col">
     <!-- 顶栏（筛选行）：**始终渲染**，不放在数据分支里 —— 否则加载中它不存在、数据回来才整块出现（"闪现"）。 -->
-      <div class="art-card combined-filters mb-5">
+      <div class="art-card combined-filters mb-5 shrink-0">
         <div class="combined-filter-row">
           <div class="combined-filter-item combined-filter-item--select">
             <el-select
@@ -79,7 +79,7 @@
     <!--
       首屏骨架：与真实列表**同形**（一条条卡片、同样的网格列数），数据到达时不跳高度。
     -->
-    <div v-else-if="loading && !items.length" class="combined-list-zone mb-5">
+    <div v-else-if="loading && !items.length" class="combined-list-zone flex-1 min-h-0 overflow-y-auto">
       <div class="combined-list">
         <div v-for="i in 20" :key="i" class="combined-item combined-item--ghost">
           <el-skeleton-item variant="text" style="width: 14px; height: 14px" />
@@ -128,7 +128,7 @@
         场次列表：不要卡片外壳，也不要排序行 —— 永远按开始时间倒序（最近的播在最上面）。
         204 场本来就是这一页的主体，多一层卡面/工具条只是多一圈边。
       -->
-      <div class="combined-list-zone mb-5">
+      <div ref="listEl" class="combined-list-zone flex-1 min-h-0 overflow-y-auto">
         <div class="combined-list">
           <div
             v-for="row in filteredRows"
@@ -1146,10 +1146,13 @@
     if (p !== page.value) onPageChange(p)
   }
 
-  /** 翻页：重新请求该页；回到列表顶部（避免停在半空） */
+  /** 列表滚动容器（底栏在流内、列表自己滚，翻页后把它滚回顶部） */
+  const listEl = ref<HTMLElement | null>(null)
+
+  /** 翻页：重新请求该页；列表滚回顶部（避免停在半空） */
   function onPageChange(p: number) {
     refresh(p)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    listEl.value?.scrollTo({ top: 0 })
   }
 
   function toggle(id: number) {
@@ -1835,19 +1838,25 @@
    * 切页动画给页面容器加 transform 时会让它横向偏一下；拉伸定位后
    * 横向位置由左右边固定，动画怎么动都不会左右挪。
    */
+  /*
+   * 底栏**不是 fixed**：页面根节点 art-full-height + flex column，
+   * 列表区 flex-1 自己滚，底栏作为最后一个 flex 项永远贴在内容区底部。
+   * 用 fixed 时切页动画给页面容器加 transform，它会以容器为包含块，
+   * 动画结束又切回视口基准 —— 位置和宽度都会跳（换三种写法都绕不开）。
+   */
   .combined-floatbar {
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 25;
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 12px;
-    padding: 10px 20px;
+    padding: 10px 0 4px;
     background: var(--default-box-color);
     border-top: 1px solid var(--art-card-border);
-    box-shadow: 0 -2px 12px rgb(16 24 40 / 6%);
+    overflow: hidden;
+  }
+
+  .combined-floatbar > * {
+    flex-shrink: 0;
   }
 
   /* 紧凑翻页：‹ [8] / 32 ›，高度对齐浮条里的按钮 */
@@ -1925,8 +1934,12 @@
   }
 
   .combined-floatbar__count {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
     font-size: 13px;
     color: var(--art-gray-700);
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
@@ -1951,17 +1964,10 @@
    */
   @media (max-width: 640px) {
     .combined-floatbar {
-      /* 全宽贴底；右侧留 70px 给右下角 FAB（返回/回到顶部，right:14px bottom:18px） */
-      right: 0;
-      bottom: 0;
-      left: 0;
+      /* 在流内，不需要给 FAB 让位，只做两行排布 */
       flex-wrap: wrap;
       gap: 8px;
-      padding: 8px 70px calc(8px + env(safe-area-inset-bottom, 0px)) 12px;
-    }
-
-    .combined-list-zone {
-      padding-bottom: 104px;
+      padding: 8px 0 4px;
     }
 
     .combined-floatbar__sep {
@@ -1986,10 +1992,7 @@
     }
   }
 
-  /* 底栏占位：桌面 52px 高 + 余量 */
-  .combined-list-zone {
-    padding-bottom: 64px;
-  }
+
 
   .combined-pager {
     display: flex;
