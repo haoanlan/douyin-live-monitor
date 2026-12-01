@@ -1067,6 +1067,20 @@ async function insertGifts(sessionId, items) {
   // 确保 icon 列存在
   try { d.exec('ALTER TABLE gifts ADD COLUMN icon TEXT'); } catch(e) {}
   try { d.exec('ALTER TABLE gifts ADD COLUMN to_anchor_id TEXT'); } catch(e) {}
+  /*
+   * 全库 uid → secUid 映射：抖音所有 WS 消息里的 user 都带 (id, secUid, nickname)，
+   * 逐条记下来，星守护这类只给数字 anchorId 的消息就能直接查表换算成 secUid。
+   * 主播只要在任何被监控直播间出现过一次（收礼/弹幕/进场/串场）就能命中。
+   */
+  try {
+    d.exec(`CREATE TABLE IF NOT EXISTS user_id_map (
+      uid TEXT PRIMARY KEY,
+      sec_uid TEXT,
+      nickname TEXT,
+      web_rid TEXT,
+      updated_at INTEGER
+    )`);
+  } catch(e) {}
   const iconStmt = d.prepare('SELECT icon_url FROM gift_icons WHERE name = ?');
   const iconFuzzyStmt = d.prepare('SELECT icon_url FROM gift_icons WHERE REPLACE(REPLACE(name,\'邮轮\',\'游轮\'),\'游轮\',\'邮轮\') = ? OR name LIKE ?');
   const iconCheck = d.prepare('SELECT 1 FROM gift_icons WHERE name = ?');
