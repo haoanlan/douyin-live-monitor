@@ -548,7 +548,13 @@
   ] as const
 
   const activeTab = ref<'rules' | 'channels' | 'logs' | 'upstage'>('rules')
-  const loading = ref(false)
+  /*
+   * 初始就是 true：这一页的首次数据在 onMounted 里要等 fetchRooms → fetchNotifyMeta →
+   * reloadAll 三跳异步。初始 false 的话，前面那几跳期间表格既没数据也没遮罩，
+   * 会先画一帧「暂无数据」的空表格，数据到了再变成真实列表（用户反馈的闪空态）。
+   * reloadAll 的 finally 会置回 false，正常路径不受影响。
+   */
+  const loading = ref(true)
   const saving = ref(false)
 
   const events = ref<{ key: string; label: string; group: string }[]>([])
