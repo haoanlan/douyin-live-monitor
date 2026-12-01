@@ -1309,8 +1309,16 @@
   .combined-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    /*
+     * 一页 15 条（5 行 × 3 列）要正好铺满内容区：
+     * 行高用 1fr 按可用高度均分（minmax 兜底 76px，窗口极小时才溢出滚动），
+     * 容器 height: 100% 让 15 条正好等于可用高度 —— 否则卡片是固定高，
+     * 15 条总会比可用高度差几十像素，多出来的那点就能滚动（用户反馈）。
+     */
+    grid-auto-rows: minmax(76px, 1fr);
+    height: 100%;
     gap: 8px;
-    align-items: start;
+    align-items: stretch;
     padding: 0;
   }
 
@@ -1318,7 +1326,9 @@
   .combined-item {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     gap: 6px 8px;
+    align-content: space-between;
     align-items: start;
     padding: 8px 10px;
     cursor: pointer;
@@ -1849,7 +1859,7 @@
     flex-shrink: 0;
     align-items: center;
     gap: 12px;
-    padding: 10px 0 4px;
+    padding: 12px 0 10px;
     background: var(--default-box-color);
     border-top: 1px solid var(--art-card-border);
     overflow: hidden;
