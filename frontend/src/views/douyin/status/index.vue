@@ -1983,7 +1983,7 @@
   }
 
   .pc-section__icon {
-    font-size: 15px;
+    font-size: 16px;
     color: var(--art-gray-600, rgb(75 85 99));
   }
 
@@ -2023,7 +2023,7 @@
   }
 
   .pc-label {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--art-gray-800, rgb(31 41 55));
     display: inline-flex;
     align-items: center;

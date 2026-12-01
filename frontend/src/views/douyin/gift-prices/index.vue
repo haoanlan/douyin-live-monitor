@@ -639,7 +639,7 @@ onActivated(() => {
   color: var(--art-gray-500);
 }
 .gift-stat__value {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.2;
   color: var(--art-gray-900);
@@ -742,7 +742,7 @@ onActivated(() => {
     border-radius: var(--dy-radius-md);
   }
   .gift-name {
-    font-size: 15px;
+    font-size: 16px;
   }
   .price-main {
     font-size: 16px;

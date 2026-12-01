@@ -19,11 +19,11 @@ $font-color: #24292e;
 
 @media only screen and (max-width: 550px) {
   .markdown-body h1 {
-    font-size: 26px;
+    font-size: 28px;
   }
 
   .markdown-body h2 {
-    font-size: 22px;
+    font-size: 20px;
   }
 
   .markdown-body h3 {
@@ -35,7 +35,7 @@ $font-color: #24292e;
 /* ------------------------------------------------ */
 .markdown-body blockquote {
   color: rgba(60, 60, 67, 0.7);
-  font-size: 15px !important;
+  font-size: 16px !important;
   border-left: 0.18em solid #e7e7e8;
   background: #f8f8f8;
   padding: 15px 1em;
@@ -96,7 +96,7 @@ $font-color: #24292e;
   line-height: 23.6px;
   display: block;
   color: #72747b;
-  font-size: 13px;
+  font-size: 12px;
   box-sizing: border-box;
 }
 
@@ -131,7 +131,7 @@ $font-color: #24292e;
 .line-numbers-mode .copy-btn span {
   height: 34px;
   line-height: 34px;
-  font-size: 13px;
+  font-size: 12px;
   padding-left: 10px;
   display: none;
 }

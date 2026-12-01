@@ -1306,7 +1306,7 @@
   /* 未选主播时的「全部主播」：prefix 插槽里的静态文字，天然在框内 */
   .combined-select-ph {
     margin-right: 4px;
-    font-size: 13px;
+    font-size: 12px;
     color: var(--el-text-color-secondary);
     white-space: nowrap;
   }
@@ -1634,7 +1634,7 @@
     }
 
     .combined-selection__count {
-      font-size: 13px;
+      font-size: 12px;
     }
 
     /* 按钮往右靠，跟左边的「已选 N 场」拉开 */
@@ -1646,7 +1646,7 @@
     /* 手机上把按钮收窄一点，两个按钮才放得下一行 */
     .combined-selection__actions :deep(.el-button) {
       padding: 8px 10px;
-      font-size: 13px;
+      font-size: 12px;
     }
 
     .combined-list {
@@ -1986,7 +1986,7 @@
     background: transparent;
     border: 1px solid transparent;
     border-radius: var(--dy-radius-sm);
-    font-size: 13px;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
     outline: none;
     transition:
@@ -2002,7 +2002,7 @@
 
   .combined-pagetotal {
     padding: 0 4px 0 1px;
-    font-size: 13px;
+    font-size: 12px;
     color: var(--dy-text-muted);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;

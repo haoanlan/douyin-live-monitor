@@ -153,7 +153,7 @@
   .buildStamp {
     margin-top: 6px;
     text-align: center;
-    font-size: 10px;
+    font-size: 11px;
     color: var(--art-gray-400, #9aa0a6);
     user-select: text;
   }

@@ -470,7 +470,7 @@
     justify-content: center;
     width: 28px;
     height: 28px;
-    font-size: 15px;
+    font-size: 16px;
     color: #fff;
     background: var(--main-color);
     border-radius: 50%;

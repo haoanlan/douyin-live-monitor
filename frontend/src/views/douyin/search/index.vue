@@ -967,7 +967,7 @@
   /* 空结果：主文案 + 一行可操作建议（原来只有 el-empty 自带的一行灰字） */
   .dy-search-empty__title {
     margin: 0;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 500;
     color: var(--art-gray-900);
   }
@@ -1017,7 +1017,7 @@
 
   .dy-search-guide__desc {
     margin: 0;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.7;
     color: var(--art-gray-700);
     /*

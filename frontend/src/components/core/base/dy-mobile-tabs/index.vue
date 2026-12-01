@@ -65,7 +65,7 @@
     min-width: 0;
     padding: 8px 4px;
     overflow: hidden;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     color: var(--art-gray-600);
     text-overflow: ellipsis;
