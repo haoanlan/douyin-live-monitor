@@ -206,9 +206,17 @@
        */
       const beMsg = (error as { backendMessage?: string })?.backendMessage
       const status = (error as { response?: { status?: number } })?.response?.status
-      if (status === 401 && !beMsg) {
+      /*
+       * 后端 401 是带成品文案的（sendError → { error: '用户名或密码错误' }），
+       * 会挂在 error.backendMessage 上。原来两个分支都写成 `!beMsg` 才提示 ——
+       * 于是「后端给了原因」反而一个字都不显示，登录不存在账号时页面毫无反应。
+       * 现在：有后端文案就直接显示，没有才用兜底文案。
+       */
+      if (beMsg) {
+        ElMessage.error(beMsg)
+      } else if (status === 401) {
         ElMessage.error('用户名或密码错误')
-      } else if (!beMsg) {
+      } else {
         ElMessage.error((error as Error)?.message || '登录失败，请稍后重试')
       }
       // 失败时把滑块复位，避免"验证通过"的假象
