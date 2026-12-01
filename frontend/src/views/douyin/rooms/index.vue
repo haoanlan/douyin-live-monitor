@@ -71,7 +71,7 @@
                   style="width: 62%; height: 16px; vertical-align: middle"
                 />
               </div>
-              <div class="flex items-center gap-1.5 mt-1 text-xs">
+              <div class="flex items-center gap-1.5 mt-1 text-xs h-4">
                 <el-skeleton-item
                   variant="text"
                   style="width: 42%; height: 12px; vertical-align: middle"
@@ -82,6 +82,23 @@
               <span class="size-8 rounded-lg bg-g-100/70" />
               <span class="size-8 rounded-lg bg-g-100/70" />
             </div>
+          </div>
+          <!--
+            数据区：真实卡下面还有一整段（虚线分隔 + 场次数 + 最近时间），
+            mt-4 pt-3.5 border-t-dashed + 20px 主数值 = 51px。
+            之前骨架漏了这一段，每张卡矮 51px × 3 行 = 153px。
+          -->
+          <div class="flex items-center justify-between mt-4 pt-3.5 border-t border-dashed border-t-d">
+            <div class="flex items-center gap-1 h-5">
+              <el-skeleton-item variant="text" style="width: 28px; height: 20px" />
+              <div class="text-xs">
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 26px; height: 16px; vertical-align: middle"
+                />
+              </div>
+            </div>
+            <el-skeleton-item variant="text" style="width: 120px; height: 16px" />
           </div>
         </div>
       </ElCol>
