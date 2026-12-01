@@ -14,7 +14,7 @@ $popup-menu-radius: 6px;
 @mixin menu-item-base {
   width: calc(100% - 16px);
   margin-left: 8px;
-  border-radius: 6px;
+  border-radius: var(--dy-radius-sm);
 
   .menu-icon {
     margin-left: -7px;

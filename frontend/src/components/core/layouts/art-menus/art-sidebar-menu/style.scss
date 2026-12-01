@@ -46,7 +46,7 @@
           overflow: hidden;
           text-align: center;
           cursor: pointer;
-          border-radius: 5px;
+          border-radius: var(--dy-radius-sm);
 
           .art-svg-icon {
             display: block;

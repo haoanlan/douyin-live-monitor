@@ -452,7 +452,7 @@
 
 <style lang="scss" scoped>
   .layout-lock-screen :deep(.el-dialog) {
-    border-radius: 10px;
+    border-radius: var(--dy-radius-lg);
   }
 
   .unlock-content {

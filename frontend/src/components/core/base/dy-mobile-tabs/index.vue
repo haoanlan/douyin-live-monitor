@@ -56,7 +56,7 @@
     margin-bottom: 12px;
     overflow: hidden;
     background: var(--art-gray-100);
-    border-radius: 12px;
+    border-radius: var(--dy-radius-xl);
   }
 
   .dy-mobile-tabs__item {
@@ -73,7 +73,7 @@
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: 9px;
+    border-radius: var(--dy-radius-md);
     transition:
       color 0.15s,
       background-color 0.15s,

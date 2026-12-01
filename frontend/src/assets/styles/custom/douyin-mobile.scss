@@ -59,7 +59,7 @@
    */
   .douyin-page .mon-kv {
     padding: 8px 10px !important;
-    border-radius: 7px !important;
+    border-radius: var(--dy-radius-sm) !important;
   }
 
   .douyin-page .mon-kv__label {

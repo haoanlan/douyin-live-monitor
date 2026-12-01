@@ -38,7 +38,7 @@
           overflow: hidden;
           cursor: pointer;
           border: 2px solid var(--default-border);
-          border-radius: 8px;
+          border-radius: var(--dy-radius-md);
           box-shadow: 0 0 8px 0 rgb(0 0 0 / 10%);
           transition: box-shadow 0.1s;
 

@@ -1280,7 +1280,7 @@
     gap: 8px;
     padding: 4px 12px;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--dy-radius-sm);
     background: var(--el-fill-color-blank, #fff);
     box-shadow: 0 0 0 1px var(--el-border-color, #dcdfe6) inset;
     font-size: 14px;

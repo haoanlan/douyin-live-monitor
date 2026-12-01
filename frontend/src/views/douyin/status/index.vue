@@ -1904,7 +1904,7 @@
   /* ===== Go 代理配置卡 ===== */
   .pc-code {
     padding: 1px 4px;
-    border-radius: 4px;
+    border-radius: var(--dy-radius-xs);
     background: var(--art-gray-100, rgb(243 244 246));
     font-size: 12px;
   }

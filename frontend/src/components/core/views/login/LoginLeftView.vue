@@ -436,7 +436,7 @@
         .square {
           position: absolute;
           display: block;
-          border-radius: 8px;
+          border-radius: var(--dy-radius-md);
           box-shadow: 0 8px 24px rgb(64 87 167 / 12%);
 
           &.square-blue {

@@ -175,7 +175,7 @@ html.dark .el-card {
 .el-pagination.is-background .btn-next,
 .el-pagination.is-background .btn-prev,
 .el-pagination.is-background .el-pager li {
-  border-radius: 6px;
+  border-radius: var(--dy-radius-sm);
 }
 
 .el-popover {
@@ -241,12 +241,12 @@ html.dark .el-card {
 // 修改 el-dropdown 样式
 .el-dropdown-menu {
   padding: 6px !important;
-  border-radius: 10px !important;
+  border-radius: var(--dy-radius-lg) !important;
   border: none !important;
 
   .el-dropdown-menu__item {
     padding: 6px 16px !important;
-    border-radius: 6px !important;
+    border-radius: var(--dy-radius-sm) !important;
 
     &:hover:not(.is-disabled) {
       color: var(--art-gray-900) !important;
@@ -393,7 +393,7 @@ html.dark .el-card {
   right: 7px;
   width: 30px;
   height: 30px;
-  border-radius: 5px;
+  border-radius: var(--dy-radius-sm);
   transition: all 0.3s;
 
   &:hover {
@@ -429,7 +429,7 @@ html.dark .el-card {
 
 .login-out-dialog {
   padding: 30px 20px !important;
-  border-radius: 10px !important;
+  border-radius: var(--dy-radius-lg) !important;
 }
 
 // 修改 dialog 动画
@@ -524,7 +524,7 @@ html.dark .el-card {
     .el-select-dropdown__item {
       height: 34px !important;
       line-height: 34px !important;
-      border-radius: 6px !important;
+      border-radius: var(--dy-radius-sm) !important;
 
       &.is-selected {
         color: var(--art-gray-900) !important;
@@ -553,7 +553,7 @@ html.dark .el-card {
     .el-tree-node {
       .el-tree-node__content {
         height: 36px !important;
-        border-radius: 6px !important;
+        border-radius: var(--dy-radius-sm) !important;
 
         &:hover {
           background-color: var(--art-gray-200) !important;

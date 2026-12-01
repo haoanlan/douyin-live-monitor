@@ -67,7 +67,7 @@ $font-color: #24292e;
 
 .line-numbers-mode {
   background-color: var(--art-code-bg);
-  border-radius: 8px;
+  border-radius: var(--dy-radius-md);
   position: relative;
   padding-left: 32px;
   box-sizing: border-box;
@@ -109,7 +109,7 @@ $font-color: #24292e;
   cursor: pointer;
   opacity: 0;
   background-color: #000;
-  border-radius: 5px;
+  border-radius: var(--dy-radius-sm);
   text-align: center;
   color: rgba(255, 255, 255, 0.6);
   transition: opacity 0.3s;
@@ -362,7 +362,7 @@ $font-color: #24292e;
 .markdown-body pre,
 .markdown-body .line-number {
   font-size: 14px !important;
-  border-radius: 8px;
+  border-radius: var(--dy-radius-md);
   background-color: #282c34;
 }
 

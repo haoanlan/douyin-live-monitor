@@ -685,7 +685,7 @@
   font-size: 12px;
   line-height: 16px;
   padding: 0 5px;
-  border-radius: 4px;
+  border-radius: var(--dy-radius-xs);
   color: var(--dy-tag-gift);
   background: color-mix(in srgb, var(--theme-color) 14%, transparent);
 }

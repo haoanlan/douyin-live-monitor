@@ -1000,7 +1000,7 @@
     font-size: 28px;
     color: var(--theme-color);
     background: color-mix(in srgb, var(--theme-color) 14%, transparent);
-    border-radius: 18px;
+    border-radius: var(--dy-radius-2xl);
   }
 
   .dy-search-guide__title {
