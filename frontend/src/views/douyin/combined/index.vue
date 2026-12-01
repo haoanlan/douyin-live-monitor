@@ -253,7 +253,6 @@
         <span v-if="selectedIds.size === 1" class="combined-floatbar__hint">再选 1 场可合并</span>
       </span>
       <el-button
-        size="small"
         class="combined-floatbar__all"
         :disabled="!items.length && !selectedIds.size"
         :title="selectedIds.size ? '清空已选场次' : '选中当前页的全部场次'"
@@ -263,8 +262,7 @@
       </el-button>
       <span class="combined-selection__cta combined-floatbar__merge" @click="onMergeClick">
         <el-button
-          size="small"
-          type="primary"
+            type="primary"
           class="combined-merge-btn"
           :class="{ 'is-locked': selectedIds.size < 2 }"
           :disabled="selectedIds.size < 2 || merging"
@@ -1859,7 +1857,7 @@
     flex-shrink: 0;
     align-items: center;
     gap: 12px;
-    padding: 12px 0 10px;
+    padding: 8px 0 6px;
     /* 不要白底、不要顶部分隔线：底栏在 flex 流里，靠间距和列表区分就够 */
     background: transparent;
     overflow: hidden;
@@ -1876,8 +1874,8 @@
     align-items: center;
     /* 底栏在 flex 流里，宽度变化不会让任何东西位移，所以不必再锁死宽度；
        收紧成一组：‹  [1] / 32  › */
-    gap: 2px;
-    padding: 2px 4px 2px 2px;
+    gap: 3px;
+    padding: 2px 7px 2px 3px;
     background: var(--art-gray-100);
     border-radius: var(--dy-radius-lg);
   }
@@ -1886,14 +1884,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 30px;
+    height: 30px;
     color: var(--art-gray-700);
     cursor: pointer;
     background: transparent;
     border: none;
     border-radius: var(--dy-radius-sm);
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1;
     transition: background-color 0.15s;
   }
@@ -1908,8 +1906,8 @@
   }
 
   .combined-pageinput {
-    width: 32px;
-    height: 24px;
+    width: 38px;
+    height: 30px;
     padding: 0 2px;
     color: var(--art-gray-900);
     text-align: center;
@@ -1917,7 +1915,7 @@
     background: transparent;
     border: 1px solid transparent;
     border-radius: var(--dy-radius-sm);
-    font-size: 12px;
+    font-size: 13px;
     font-variant-numeric: tabular-nums;
     outline: none;
     transition:
@@ -1933,7 +1931,7 @@
 
   .combined-pagetotal {
     padding: 0 4px 0 1px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--dy-text-muted);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -1950,7 +1948,7 @@
     flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--art-gray-700);
     text-overflow: ellipsis;
     white-space: nowrap;
