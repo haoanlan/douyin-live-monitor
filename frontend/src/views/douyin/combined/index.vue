@@ -214,18 +214,32 @@
         翻页放进浮条：场次一页 15 个（一屏 5 行 × 3 列），翻页动作和「查看合并」
         都在同一个手能碰到的地方，不用滚回列表底部再找分页器。
       -->
-      <el-pagination
-        v-if="total > pageSize"
-        class="combined-floatbar__pager"
-        small
-        background
-        layout="prev, pager, next"
-        :current-page="page"
-        :page-size="pageSize"
-        :pager-count="5"
-        :total="total"
-        @current-change="onPageChange"
-      />
+      <span v-if="total > pageSize" class="combined-floatbar__pager">
+        <button
+          class="combined-pagebtn"
+          :disabled="page <= 1"
+          aria-label="上一页"
+          @click="onPageChange(page - 1)"
+        >
+          ‹
+        </button>
+        <input
+          v-model.number="jumpInput"
+          class="combined-pageinput"
+          :aria-label="`当前第 ${page} 页，共 ${totalPages} 页，输入页码跳转`"
+          @keyup.enter="jumpTo"
+          @blur="jumpTo"
+        />
+        <span class="combined-pagetotal">/ {{ totalPages }}</span>
+        <button
+          class="combined-pagebtn"
+          :disabled="page >= totalPages"
+          aria-label="下一页"
+          @click="onPageChange(page + 1)"
+        >
+          ›
+        </button>
+      </span>
       <span v-if="total > pageSize" class="combined-floatbar__sep" />
       <span class="combined-floatbar__count">
         已选 <b>{{ selectedIds.size }}</b> 场
@@ -1110,6 +1124,20 @@
     { deep: true }
   )
 
+  const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value)))
+  /** 页码输入框的本地值（失焦/回车时校正到 1..totalPages） */
+  const jumpInput = ref(1)
+  watch(page, (p) => {
+    jumpInput.value = p
+  })
+
+  /** 输入页码跳转：越界自动夹到首/末页 */
+  function jumpTo() {
+    const p = Math.min(Math.max(1, Number(jumpInput.value) || 1), totalPages.value)
+    jumpInput.value = p
+    if (p !== page.value) onPageChange(p)
+  }
+
   /** 翻页：重新请求该页；回到列表顶部（避免停在半空） */
   function onPageChange(p: number) {
     refresh(p)
@@ -1811,15 +1839,63 @@
     transform: translateX(-50%);
   }
 
-  /* 浮条里的分页器：压缩间距，别把浮条撑太宽 */
+  /* 紧凑翻页：‹ [8] / 32 ›，高度对齐浮条里的按钮 */
   .combined-floatbar__pager {
+    display: inline-flex;
     flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
   }
 
-  .combined-floatbar__pager :deep(.el-pagination) {
-    --el-pagination-button-height: 24px;
-    --el-pagination-button-width: 24px;
-    gap: 2px;
+  .combined-pagebtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: var(--art-gray-700);
+    cursor: pointer;
+    background: var(--art-gray-100);
+    border: none;
+    border-radius: var(--dy-radius-sm);
+    font-size: 14px;
+    line-height: 1;
+    transition: background-color 0.15s;
+  }
+
+  .combined-pagebtn:hover:not(:disabled) {
+    background: var(--art-gray-200);
+  }
+
+  .combined-pagebtn:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  .combined-pageinput {
+    width: 34px;
+    height: 24px;
+    padding: 0 2px;
+    color: var(--art-gray-900);
+    text-align: center;
+    background: var(--art-gray-100);
+    border: 1px solid transparent;
+    border-radius: var(--dy-radius-sm);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+
+  .combined-pageinput:focus {
+    background: var(--default-box-color);
+    border-color: var(--theme-color);
+  }
+
+  .combined-pagetotal {
+    font-size: 12px;
+    color: var(--dy-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .combined-floatbar__sep {
@@ -1858,9 +1934,9 @@
     }
   }
 
-  /* 浮条固定占位 ~48px，列表最后一行别被压住 */
+  /* 浮条固定占位 ~40px，只留刚好不压住最后一行的余量（之前 56px 显得空） */
   .combined-list-zone {
-    padding-bottom: 56px;
+    padding-bottom: 40px;
   }
 
   .combined-pager {
