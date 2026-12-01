@@ -1925,8 +1925,9 @@
       border-color 0.15s;
   }
 
+  /* 聚焦只提示边框：不再换白底 —— 输完页码光标留在框里，白块会一直挂在那（用户反馈） */
   .combined-pageinput:focus {
-    background: var(--default-box-color);
+    background: transparent;
     border-color: var(--theme-color);
   }
 
