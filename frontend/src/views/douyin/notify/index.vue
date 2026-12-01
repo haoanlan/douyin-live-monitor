@@ -483,7 +483,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, h, onMounted, ref } from 'vue'
+  import { computed, h, onActivated, onMounted, ref } from 'vue'
   import { ElMessage, ElMessageBox } from 'element-plus'
   import type { ColumnOption } from '@/types'
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
@@ -1264,6 +1264,23 @@
       /* 元数据失败不阻塞主流程 */
     }
     await reloadAll()
+  })
+
+  /*
+   * keep-alive：这页被缓存，切回来不会重新挂载。
+   * 不加这段的话，在「事件规则 / 推送渠道」改完、切走再切回，看到的还是旧列表。
+   * 30 秒节流，避免来回点标签就狂刷接口。
+   */
+  let notifyActivatedOnce = false
+  let notifyLastReloadAt = 0
+  onActivated(() => {
+    if (!notifyActivatedOnce) {
+      notifyActivatedOnce = true
+      return
+    }
+    if (Date.now() - notifyLastReloadAt < 30000) return
+    notifyLastReloadAt = Date.now()
+    reloadAll()
   })
 </script>
 

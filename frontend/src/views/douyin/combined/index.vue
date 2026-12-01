@@ -616,7 +616,7 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, nextTick, onActivated, onMounted, onUnmounted, ref, watch } from 'vue'
+  import { computed, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref, watch } from 'vue'
   import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
   import {
@@ -1220,6 +1220,28 @@
     }
   }
 
+  /*
+   * 列表尺寸观察器。
+   * 这页是 keep-alive 缓存的：切走只 deactivate、不 unmount，
+   * 所以「onUnmounted 里 disconnect」永远不会执行，而切回来元素重新入 DOM 时
+   * 旧 observer 已经不观察它了 —— 之前写成 onUnmounted(() => ro.disconnect())
+   * 放在 onMounted 的 nextTick 里，切回后尺寸变了也不会重算。
+   * 现在跟着 activated / deactivated 手工绑定与解绑。
+   */
+  let sizeObserver: ResizeObserver | null = null
+
+  function bindSizeObserver() {
+    const el = listEl.value
+    if (!el || typeof ResizeObserver === 'undefined' || sizeObserver) return
+    sizeObserver = new ResizeObserver(() => syncPageSize())
+    sizeObserver.observe(el)
+  }
+
+  function unbindSizeObserver() {
+    sizeObserver?.disconnect()
+    sizeObserver = null
+  }
+
   // keep-alive：切回来时刷新一次（首次挂载 mounted 与 activated 都会触发，跳过重复请求）
   let activatedOnce = false
   onMounted(() => {
@@ -1227,12 +1249,7 @@
     // 列表区尺寸变化（改窗口 / 侧边栏折叠 / 移动端转屏）都重算每页条数
     nextTick(() => {
       syncPageSize()
-      const el = listEl.value
-      if (el && typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(() => syncPageSize())
-        ro.observe(el)
-        onUnmounted(() => ro.disconnect())
-      }
+      bindSizeObserver()
     })
   })
   onActivated(() => {
@@ -1240,8 +1257,14 @@
       activatedOnce = true
       return
     }
+    nextTick(() => {
+      syncPageSize()
+      bindSizeObserver()
+    })
     refresh()
   })
+  onDeactivated(unbindSizeObserver)
+  onUnmounted(unbindSizeObserver)
 </script>
 
 <style scoped>

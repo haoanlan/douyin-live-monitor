@@ -256,7 +256,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onActivated, onMounted, reactive, ref } from 'vue'
 import { ElLoading, ElMessage, ElMessageBox } from 'element-plus'
 import type { ColumnOption } from '@/types'
 import { usePermissionStore } from '@/store/modules/permission'
@@ -597,6 +597,22 @@ async function syncUnitFields() {
 }
 
 onMounted(load)
+
+/*
+ * keep-alive：这页被缓存，切回来不会重新挂载。
+ * 在别处（或别的浏览器）改过价格后，切回来要能看到新值。30 秒节流。
+ */
+let gpActivatedOnce = false
+let gpLastLoadAt = 0
+onActivated(() => {
+  if (!gpActivatedOnce) {
+    gpActivatedOnce = true
+    return
+  }
+  if (Date.now() - gpLastLoadAt < 30000) return
+  gpLastLoadAt = Date.now()
+  load()
+})
 
   
 

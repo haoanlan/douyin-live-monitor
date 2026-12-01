@@ -383,6 +383,12 @@ async function handleDynamicRoutes(
     if (isUnauthorizedError(error)) {
       // 重置状态，允许重新登录后再次初始化
       routeInitInProgress = false
+      /*
+       * next(false) 会取消本次导航 —— afterEach 不触发，
+       * NProgress.done() 就没人调，进度条会一直挂在顶部。
+       * 这里自己收掉（拦截器跳登录页会再走一次新导航，done 是幂等的）。
+       */
+      if (useSettingStore().showNprogress) NProgress.done()
       next(false)
       return
     }
