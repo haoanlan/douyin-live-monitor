@@ -1829,22 +1829,25 @@
    * 底部浮条：固定在视口底部居中，始终可见。
    * 场次 467 场时，合并按钮原来在顶部工具条 —— 滚到中间/底部就够不着（用户反馈）。
    */
+  /*
+   * 固定底栏（不是居中悬浮条）：
+   * 左右都拉满、不用 left:50% + translateX —— 居中定位依赖包含块，
+   * 切页动画给页面容器加 transform 时会让它横向偏一下；拉伸定位后
+   * 横向位置由左右边固定，动画怎么动都不会左右挪。
+   */
   .combined-floatbar {
     position: fixed;
-    bottom: 16px;
-    left: 50%;
-    z-index: 30;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 25;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 8px 14px;
+    padding: 10px 20px;
     background: var(--default-box-color);
-    border: 1px solid var(--art-card-border);
-    /* 原来是 999px 胶囊 —— 加了分页器之后宽度变大，胶囊弧线太抢眼，
-       改回和卡片同一档的 12px */
-    border-radius: var(--dy-radius-xl);
-    box-shadow: 0 8px 28px rgb(0 0 0 / 14%);
-    transform: translateX(-50%);
+    border-top: 1px solid var(--art-card-border);
+    box-shadow: 0 -2px 12px rgb(16 24 40 / 6%);
   }
 
   /* 紧凑翻页：‹ [8] / 32 ›，高度对齐浮条里的按钮 */
@@ -1948,14 +1951,17 @@
    */
   @media (max-width: 640px) {
     .combined-floatbar {
-      right: 66px;
-      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      left: 8px;
+      /* 全宽贴底；右侧留 70px 给右下角 FAB（返回/回到顶部，right:14px bottom:18px） */
+      right: 0;
+      bottom: 0;
+      left: 0;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 8px 10px;
-      border-radius: var(--dy-radius-xl);
-      transform: none;
+      padding: 8px 70px calc(8px + env(safe-area-inset-bottom, 0px)) 12px;
+    }
+
+    .combined-list-zone {
+      padding-bottom: 104px;
     }
 
     .combined-floatbar__sep {
@@ -1980,9 +1986,9 @@
     }
   }
 
-  /* 浮条固定占位 ~40px，只留刚好不压住最后一行的余量（之前 56px 显得空） */
+  /* 底栏占位：桌面 52px 高 + 余量 */
   .combined-list-zone {
-    padding-bottom: 40px;
+    padding-bottom: 64px;
   }
 
   .combined-pager {
