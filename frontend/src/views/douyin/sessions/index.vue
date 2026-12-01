@@ -108,14 +108,36 @@
         原来这里是 v-loading 全屏遮罩 —— 卡片里一片白板转圈，数据回来后整块高度一次性撑开。
       -->
       <div v-if="loading && !sessions.length" class="flex flex-col gap-2.5">
+        <!--
+          与真实 .session-row 同形：主行（36 头像 + 标题/时间两行 + 状态标签）
+          + 数据行（mt-2.5 pt-2.5 border-t + 三个指标）。
+          原来只画了主行，每行矮 37px、6 行差 222px —— 数据到达时整块往下长。
+        -->
         <div v-for="i in 6" :key="i" class="rounded-xl bg-g-100/50 px-4 py-3">
           <div class="flex items-center gap-3">
             <el-skeleton-item variant="circle" style="width: 36px; height: 36px" />
             <div class="flex-1 min-w-0">
-              <el-skeleton-item variant="h3" style="width: 46%" />
-              <el-skeleton-item variant="text" style="width: 30%; margin-top: 8px" />
+              <div class="text-sm">
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 46%; height: 13px; vertical-align: middle"
+                />
+              </div>
+              <div class="text-xs mt-0.5">
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 30%; height: 12px; vertical-align: middle"
+                />
+              </div>
             </div>
-            <el-skeleton-item variant="text" style="width: 72px" />
+            <el-skeleton-item variant="text" style="width: 56px; height: 24px" />
+          </div>
+          <div
+            class="flex items-center gap-4 mt-2.5 pt-2.5 border-t border-dashed border-t-d text-xs"
+          >
+            <el-skeleton-item variant="text" style="width: 64px; height: 16px" />
+            <el-skeleton-item variant="text" style="width: 64px; height: 16px" />
+            <el-skeleton-item variant="text" style="width: 72px; height: 16px" />
           </div>
         </div>
       </div>

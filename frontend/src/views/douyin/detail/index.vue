@@ -501,7 +501,7 @@
             这样写也让以后改头像尺寸时骨架自动跟随（不必再来改一次骨架）。
           -->
           <div v-if="!detail" class="flex flex-col gap-2.5 mt-3">
-            <div v-for="i in 6" :key="i" class="dy-feed-row flex items-start gap-3">
+            <div v-for="i in 20" :key="i" class="dy-feed-row flex items-start gap-3">
               <el-avatar :size="32" class="shrink-0">
                 <el-skeleton-item variant="circle" style="width: 100%; height: 100%" />
               </el-avatar>

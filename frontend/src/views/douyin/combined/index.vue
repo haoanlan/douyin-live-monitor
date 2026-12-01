@@ -299,7 +299,27 @@
             <div class="rounded-xl bg-g-100/50 h-20 mb-4"></div>
           </el-col>
         </el-row>
-        <el-skeleton :rows="6" animated />
+        <!--
+          与真实合并列表同形的卡片骨架（复用 combined-item--ghost）：
+          原来是一段 el-skeleton rows=6 的纯文本条，和下面的卡片列表高度差一倍以上。
+        -->
+        <div class="combined-list">
+          <div v-for="i in 8" :key="'mg' + i" class="combined-item combined-item--ghost">
+            <el-skeleton-item variant="text" style="width: 14px; height: 14px" />
+            <div class="combined-item__body">
+              <div class="combined-item__head">
+                <el-skeleton-item variant="circle" style="width: 32px; height: 32px" />
+                <div class="combined-item__text">
+                  <el-skeleton-item variant="text" style="width: 58%" />
+                  <el-skeleton-item variant="text" style="width: 84%" />
+                </div>
+              </div>
+              <div class="combined-item__stats">
+                <el-skeleton-item variant="text" style="width: 124px" />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- 失败：留在弹窗里给重试，而不是关掉弹窗只弹一条 toast -->

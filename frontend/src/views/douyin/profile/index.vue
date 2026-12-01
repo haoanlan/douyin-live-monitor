@@ -12,7 +12,7 @@
         改成"骨架屏与真实头部同形"：头像圆 + 两行文字 + 指标格，
         加载完直接替换，视觉上几乎无跳变。
       -->
-      <div v-if="loading" class="art-card p-5 mb-4">
+      <div v-if="loading" class="art-card p-4 md:p-5 mb-4">
         <div class="flex items-center gap-3 md:gap-4 flex-wrap">
           <el-skeleton-item variant="circle" style="width: 56px; height: 56px" />
           <div class="flex-1 min-w-0">
@@ -21,16 +21,35 @@
             <el-skeleton-item variant="text" style="width: 60%; margin-top: 8px" />
           </div>
         </div>
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-3 pt-4 border-t border-g-100">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-4 pt-4 border-t border-g-100">
           <!-- 窄屏（2 列）下 5 个模块会排成 2+2+1，最后一块只剩半宽很难受 →
                让它（骨架与真实卡都）在窄屏占满整行 -->
-          <el-skeleton
+          <!--
+            与真实指标格同构：label 行（右侧 28px 图标块）+ mt-2 的数值行（text-xl leading-none）。
+            原来用 el-skeleton rows=2（两条 13px 文本 + 16px 行距 = 62px），
+            真实格是 84px（py-3.5 + 28 图标 + mt-2 + 20 数字），整块矮 22px。
+          -->
+          <div
             v-for="i in 5"
             :key="i"
-            :rows="2"
-            animated
-            class="max-md:last:col-span-2"
-          />
+            class="relative px-4 py-3.5 border border-g-300/85 rounded-xl max-md:last:col-span-2"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs min-w-0">
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 60%; height: 12px; vertical-align: middle"
+                />
+              </div>
+              <span class="size-7 shrink-0 rounded-md bg-g-100" />
+            </div>
+            <div class="mt-2 text-xl leading-none">
+              <el-skeleton-item
+                variant="text"
+                style="width: 80%; height: 20px; vertical-align: middle"
+              />
+            </div>
+          </div>
         </div>
       </div>
 

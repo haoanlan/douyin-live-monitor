@@ -58,21 +58,34 @@
       只在**首次加载**（还没有任何数据）时显示：这页每 10 秒轮询一次，
       轮询时套骨架会一直闪（所以有数据时改成轻微变淡，见下面的 opacity）。
     -->
-    <div
-      v-if="loading && !rooms.length"
-      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
-    >
-      <div v-for="i in 6" :key="i" class="art-card px-5 py-4">
-        <div class="flex items-center gap-3.5">
-          <el-skeleton-item variant="circle" style="width: 48px; height: 48px" />
-          <div class="flex-1 min-w-0">
-            <el-skeleton-item variant="h3" style="width: 62%" />
-            <el-skeleton-item variant="text" style="width: 42%; margin-top: 9px" />
+    <ElRow v-if="loading && !rooms.length" :gutter="20">
+      <ElCol v-for="i in 9" :key="i" :sm="24" :md="12" :lg="8">
+        <div class="art-card room-card relative px-5 py-4 mb-5">
+          <div class="flex items-center gap-3.5">
+            <el-skeleton-item variant="circle" style="width: 48px; height: 48px" />
+            <div class="flex-1 min-w-0">
+              <!-- 用真实字号行盒（text-base=22px / text-xs=16px），行高才与真实卡一致 -->
+              <div class="text-base leading-snug">
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 62%; height: 16px; vertical-align: middle"
+                />
+              </div>
+              <div class="flex items-center gap-1.5 mt-1 text-xs">
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 42%; height: 12px; vertical-align: middle"
+                />
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="size-8 rounded-lg bg-g-100/70" />
+              <span class="size-8 rounded-lg bg-g-100/70" />
+            </div>
           </div>
-          <el-skeleton-item variant="text" style="width: 46px; height: 22px" />
         </div>
-      </div>
-    </div>
+      </ElCol>
+    </ElRow>
 
     <!-- 有内容时的刷新：轻微变淡而不是盖一层白板（与本项目其它页一致） -->
     <div

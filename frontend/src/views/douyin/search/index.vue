@@ -178,8 +178,14 @@
         改成——首次查询显示与卡片同形的骨架屏；已有结果时保留旧结果并轻微变淡，
         由工具条上的「查询中…」提示进度，视觉上几乎没有跳变。
       -->
-      <div v-if="loading && !sortedUsers.length" class="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <div v-for="i in 4" :key="i" class="art-card p-5">
+      <!--
+        骨架必须和真实结果卡用同一套栅格：真实是 ElCol :sm=24 :md=12 :lg=12（断点 1200），
+        原来这里是 Tailwind `xl:grid-cols-2`（断点 1280）—— 1200~1280px 之间
+        真实已经是两列、骨架还是一列，卡片宽度差一倍。
+      -->
+      <ElRow v-if="loading && !sortedUsers.length" :gutter="20">
+        <ElCol v-for="i in 4" :key="i" :sm="24" :md="12" :lg="12" class="mb-5">
+          <div class="art-card px-5 py-5 min-h-[300px]">
           <div class="flex items-center gap-4">
             <el-skeleton-item variant="circle" style="width: 56px; height: 56px" />
             <div class="flex-1 min-w-0">
@@ -188,8 +194,9 @@
             </div>
           </div>
           <el-skeleton :rows="3" animated class="mt-4" />
-        </div>
-      </div>
+          </div>
+        </ElCol>
+      </ElRow>
 
       <!--
         失败：与「没有结果」明确区分（P0-3）。
