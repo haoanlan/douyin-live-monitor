@@ -46,36 +46,99 @@
       形状与真实内容一致（hero 卡 + 4 张 tile），数据到位直接替换，不产生跳动。
       用户反馈"状态监控似乎没有使用骨架"—— 之前这段是空白或占位符。
     -->
+    <!--
+      骨架与真实两块逐项同构：hero（h1 20px 行盒 + 正文两行 leading-7 + 三个 32px 动作按钮 + 4 个 mon-kv）
+      + 4 张指标 tile（标题 + text-3xl 数字 + mt-4 border-t 的底部行 + 右上 36px 图标）。
+      原来 hero 的正文用 13px 条（真实是 leading-7 = 28px 行高）、tile 缺底部整行、数字条只有 28px，
+      所以加载完卡片会明显长高。
+    -->
     <template v-if="!status && !statusError">
       <section class="art-card p-5">
-        <el-skeleton animated>
-          <template #template>
-            <el-skeleton-item variant="h1" style="width: 120px; height: 22px" />
-            <el-skeleton-item variant="text" style="width: min(560px, 90%); margin-top: 14px" />
-            <el-skeleton-item variant="text" style="width: min(420px, 70%); margin-top: 8px" />
-            <div class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-              <div v-for="i in 4" :key="i" class="mon-kv">
-                <el-skeleton-item variant="text" style="width: 60%" />
-                <el-skeleton-item variant="text" style="width: 80%; height: 16px; margin-top: 8px" />
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="min-w-0 flex-1">
+            <div class="text-[20px] font-semibold tracking-tight">
+              <el-skeleton-item
+                variant="text"
+                style="width: 120px; height: 20px; vertical-align: middle"
+              />
+            </div>
+            <div class="mt-2 max-w-2xl text-sm leading-7">
+              <div>
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 92%; height: 13px; vertical-align: middle"
+                />
+              </div>
+              <div>
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 64%; height: 13px; vertical-align: middle"
+                />
               </div>
             </div>
-          </template>
-        </el-skeleton>
+          </div>
+          <div class="dy-action-row flex flex-wrap items-center gap-3">
+            <el-skeleton-item
+              variant="button"
+              style="width: 118px; height: 32px; border-radius: 6px"
+            />
+            <el-skeleton-item
+              variant="button"
+              style="width: 104px; height: 32px; border-radius: 6px"
+            />
+            <el-skeleton-item
+              variant="button"
+              style="width: 136px; height: 32px; border-radius: 6px"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">
+          <div v-for="i in 4" :key="'kv' + i" class="mon-kv">
+            <div class="mon-kv__label">
+              <el-skeleton-item
+                variant="text"
+                style="width: 60%; height: 12px; vertical-align: middle"
+              />
+            </div>
+            <div class="mon-kv__value">
+              <el-skeleton-item
+                variant="text"
+                style="width: 80%; height: 14px; vertical-align: middle"
+              />
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        <article v-for="i in 4" :key="i" class="art-card p-5">
+        <article v-for="i in 4" :key="'tile' + i" class="art-card p-5">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
-              <el-skeleton animated>
-                <template #template>
-                  <el-skeleton-item variant="text" style="width: 55%" />
-                  <el-skeleton-item variant="h1" style="width: 70%; height: 28px; margin-top: 14px" />
-                  <el-skeleton-item variant="text" style="width: 90%; margin-top: 18px" />
-                </template>
-              </el-skeleton>
+              <div class="text-sm">
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 55%; height: 13px; vertical-align: middle"
+                />
+              </div>
+              <div class="mt-3 text-3xl font-semibold leading-tight">
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 70%; height: 30px; vertical-align: middle"
+                />
+              </div>
             </div>
-            <el-skeleton-item variant="button" style="width: 36px; height: 36px; border-radius: 8px" />
+            <span class="size-9 rounded-lg bg-theme/10 shrink-0" />
+          </div>
+          <div class="mt-4 flex items-center justify-between gap-2 border-t border-g-100 pt-3 text-xs">
+            <el-skeleton-item
+              variant="text"
+              style="width: 120px; height: 16px; vertical-align: middle"
+            />
+            <el-skeleton-item
+              variant="text"
+              style="width: 64px; height: 24px; border-radius: 4px"
+            />
           </div>
         </article>
       </section>
