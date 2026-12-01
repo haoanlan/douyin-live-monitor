@@ -1023,9 +1023,15 @@
    * 我第一版写成 `padding: 12px` 把横向也撑开了，卡片比标签栏内缩 12px ——
    * 就是"宽度和标签边界对不齐"。
    */
-  .douyin-page.p-4 {
-    /* 与桌面同理：横纵都交给布局，否则带 p-4 的页面在手机上又比 art-full-height 的页面多 12px */
-    padding: 0;
+  /*
+   * 移动端所有页面统一留底部空隙。
+   * .art-full-height 在 <=640px 时 height: auto（内容撑多高就多高），
+   * 而 .douyin-page.p-4 的 padding 在上一版被清零了 —— 两边都没给底部留白，
+   * 内容一撑满就直接贴到浏览器底栏（用户反馈：有的页面底部没间隙）。
+   * 这里只加下边距，顶部仍为 0（要跟标签栏齐平）。
+   */
+  .douyin-page {
+    padding: 0 0 16px;
   }
 
   .douyin-page .art-card.p-5 {
