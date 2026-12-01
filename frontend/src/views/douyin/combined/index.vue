@@ -247,13 +247,14 @@
       </span>
       <el-button
         size="small"
+        class="combined-floatbar__all"
         :disabled="!items.length && !selectedIds.size"
         :title="selectedIds.size ? '清空已选场次' : '选中当前页的全部场次'"
         @click="toggleSelectAll"
       >
         {{ selectedIds.size ? '清空' : '全选本页' }}
       </el-button>
-      <span class="combined-selection__cta" @click="onMergeClick">
+      <span class="combined-selection__cta combined-floatbar__merge" @click="onMergeClick">
         <el-button
           size="small"
           type="primary"
@@ -1922,15 +1923,45 @@
     color: var(--dy-text-muted);
   }
 
-  /* 移动端左右贴边，不用胶囊（宽度不够会挤成两行） */
+  /*
+   * 移动端：
+   *   ① 右下角有全局悬浮按钮（.dy-mobile-fab：返回 + 回到顶部，42px 宽 / right 14px），
+   *      原来浮条左右都贴 12px，被那个圆钮压住「全选本页」。
+   *      现在右侧让出 66px（42 + 14 + 10 间距），两者并排不打架。
+   *   ② 宽度只剩 ~300px，一行放不下「翻页 + 已选 + 两个按钮」，
+   *      改成两行：第一行 翻页 + 已选，第二行 两个按钮各占一半。
+   */
   @media (max-width: 640px) {
     .combined-floatbar {
-      right: 12px;
-      left: 12px;
-      justify-content: space-between;
+      right: 66px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      left: 8px;
       flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
       border-radius: var(--dy-radius-xl);
       transform: none;
+    }
+
+    .combined-floatbar__sep {
+      display: none;
+    }
+
+    .combined-floatbar__count {
+      flex: 1 1 auto;
+      text-align: right;
+    }
+
+    .combined-floatbar__all {
+      flex: 1 1 calc(50% - 4px);
+    }
+
+    .combined-floatbar__merge {
+      flex: 1 1 calc(50% - 4px);
+    }
+
+    .combined-floatbar__merge :deep(.el-button) {
+      width: 100%;
     }
   }
 
