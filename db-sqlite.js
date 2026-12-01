@@ -163,6 +163,7 @@ async function init() {
       to_avatar TEXT DEFAULT NULL,
       to_user_display_id TEXT DEFAULT NULL,
       to_user_sec_uid TEXT DEFAULT NULL,
+      to_anchor_id TEXT DEFAULT NULL,
       gift_name TEXT DEFAULT NULL,
       diamond_count INTEGER DEFAULT 0,
       repeat_count INTEGER DEFAULT 1,
@@ -1065,12 +1066,13 @@ async function insertGifts(sessionId, items) {
   const d = getDb();
   // 确保 icon 列存在
   try { d.exec('ALTER TABLE gifts ADD COLUMN icon TEXT'); } catch(e) {}
+  try { d.exec('ALTER TABLE gifts ADD COLUMN to_anchor_id TEXT'); } catch(e) {}
   const iconStmt = d.prepare('SELECT icon_url FROM gift_icons WHERE name = ?');
   const iconFuzzyStmt = d.prepare('SELECT icon_url FROM gift_icons WHERE REPLACE(REPLACE(name,\'邮轮\',\'游轮\'),\'游轮\',\'邮轮\') = ? OR name LIKE ?');
   const iconCheck = d.prepare('SELECT 1 FROM gift_icons WHERE name = ?');
   const iconUpsert = d.prepare('INSERT OR IGNORE INTO gift_icons (gift_id, name, icon_url, diamond_count) VALUES (?, ?, ?, ?)');
   const stmt = d.prepare(
-    'INSERT INTO gifts (session_id, msg_id, nickname, avatar, to_nickname, to_avatar, to_user_display_id, to_user_sec_uid, gift_name, diamond_count, repeat_count, total_diamonds, user_display_id, user_sec_uid, create_time, trace_id, combo_count, repeat_end, group_count, send_type, icon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    'INSERT INTO gifts (session_id, msg_id, nickname, avatar, to_nickname, to_avatar, to_user_display_id, to_user_sec_uid, to_anchor_id, gift_name, diamond_count, repeat_count, total_diamonds, user_display_id, user_sec_uid, create_time, trace_id, combo_count, repeat_end, group_count, send_type, icon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   );
   const tx = d.transaction((rows) => {
     for (const item of rows) {
@@ -1080,7 +1082,7 @@ async function insertGifts(sessionId, items) {
         iconUpsert.run(-(Math.abs(item.giftName.length) + 10000), item.giftName, icon, item.diamondCount || 0);
       }
       stmt.run(sessionId, item.msgId || null, item.nickname || null, item.avatar || null,
-        item.toNickname || null, item.toAvatar || null, item.toUserDisplayId || null, item.toUserSecUid || null,
+        item.toNickname || null, item.toAvatar || null, item.toUserDisplayId || null, item.toUserSecUid || null, item.toAnchorId || null,
         item.giftName || null, item.diamondCount || 0, item.repeatCount || 1,
         item.totalDiamonds || 0, item.userDisplayId || null, item.userSecUid || null,
         item.createTime || null, item.traceId || null, item.comboCount || 0, item.repeatEnd ?? null,
