@@ -61,41 +61,10 @@
             未满 2 场时「查看合并」禁用 —— Chrome 不给 disabled 按钮派发 click，
             所以提示挂在外层 span 上（锁定态给按钮 pointer-events: none）。
           -->
-          <div class="combined-selection">
-            <span class="combined-selection__count">
-              已选 <b>{{ selectedIds.size }}</b> 场
-            </span>
-            <span class="combined-selection__actions">
-              <!--
-                一个按钮两用：没选时是「全选」（选中当前筛选结果），有选时变「清空」。
-                原来两个按钮并排，位置固定但占地方；合成一个后右边只留合并按钮。
-              -->
-              <el-button
-                :disabled="!filteredRows.length && !selectedIds.size"
-                :title="selectedIds.size ? '清空已选场次' : '把当前筛选结果里的场次全部选中'"
-                @click="toggleSelectAll"
-              >
-                {{ selectedIds.size ? '清空' : '全选' }}
-              </el-button>
-              <span class="combined-selection__cta" @click="onMergeClick">
-                <el-button
-                  type="primary"
-                  class="combined-merge-btn"
-                  :class="{ 'is-locked': selectedIds.size < 2 }"
-                  :disabled="selectedIds.size < 2 || merging"
-                  :loading="merging"
-                  @click="viewCombined"
-                >
-                  <!--
-                    loading 时 Element 会自己插一个转圈图标，这里把原图标去掉，
-                    宽度才不会因为"多塞一个图标"而变（再配合 .combined-merge-btn 的 min-width）
-                  -->
-                  <ArtSvgIcon v-if="!merging" icon="ri:merge-cells-horizontal" class="mr-1" />
-                  查看合并
-                </el-button>
-              </span>
-            </span>
-          </div>
+          <!--
+            已选场次 / 全选 / 查看合并 已移到视口底部浮条（.combined-floatbar）：
+            场次有 467 场，翻到第 300 行还要滚回顶才能合并，实际用不了。
+          -->
         </div>
       </div>
     <!-- 失败：与「没有数据」区分开，并给重试入口（与其它抖音页一致） -->
@@ -110,7 +79,7 @@
     <!--
       首屏骨架：与真实列表**同形**（一条条卡片、同样的网格列数），数据到达时不跳高度。
     -->
-    <div v-else-if="loading && !groups.length" class="combined-list-zone mb-5">
+    <div v-else-if="loading && !items.length" class="combined-list-zone mb-5">
       <div class="combined-list">
         <div v-for="i in 20" :key="i" class="combined-item combined-item--ghost">
           <el-skeleton-item variant="text" style="width: 14px; height: 14px" />
@@ -131,7 +100,7 @@
     </div>
 
     <!-- 没有主播可合并 -->
-    <div v-else-if="!groups.length" class="art-card px-5 py-8 mb-5">
+    <div v-else-if="!streamers.length" class="art-card px-5 py-8 mb-5">
       <div class="flex flex-col items-center text-center">
         <div class="size-11 rounded-full flex-cc bg-theme/10 mb-3">
           <ArtSvgIcon icon="ri:merge-cells-horizontal" class="text-xl text-theme" />
@@ -231,8 +200,58 @@
             <el-button v-if="hasFilter" text bg @click="resetFilters">清空筛选条件</el-button>
           </div>
         </div>
+
+        <!--
+          分页器：467 场一次全渲染会有四五千个组件实例（首屏慢、切页迟钝）。
+          后端 /api/combined/sessions 按页返回，这里只翻页。
+        -->
+        <div v-if="total > pageSize" class="combined-pager">
+          <el-pagination
+            background
+            layout="prev, pager, next, jumper, total"
+            :current-page="page"
+            :page-size="pageSize"
+            :pager-count="7"
+            :total="total"
+            @current-change="onPageChange"
+          />
+        </div>
       </div>
     </template>
+
+    <!--
+      视口底部浮条：始终可见（不只在有选中时出现）。
+      没选中时展示「全选本页」，有选中时按钮变「清空」——与原来顶部那个按钮同一语义，
+      只是位置固定在视口底部，滚到第 300 行也够得着。
+    -->
+    <div v-if="!queryError" class="combined-floatbar">
+      <span class="combined-floatbar__count">
+        已选 <b>{{ selectedIds.size }}</b> 场
+        <span v-if="selectedIds.size === 1" class="combined-floatbar__hint">再选 1 场可合并</span>
+      </span>
+      <el-button
+        size="small"
+        :disabled="!items.length && !selectedIds.size"
+        :title="selectedIds.size ? '清空已选场次' : '选中当前页的全部场次'"
+        @click="toggleSelectAll"
+      >
+        {{ selectedIds.size ? '清空' : '全选本页' }}
+      </el-button>
+      <span class="combined-selection__cta" @click="onMergeClick">
+        <el-button
+          size="small"
+          type="primary"
+          class="combined-merge-btn"
+          :class="{ 'is-locked': selectedIds.size < 2 }"
+          :disabled="selectedIds.size < 2 || merging"
+          :loading="merging"
+          @click="viewCombined"
+        >
+          <ArtSvgIcon v-if="!merging" icon="ri:merge-cells-horizontal" class="mr-1" />
+          查看合并
+        </el-button>
+      </span>
+    </div>
 
     <!-- ===================== 合并结果弹窗 ===================== -->
     <!--
@@ -575,11 +594,12 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, onActivated, onMounted, ref } from 'vue'
+  import { computed, onActivated, onMounted, ref, watch } from 'vue'
   import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
   import {
     fetchCombinedAnchorPeople,
+    fetchCombinedSessionPage,
     fetchCombinedSessions,
     fetchRankThemes,
     fetchSessions,
@@ -594,6 +614,7 @@
     type Streamer
   } from '@/api/douyin'
   import { downloadWithAuth } from '@/utils/download'
+  import type { CombinedSessionRow } from '@/api/douyin'
   import { apiErrorMessage } from '@/utils/douyin-error'
   import { fmtFull, fmtNum, fmtSessionRange, rankClass, toDate } from '@/utils/format'
   import { rankThemeLabel } from '@/utils/rank-themes'
@@ -637,7 +658,25 @@
 
   const router = useRouter()
 
-  const groups = ref<StreamerGroup[]>([])
+  /*
+   * 数据来源改造（2026-12-01）：
+   *   原来是「每个主播并发拉一次 /api/hosts/:id/sessions」→ 17 个请求、一次拿回全部 467 场，
+   *   再全量 v-for 渲染（每行 8 个组件 ≈ 四五千实例），首屏慢、切走页面也迟钝。
+   *   现在走 /api/combined/sessions 分页接口：一页 20 条，筛选与排序都在后端做。
+   */
+  /** 主播列表（只用于筛选下拉与选项里的场次数，不再装场次） */
+  const streamers = ref<Streamer[]>([])
+  /** 当前页的场次（后端已按筛选条件过滤、按开始时间倒序） */
+  const items = ref<SessionItem[]>([])
+  const total = ref(0)
+  const page = ref(1)
+  const pageSize = ref(20)
+  /*
+   * 已选场次的元数据（跨页累积）。
+   * 翻页后当前页不再包含之前勾的场次，合并弹窗里的「包含场次」chips 仍需它们的
+   * 开始时间与主播名 —— 所以加载过的行都记一份，选择本身只存 id。
+   */
+  const sessionMeta = ref(new Map<number, { id: number; started_at: any; streamer: string }>())
   const loading = ref(true)
   /** 取数失败的真实原因；非空时显示错误态而不是空态 */
   const queryError = ref('')
@@ -673,13 +712,13 @@
 
   const combinedSessionChips = computed<CombinedChip[]>(() => {
     const ids = result.value?.session_ids?.length ? result.value.session_ids : pendingIds.value
-    const byId = new Map<number, CombinedChip>()
-    for (const g of groups.value) {
-      for (const s of g.sessions) {
-        byId.set(s.id, { id: s.id, started_at: s.started_at, streamer: g.streamer.name })
-      }
-    }
-    return ids.map((id) => byId.get(id)).filter((c): c is CombinedChip => !!c)
+    const byId = sessionMeta.value
+    return ids
+      .map((id) => {
+        const m = byId.get(id)
+        return m ? { id: m.id, started_at: m.started_at, streamer: m.streamer } : null
+      })
+      .filter((c): c is CombinedChip => !!c)
   })
 
   /** 本次合并涉及几个主播（弹窗头部用来说明"跨了几个直播间"） */
@@ -869,36 +908,12 @@
     return toDate(s.started_at)?.getTime() ?? 0
   }
 
-  /** 全部场次摊平成条目（数据源只有 groups 一份，避免两处状态不同步） */
-  const allRows = computed<SessionItem[]>(() =>
-    groups.value.flatMap((g) =>
-      g.sessions.map((s) => {
-        const startedMs = startMs(s)
-        const endedMs = toDate(s.ended_at)?.getTime() ?? 0
-        return {
-          id: s.id,
-          streamerId: g.streamer.id,
-          streamerName: g.streamer.name || s.streamer_name || '未知主播',
-          avatar: g.streamer.avatar || s.streamer_avatar || '',
-          startedAt: s.started_at,
-          endedAt: s.ended_at,
-          isLive: !!s.is_live,
-          diamonds: s.total_diamonds || 0,
-          gifts: s.gift_count || 0,
-          danmaku: s.danmaku_count || 0,
-          durationMin: endedMs > startedMs ? Math.round((endedMs - startedMs) / 60000) : null,
-          ms: startedMs
-        }
-      })
-    )
-  )
-
-  /** 主播下拉的选项：主播名 + 场次数（场次数来自已加载的分组，与列表条数同源） */
+  /** 主播下拉的选项：主播名 + 该主播总场次数（后端 /api/streamers 自带 session_count） */
   const streamerOptions = computed(() =>
-    groups.value.map((g) => ({
-      id: g.streamer.id,
-      name: g.streamer.name || '未知主播',
-      count: g.sessions.length
+    streamers.value.map((st) => ({
+      id: st.id,
+      name: st.name || '未知主播',
+      count: Number(st.session_count || 0)
     }))
   )
 
@@ -925,12 +940,7 @@
    * 这一页不再提供排序切换：合并看的是"同一段时间的几场"，按时间排是唯一合理的顺序。
    * filter 已返回新数组，所以这里的 sort 不会改动 allRows。
    */
-  const filteredRows = computed<SessionItem[]>(() => {
-    const picked = filterStreamerIds.value
-    return allRows.value
-      .filter((r) => (!picked.length || picked.includes(r.streamerId)) && inRange(r.ms))
-      .sort((a, b) => b.ms - a.ms)
-  })
+  const filteredRows = computed<SessionItem[]>(() => items.value)
 
   /** 时长文案：4080 → "3h 20m" */
   function fmtDur(minutes: number | null): string {
@@ -957,7 +967,9 @@
    */
   function selectAllFiltered() {
     const next = new Set(selectedIds.value)
-    for (const r of filteredRows.value) next.add(r.id)
+    /* 只选**当前页**（用户确认的语义）：分页后全选 467 场没有意义，
+       跨页多选就逐页勾，已选的不会因为翻页丢掉。 */
+    for (const r of items.value) next.add(r.id)
     selectedIds.value = next
   }
 
@@ -1024,39 +1036,82 @@
    * 单个主播的场次接口失败**不拖垮整页**：那一组给空列表，
    * 其它主播照常可选（否则一个主播挂了整个合并功能就没了）。
    */
-  async function refresh() {
-    const isFirst = !groups.value.length
-    if (isFirst) loading.value = true
+  /** 后端行 → 列表条目（字段口径与改造前从 groups 推导时一致） */
+  function rowToItem(r: CombinedSessionRow): SessionItem {
+    const startedMs = toDate(r.start_time)?.getTime() ?? 0
+    const endedMs = toDate(r.end_time)?.getTime() ?? 0
+    return {
+      id: r.id,
+      streamerId: r.streamer_id,
+      streamerName: r.streamer_name || '未知主播',
+      avatar: r.streamer_avatar || '',
+      startedAt: startedMs,
+      endedAt: endedMs || null,
+      isLive: r.end_time == null,
+      diamonds: r.agg_diamonds || 0,
+      gifts: r.agg_gifts || 0,
+      danmaku: r.agg_danmaku || 0,
+      durationMin: endedMs > startedMs ? Math.round((endedMs - startedMs) / 60000) : null,
+      ms: startedMs
+    }
+  }
+
+  /** Date → YYYY-MM-DD（后端按日期字符串比较 start_time） */
+  function dateParam(d: Date | string | null | undefined): string | undefined {
+    if (!d) return undefined
+    const dt = new Date(d)
+    if (Number.isNaN(dt.getTime())) return undefined
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+  }
+
+  /** 只拉当前页；筛选/排序都在后端，前端不再持有全量 467 场 */
+  async function refresh(targetPage?: number) {
+    if (targetPage) page.value = targetPage
+    const firstLoad = !items.value.length
+    if (firstLoad) loading.value = true
     try {
-      const streamers = await fetchStreamers()
-      const list = Array.isArray(streamers) ? streamers : []
-      const settled = await Promise.all(
-        list.map(async (streamer) => {
-          try {
-            const rows = await fetchSessions(String(streamer.id))
-            return { streamer, sessions: Array.isArray(rows) ? rows : [] }
-          } catch {
-            return { streamer, sessions: [] as Session[] }
-          }
-        })
-      )
-      groups.value = settled.map(({ streamer, sessions }) => ({
-        streamer,
-        // 组内按开始时间倒序（最近的场次排最上面）
-        sessions: [...sessions].sort((a, b) => startMs(b) - startMs(a))
-      }))
-      // 刷新后可能有的场次没了：把失效的选择清掉，避免「已选 N 场」与实际不符
-      const alive = new Set(groups.value.flatMap((g) => g.sessions.map((s) => s.id)))
-      selectedIds.value = new Set([...selectedIds.value].filter((id) => alive.has(id)))
-      // 主播筛选同理：选了的主播在监控列表里没了，就要从筛选条件里摘掉
-      const aliveStreamers = new Set(groups.value.map((g) => g.streamer.id))
-      filterStreamerIds.value = filterStreamerIds.value.filter((id) => aliveStreamers.has(id))
+      if (!streamers.value.length) {
+        const list = await fetchStreamers()
+        streamers.value = Array.isArray(list) ? list : []
+      }
+      const res = await fetchCombinedSessionPage({
+        page: page.value,
+        size: pageSize.value,
+        streamers: filterStreamerIds.value,
+        from: dateParam(dateRange.value?.[0]),
+        to: dateParam(dateRange.value?.[1])
+      })
+      items.value = (res.items || []).map(rowToItem)
+      total.value = Number(res.total || 0)
+      page.value = Number(res.page || 1)
+      /* 累积已选场次的元数据（翻页后合并弹窗的 chips 仍要能显示是哪天哪场） */
+      const next = new Map(sessionMeta.value)
+      for (const it of items.value) {
+        next.set(it.id, { id: it.id, started_at: it.startedAt, streamer: it.streamerName })
+      }
+      sessionMeta.value = next
       queryError.value = ''
     } catch (e) {
-      queryError.value = apiErrorMessage(e, '主播列表加载失败')
+      queryError.value = apiErrorMessage(e, '场次加载失败')
     } finally {
       loading.value = false
     }
+  }
+
+  /** 筛选变化 → 回第 1 页重查（不在前端二次过滤，避免和分页总数对不上） */
+  watch(
+    [filterStreamerIds, dateRange],
+    () => {
+      page.value = 1
+      refresh()
+    },
+    { deep: true }
+  )
+
+  /** 翻页：重新请求该页；回到列表顶部（避免停在半空） */
+  function onPageChange(p: number) {
+    refresh(p)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function toggle(id: number) {
@@ -1732,4 +1787,63 @@
     background: var(--art-gray-100);
     border-color: var(--art-card-border);
   }
+  /*
+   * 底部浮条：固定在视口底部居中，始终可见。
+   * 场次 467 场时，合并按钮原来在顶部工具条 —— 滚到中间/底部就够不着（用户反馈）。
+   */
+  .combined-floatbar {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    background: var(--default-box-color);
+    border: 1px solid var(--art-card-border);
+    border-radius: 999px;
+    box-shadow: 0 8px 28px rgb(0 0 0 / 14%);
+    transform: translateX(-50%);
+  }
+
+  .combined-floatbar__count {
+    font-size: 13px;
+    color: var(--art-gray-700);
+    white-space: nowrap;
+  }
+
+  .combined-floatbar__count b {
+    color: var(--theme-color);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .combined-floatbar__hint {
+    margin-left: 6px;
+    font-size: 12px;
+    color: var(--dy-text-muted);
+  }
+
+  /* 移动端左右贴边，不用胶囊（宽度不够会挤成两行） */
+  @media (max-width: 640px) {
+    .combined-floatbar {
+      right: 12px;
+      left: 12px;
+      justify-content: space-between;
+      border-radius: var(--dy-radius-xl);
+      transform: none;
+    }
+  }
+
+  /* 浮条固定占位 ~48px，列表最后一行别被压住 */
+  .combined-list-zone {
+    padding-bottom: 56px;
+  }
+
+  .combined-pager {
+    display: flex;
+    justify-content: flex-end;
+    padding: 4px 0 8px;
+  }
+
 </style>

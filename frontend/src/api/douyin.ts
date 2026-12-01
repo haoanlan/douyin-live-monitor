@@ -647,6 +647,52 @@ export function removeRoom(roomId: string, deleteData: boolean) {
  * 本页每 15 秒轮询一次，失败必须由页面展示（错误态 + 重试），
  * 不能靠拦截器每 15 秒弹一条 toast（与 P0-4 同一个根因）。
  */
+/** 数据合并页分页接口的一行（后端 /api/combined/sessions） */
+export interface CombinedSessionRow {
+  id: number
+  streamer_id: number
+  streamer_name: string | null
+  streamer_avatar: string | null
+  start_time: string
+  end_time: string | null
+  duration_seconds: number | null
+  agg_diamonds: number | null
+  agg_gifts: number | null
+  agg_danmaku: number | null
+  archived: number | null
+}
+
+export interface CombinedSessionPage {
+  total: number
+  page: number
+  size: number
+  items: CombinedSessionRow[]
+}
+
+/**
+ * 数据合并页的分页场次（后端聚合）。
+ * 替代原来「每个主播一次 /api/hosts/:id/sessions」的全量拉取。
+ */
+export function fetchCombinedSessionPage(params: {
+  page?: number
+  size?: number
+  streamers?: Array<string | number>
+  from?: string
+  to?: string
+}) {
+  return request.get<CombinedSessionPage>({
+    url: '/api/combined/sessions',
+    params: {
+      page: params.page ?? 1,
+      size: params.size ?? 20,
+      streamers: params.streamers?.length ? params.streamers.join(',') : undefined,
+      from: params.from || undefined,
+      to: params.to || undefined
+    },
+    showErrorMessage: false
+  })
+}
+
 export function fetchSessions(hostId: string) {
   return request.get<Session[]>({
     url: `/api/hosts/${hostId}/sessions`,
