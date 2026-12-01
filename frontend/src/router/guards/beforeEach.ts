@@ -252,7 +252,11 @@ function isStaticRoute(path: string): boolean {
 
       // 处理动态路由参数匹配
       const routePath = route.path
-      const pattern = routePath.replace(/:[^/]+/g, '[^/]+').replace(/\*/g, '.*')
+      // 先把正则元字符转义（路径里可能有 . ( ) 等），再把 :param / * 换成通配
+      const pattern = routePath
+        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/:[^/]+/g, '[^/]+')
+        .replace(/\*/g, '.*')
       const regex = new RegExp(`^${pattern}$`)
 
       if (regex.test(targetPath)) {

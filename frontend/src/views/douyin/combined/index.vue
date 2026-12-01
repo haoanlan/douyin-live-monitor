@@ -1119,8 +1119,12 @@
     return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
   }
 
+  /* 请求序号：连续翻页 / 筛选连点时，只认最后一次请求的结果，避免旧响应回来覆盖新页 */
+  let refreshSeq = 0
+
   /** 只拉当前页；筛选/排序都在后端，前端不再持有全量 467 场 */
   async function refresh(targetPage?: number) {
+    const seq = ++refreshSeq
     if (targetPage) page.value = targetPage
     const firstLoad = !items.value.length
     if (firstLoad) loading.value = true
@@ -1136,6 +1140,7 @@
         from: dateParam(dateRange.value?.[0]),
         to: dateParam(dateRange.value?.[1])
       })
+      if (seq !== refreshSeq) return // 已经有更新的请求在飞，丢弃这次结果
       items.value = (res.items || []).map(rowToItem)
       total.value = Number(res.total || 0)
       page.value = Number(res.page || 1)
@@ -1147,9 +1152,10 @@
       sessionMeta.value = next
       queryError.value = ''
     } catch (e) {
-      queryError.value = apiErrorMessage(e, '场次加载失败')
+      if (seq === refreshSeq) queryError.value = apiErrorMessage(e, '场次加载失败')
     } finally {
-      loading.value = false
+      // 只有最新那次请求才能关 loading，否则旧请求先回来会把新请求的骨架关掉
+      if (seq === refreshSeq) loading.value = false
     }
   }
 

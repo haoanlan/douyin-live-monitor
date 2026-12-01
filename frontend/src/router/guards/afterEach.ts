@@ -31,8 +31,14 @@ function scrollContainer(): HTMLElement | null {
   return document.getElementById('app-main')
 }
 
+/* 这个函数里还注册了一个 beforeEach（保存滚动位置）—— 重复调用会叠加监听 */
+let afterGuardRegistered = false
+
 /** 路由全局后置守卫 */
 export function setupAfterEachGuard(router: Router) {
+  if (afterGuardRegistered) return
+  afterGuardRegistered = true
+
   router.beforeEach((to, from) => {
     const el = scrollContainer()
     if (el && from.fullPath && from.fullPath !== to.fullPath) {

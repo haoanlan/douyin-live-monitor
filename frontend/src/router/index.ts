@@ -61,16 +61,18 @@ export const router = createRouter({
 
     // scrollMemory 是 Map，取不到就是 undefined —— 原来直接拿去和 0 比较、
     // 又赋给 scrollTop（声明为 number），vue-tsc 报 TS18048/TS2322。
+    /*
+     * 只靠返回值，不再手动改 scrollTop：
+     * 手动赋值和 vue-router 应用返回值的时机不一致，afterEach 里还有一次补偿赋值，
+     * 三处写同一个位置，后退时偶尔会差几像素。
+     * 注意 { top: 0 } 滚的是 window，这里滚动容器是 #app-main，必须带上 el。
+     */
     const remembered = scrollMemory.get(to.fullPath) ?? 0
     if (isBackToPreviousPage(to.fullPath) && remembered > 0) {
-      const container = document.getElementById('app-main')
-      if (container) container.scrollTop = remembered
       return { el: '#app-main', top: remembered }
     }
 
-    const container = document.getElementById('app-main')
-    if (container) container.scrollTop = 0
-    return { top: 0 }
+    return { el: '#app-main', top: 0 }
   }
 })
 

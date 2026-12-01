@@ -209,7 +209,8 @@
 
 // 容器全高
 .art-full-height {
-  height: var(--art-full-height);
+  /* 兜底：header 元素缺失时 --art-full-height 不会被写入，不能让它变成无效值把高度撑塌 */
+  height: var(--art-full-height, calc(100dvh - 60px));
   display: flex;
   flex-direction: column;
 
