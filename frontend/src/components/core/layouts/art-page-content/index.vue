@@ -99,12 +99,34 @@
     router.afterEach((to, from) => pushNav(`ROUTE ${from.fullPath} → ${to.fullPath}`))
   }
 
+  /*
+   * out-in 过渡的中间帧：旧页已移除、新页还没插入，此时容器里什么都没有 ——
+   * 文档高度塌到 0，浏览器会把 window.scrollY 强制 clamp 到 0。
+   * 表现（用户实测）：场次历史滚到中部点进场次详情，会先闪一帧"回到页面顶部"。
+   * 顶部点进去不闪，正是这个机制的证据（scrollY 本来就是 0，clamp 看不出）。
+   *
+   * 修法：leave 时把即将离开的页面高度记下来撑住容器，高度不塌 → 浏览器不会动 scrollY；
+   * enter 时先归零再放开（此刻旧页已不在，用户看不到跳变），新页照常从顶部进场。
+   */
+  const transitionMinHeight = ref('')
+
   /** Transition 钩子：记录进/出场（判断是真在过渡，还是没有过渡也在闪） */
   function onTransitionEnter(el: Element) {
     pushNav('ENTER ' + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
+
+    // 先归零：旧页已移除，此刻滚动到顶不会被看到
+    window.scrollTo({ top: 0, behavior: 'auto' })
+    document.scrollingElement?.scrollTo?.({ top: 0, behavior: 'auto' })
+    document.getElementById('app-main')?.scrollTo?.({ top: 0, behavior: 'auto' })
+    // 新页已接管，放开撑高
+    transitionMinHeight.value = ''
   }
   function onTransitionLeave(el: Element) {
     pushNav('LEAVE ' + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
+
+    // 撑住当前文档高度，避免 out-in 空帧把 scrollY 归零（见上方注释）
+    const h = Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0)
+    transitionMinHeight.value = h > 0 ? `${h}px` : ''
   }
   const { containerMinHeight } = useAutoLayoutHeight()
   const { pageTransition, containerWidth, refresh } = storeToRefs(useSettingStore())
@@ -155,22 +177,23 @@
     })
   })
 
-  const containerStyle = computed(
-    (): CSSProperties =>
-      isFullPage.value
-        ? {
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100vh',
-            zIndex: 2500,
-            background: 'var(--default-bg-color)'
-          }
-        : {
-            maxWidth: containerWidth.value
-          }
-  )
+  const containerStyle = computed((): CSSProperties => {
+    if (isFullPage.value) {
+      return {
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100%',
+        height: '100vh',
+        zIndex: 2500,
+        background: 'var(--default-bg-color)'
+      }
+    }
+    const style: CSSProperties = { maxWidth: containerWidth.value }
+    // 过渡期间撑高，防止文档高度塌陷导致滚动位置被归零（见 onTransitionLeave）
+    if (transitionMinHeight.value) style.minHeight = transitionMinHeight.value
+    return style
+  })
 
   const contentStyle = computed(
     (): CSSProperties => ({
