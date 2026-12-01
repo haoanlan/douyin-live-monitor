@@ -1874,22 +1874,23 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    justify-content: flex-end;
-    /* 固定占位：24(‹) + 4 + 34(输入) + 4 + 40(/ 32) + 4 + 24(›) = 134
-       —— 加载中与加载后同宽，浮条不再左右挪 */
-    min-width: 134px;
-    gap: 4px;
+    /* 底栏在 flex 流里，宽度变化不会让任何东西位移，所以不必再锁死宽度；
+       收紧成一组：‹  [1] / 32  › */
+    gap: 2px;
+    padding: 2px 4px 2px 2px;
+    background: var(--art-gray-100);
+    border-radius: var(--dy-radius-lg);
   }
 
   .combined-pagebtn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     color: var(--art-gray-700);
     cursor: pointer;
-    background: var(--art-gray-100);
+    background: transparent;
     border: none;
     border-radius: var(--dy-radius-sm);
     font-size: 14px;
@@ -1907,13 +1908,13 @@
   }
 
   .combined-pageinput {
-    width: 34px;
-    height: 24px;
+    width: 30px;
+    height: 22px;
     padding: 0 2px;
     color: var(--art-gray-900);
     text-align: center;
-    background: var(--art-gray-100);
-    border: 1px solid transparent;
+    background: var(--default-box-color);
+    border: 1px solid var(--art-card-border);
     border-radius: var(--dy-radius-sm);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
@@ -1921,19 +1922,15 @@
   }
 
   .combined-pageinput:focus {
-    background: var(--default-box-color);
     border-color: var(--theme-color);
   }
 
   .combined-pagetotal {
-    /* 固定 40px：「/ 1」和「/ 32」占同样宽度，浮条宽度不随页数变化 */
-    display: inline-block;
-    width: 40px;
+    padding: 0 4px 0 1px;
     font-size: 12px;
     color: var(--dy-text-muted);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    text-align: left;
   }
 
   .combined-floatbar__sep {
