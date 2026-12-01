@@ -1024,8 +1024,8 @@
    * 就是"宽度和标签边界对不齐"。
    */
   .douyin-page.p-4 {
-    padding-top: 12px;
-    padding-bottom: 12px;
+    /* 与桌面同理：横纵都交给布局，否则带 p-4 的页面在手机上又比 art-full-height 的页面多 12px */
+    padding: 0;
   }
 
   .douyin-page .art-card.p-5 {
