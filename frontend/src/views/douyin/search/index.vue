@@ -950,7 +950,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: clamp(420px, calc(100vh - 330px), 720px);
+    /* 顶部实际占位：顶栏 + tab 栏 + 页面 p-4 + 工具条卡(mb-5) ≈ 220px，
+       原来按 330px 估算，卡片比可用区域矮 100px 左右，下方留一条空白。 */
+    min-height: clamp(420px, calc(100dvh - 220px), 1000px);
   }
 
   .dy-search-guide {

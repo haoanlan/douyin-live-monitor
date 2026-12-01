@@ -127,11 +127,11 @@
   }
 
   .art-card {
-    @include art-card-base(var(--art-card-border), none, 4px);
+    @include art-card-base(var(--art-card-border), none, 0px);
   }
 
   .art-card-sm {
-    @include art-card-base(var(--art-card-border), none, 0px);
+    @include art-card-base(var(--art-card-border), none, -2px);
   }
 
   .art-card-xs {
@@ -155,7 +155,7 @@
     @include art-card-base(
       var(--art-gray-200),
       (0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 1px 2px -1px rgba(0, 0, 0, 0.08)),
-      4px
+      0px
     );
   }
 
@@ -163,7 +163,7 @@
     @include art-card-base(
       var(--art-gray-200),
       (0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 1px 2px -1px rgba(0, 0, 0, 0.08)),
-      2px
+      -2px
     );
   }
 
@@ -199,7 +199,7 @@
   display: flex;
   flex-direction: column;
   margin-top: 12px;
-  border-radius: calc(var(--custom-radius) / 2 + 2px) !important;
+  border-radius: var(--dy-radius-xl) !important; /* 与 .art-card 统一 12px（原来是 8px） */
 
   .el-card__body {
     height: 100%;
