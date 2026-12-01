@@ -209,6 +209,13 @@
       没选中时展示「全选本页」，有选中时按钮变「清空」——与原来顶部那个按钮同一语义，
       只是位置固定在视口底部，滚到第 300 行也够得着。
     -->
+    <!--
+      Teleport 到 body：路由切换动画会给页面容器加 transform（slide 15px），
+      而带 transform 的祖先会成为 position:fixed 的包含块 —— 浮条就会跟着页面
+      平移一下、动画结束再跳回视口居中（用户反馈"进页面浮条左右挪一下"）。
+      挂到 body 下，定位基准永远只有视口。
+    -->
+    <Teleport to="body">
     <div v-if="!queryError" class="combined-floatbar">
       <!--
         翻页放进浮条：场次一页 15 个（一屏 5 行 × 3 列），翻页动作和「查看合并」
@@ -276,6 +283,7 @@
         </el-button>
       </span>
     </div>
+    </Teleport>
 
     <!-- ===================== 合并结果弹窗 ===================== -->
     <!--
@@ -1833,7 +1841,8 @@
     position: fixed;
     bottom: 16px;
     left: 50%;
-    z-index: 30;
+    /* Teleport 到 body 后是全局层级：要盖住页面内容，但低于移动端 FAB(2600) */
+    z-index: 2400;
     display: flex;
     align-items: center;
     gap: 12px;
