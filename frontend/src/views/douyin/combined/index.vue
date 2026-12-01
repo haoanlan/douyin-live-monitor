@@ -79,9 +79,9 @@
     <!--
       首屏骨架：与真实列表**同形**（一条条卡片、同样的网格列数），数据到达时不跳高度。
     -->
-    <div v-else-if="loading && !items.length" class="combined-list-zone flex-1 min-h-0 overflow-y-auto">
+    <div v-else-if="loading && !items.length" class="combined-list-zone flex-1 min-h-0 overflow-hidden">
       <div class="combined-list">
-        <div v-for="i in 20" :key="i" class="combined-item combined-item--ghost">
+        <div v-for="i in pageSize" :key="i" class="combined-item combined-item--ghost">
           <el-skeleton-item variant="text" style="width: 14px; height: 14px" />
           <div class="combined-item__body">
             <div class="combined-item__head">
@@ -128,7 +128,7 @@
         场次列表：不要卡片外壳，也不要排序行 —— 永远按开始时间倒序（最近的播在最上面）。
         204 场本来就是这一页的主体，多一层卡面/工具条只是多一圈边。
       -->
-      <div ref="listEl" class="combined-list-zone flex-1 min-h-0 overflow-y-auto">
+      <div ref="listEl" class="combined-list-zone flex-1 min-h-0 overflow-hidden">
         <div class="combined-list">
           <div
             v-for="row in filteredRows"
@@ -711,7 +711,8 @@
     const cols = list
       ? getComputedStyle(list).gridTemplateColumns.split(' ').filter(Boolean).length
       : 1
-    const rows = Math.max(1, Math.floor((el.clientHeight + 8) / CARD_BLOCK))
+    // -2px 余量：卡片边界是亚像素时，floor 后仍可能差一两个像素而裁掉最后一行
+    const rows = Math.max(1, Math.floor((el.clientHeight - 2 + 8) / CARD_BLOCK))
     return Math.max(1, rows * Math.max(1, cols))
   }
 
