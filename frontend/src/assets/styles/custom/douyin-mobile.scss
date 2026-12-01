@@ -1024,14 +1024,14 @@
    * 就是"宽度和标签边界对不齐"。
    */
   /*
-   * 移动端所有页面统一留底部空隙。
-   * .art-full-height 在 <=640px 时 height: auto（内容撑多高就多高），
-   * 而 .douyin-page.p-4 的 padding 在上一版被清零了 —— 两边都没给底部留白，
-   * 内容一撑满就直接贴到浏览器底栏（用户反馈：有的页面底部没间隙）。
-   * 这里只加下边距，顶部仍为 0（要跟标签栏齐平）。
+   * 移动端底部空隙统一做在布局层，不再挂在页面根节点上。
+   * 挂在 .douyin-page 上的时候，状态监控 / 礼物价格这类页面内层容器自己撑满高度，
+   * 根节点的 padding-bottom 被内层覆盖掉，看着还是贴底（用户反馈）。
+   * .layout-content 只设了左右宽度、没有上下间距，在这里补最可靠：它包住所有页面。
    */
-  .douyin-page {
-    padding: 0 0 16px;
+  .layout-content {
+    padding-bottom: 16px;
+    box-sizing: border-box;
   }
 
   /*
