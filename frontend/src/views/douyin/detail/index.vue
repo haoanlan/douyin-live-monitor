@@ -190,14 +190,14 @@
                 }}</span>
               </div>
               <!-- 数据没到时先说"在加载"，而不是"暂无礼物"（后者会被读成这场直播真的没礼物） -->
-              <div v-if="!detail" class="flex flex-col gap-2.5">
+              <div v-if="!detail" class="flex flex-col gap-2.5 flex-1 min-h-0 overflow-hidden">
                 <!--
                   骨架行套用真实行的类名与内边距（.dy-rank-row + px-3 py-2）：
                   真实行高 48px（32px 头像 + 上下各 8px），骨架若只有 32px，
                   数据到达时整块内容会往下跳（用户反馈的"跳动感"）。
                 -->
                 <div
-                  v-for="i in 5"
+                  v-for="i in 20"
                   :key="i"
                   class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
                 >
@@ -250,14 +250,14 @@
                   fmtFull(a.total_diamonds)
                 }}</span>
               </div>
-              <div v-if="!detail" class="flex flex-col gap-2.5">
+              <div v-if="!detail" class="flex flex-col gap-2.5 flex-1 min-h-0 overflow-hidden">
                 <!--
                   骨架行套用真实行的类名与内边距（.dy-rank-row + px-3 py-2）：
                   真实行高 48px（32px 头像 + 上下各 8px），骨架若只有 32px，
                   数据到达时整块内容会往下跳（用户反馈的"跳动感"）。
                 -->
                 <div
-                  v-for="i in 5"
+                  v-for="i in 20"
                   :key="i"
                   class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
                 >
@@ -307,14 +307,14 @@
                 <span class="flex-1 min-w-0 truncate text-sm text-g-800">{{ d.nickname }}</span>
                 <span class="text-sm font-bold text-g-800 shrink-0">{{ d.msg_count }}条</span>
               </div>
-              <div v-if="!detail" class="flex flex-col gap-2.5">
+              <div v-if="!detail" class="flex flex-col gap-2.5 flex-1 min-h-0 overflow-hidden">
                 <!--
                   骨架行套用真实行的类名与内边距（.dy-rank-row + px-3 py-2）：
                   真实行高 48px（32px 头像 + 上下各 8px），骨架若只有 32px，
                   数据到达时整块内容会往下跳（用户反馈的"跳动感"）。
                 -->
                 <div
-                  v-for="i in 5"
+                  v-for="i in 20"
                   :key="i"
                   class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
                 >
