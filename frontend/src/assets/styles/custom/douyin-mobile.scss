@@ -1034,6 +1034,16 @@
     padding: 0 0 16px;
   }
 
+  /*
+   * 信息查询页的引导卡：桌面靠 flex-1 占满内容区，min-height 只是兜底。
+   * 手机上加完 16px 底部间距后，min-height: 320px 会把内容顶出视口，
+   * 于是「没有搜索也一直能往上滚一点」（用户反馈）。这里放开下限，
+   * 让 flex-1 跟着可用高度走，正好占满且不滚。
+   */
+  .dy-search-fill {
+    min-height: 0;
+  }
+
   .douyin-page .art-card.p-5 {
     padding: 14px;
   }
