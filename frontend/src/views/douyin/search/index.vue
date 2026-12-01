@@ -3,7 +3,7 @@
   <!-- art-full-height：由 useLayoutHeight 写入 --art-full-height（内容区剩余高度），
        配合 flex column 让下面的引导卡用 flex-1 吃掉剩余空间，
        不再靠 100dvh - 220px 硬算（估小了溢出一点、估大了留白）。 -->
-  <div class="douyin-page dy-stagger art-full-height p-4">
+  <div class="douyin-page dy-stagger art-full-height">
     <!-- 顶部工具条 -->
     <div class="art-card dy-toolbar mb-5 shrink-0 flex items-center justify-between gap-4 flex-wrap">
       <!--
