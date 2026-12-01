@@ -1886,8 +1886,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     color: var(--art-gray-700);
     cursor: pointer;
     background: transparent;
@@ -1908,20 +1908,25 @@
   }
 
   .combined-pageinput {
-    width: 30px;
-    height: 22px;
+    width: 32px;
+    height: 24px;
     padding: 0 2px;
     color: var(--art-gray-900);
     text-align: center;
-    background: var(--default-box-color);
-    border: 1px solid var(--art-card-border);
+    /* 不铺白底：白块夹在浅灰组里像贴了张纸，只在聚焦时才显出来 */
+    background: transparent;
+    border: 1px solid transparent;
     border-radius: var(--dy-radius-sm);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
     outline: none;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
   }
 
   .combined-pageinput:focus {
+    background: var(--default-box-color);
     border-color: var(--theme-color);
   }
 
