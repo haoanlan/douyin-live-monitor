@@ -572,7 +572,18 @@ import { markDataDirty } from '@/utils/data-freshness'
        * 只有当前路由仍是本页时才响应（路由切换的清理应该由 onDeactivated / 下次进入时做）。
        */
       if (!route.path.startsWith('/douyin/sessions')) return
-      hostId.value = (val as string) || ''
+      const nextHostId = (val as string) || ''
+      /*
+       * 同一个主播就只刷新数据，不动页码。
+       * 进详情时 query.hostId 变 undefined（被上面的 return 挡掉），
+       * 返回列表时又变回原来的值 —— 原来这里会当成「换了主播」，
+       * 把 page 打回 1，于是从场次详情返回永远回到第一页（用户反馈）。
+       */
+      if (nextHostId === hostId.value) {
+        refresh()
+        return
+      }
+      hostId.value = nextHostId
       selectedIds.value = []
       page.value = 1
       refresh()
