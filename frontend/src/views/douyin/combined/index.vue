@@ -201,21 +201,6 @@
           </div>
         </div>
 
-        <!--
-          分页器：467 场一次全渲染会有四五千个组件实例（首屏慢、切页迟钝）。
-          后端 /api/combined/sessions 按页返回，这里只翻页。
-        -->
-        <div v-if="total > pageSize" class="combined-pager">
-          <el-pagination
-            background
-            layout="prev, pager, next, jumper, total"
-            :current-page="page"
-            :page-size="pageSize"
-            :pager-count="7"
-            :total="total"
-            @current-change="onPageChange"
-          />
-        </div>
       </div>
     </template>
 
@@ -225,6 +210,23 @@
       只是位置固定在视口底部，滚到第 300 行也够得着。
     -->
     <div v-if="!queryError" class="combined-floatbar">
+      <!--
+        翻页放进浮条：场次一页 15 个（一屏 5 行 × 3 列），翻页动作和「查看合并」
+        都在同一个手能碰到的地方，不用滚回列表底部再找分页器。
+      -->
+      <el-pagination
+        v-if="total > pageSize"
+        class="combined-floatbar__pager"
+        small
+        background
+        layout="prev, pager, next"
+        :current-page="page"
+        :page-size="pageSize"
+        :pager-count="5"
+        :total="total"
+        @current-change="onPageChange"
+      />
+      <span v-if="total > pageSize" class="combined-floatbar__sep" />
       <span class="combined-floatbar__count">
         已选 <b>{{ selectedIds.size }}</b> 场
         <span v-if="selectedIds.size === 1" class="combined-floatbar__hint">再选 1 场可合并</span>
@@ -670,7 +672,7 @@
   const items = ref<SessionItem[]>([])
   const total = ref(0)
   const page = ref(1)
-  const pageSize = ref(20)
+  const pageSize = ref(15)
   /*
    * 已选场次的元数据（跨页累积）。
    * 翻页后当前页不再包含之前勾的场次，合并弹窗里的「包含场次」chips 仍需它们的
@@ -1802,9 +1804,29 @@
     padding: 8px 14px;
     background: var(--default-box-color);
     border: 1px solid var(--art-card-border);
-    border-radius: 999px;
+    /* 原来是 999px 胶囊 —— 加了分页器之后宽度变大，胶囊弧线太抢眼，
+       改回和卡片同一档的 12px */
+    border-radius: var(--dy-radius-xl);
     box-shadow: 0 8px 28px rgb(0 0 0 / 14%);
     transform: translateX(-50%);
+  }
+
+  /* 浮条里的分页器：压缩间距，别把浮条撑太宽 */
+  .combined-floatbar__pager {
+    flex-shrink: 0;
+  }
+
+  .combined-floatbar__pager :deep(.el-pagination) {
+    --el-pagination-button-height: 24px;
+    --el-pagination-button-width: 24px;
+    gap: 2px;
+  }
+
+  .combined-floatbar__sep {
+    flex-shrink: 0;
+    width: 1px;
+    height: 18px;
+    background: var(--art-card-border);
   }
 
   .combined-floatbar__count {
@@ -1830,6 +1852,7 @@
       right: 12px;
       left: 12px;
       justify-content: space-between;
+      flex-wrap: wrap;
       border-radius: var(--dy-radius-xl);
       transform: none;
     }
