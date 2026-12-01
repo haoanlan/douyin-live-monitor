@@ -148,7 +148,22 @@
               <p>历史在线人数 Top 5</p>
             </div>
           </div>
-          <el-skeleton v-if="!overview && !overviewError" :rows="5" animated class="mt-4" />
+          <!-- 与真实行同形：24 排名 + 32 头像 + 主播/时间两行 + 人数（48px/行） -->
+          <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4">
+            <div
+              v-for="i in 5"
+              :key="i"
+              class="dy-rank-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+            >
+              <el-skeleton-item variant="text" style="width: 24px; height: 24px; border-radius: 6px" />
+              <el-skeleton-item variant="circle" style="width: 32px; height: 32px" />
+              <div class="flex-1 min-w-0">
+                <el-skeleton-item variant="text" style="width: 58%; height: 14px" />
+                <el-skeleton-item variant="text" style="width: 34%; height: 12px; margin-top: 2px" />
+              </div>
+              <el-skeleton-item variant="text" style="width: 56px; height: 14px" />
+            </div>
+          </div>
           <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4" appear>
             <div
               v-for="(p, i) in overview?.peakSessions || []"
@@ -190,7 +205,19 @@
               <p>累计钻石 Top 5</p>
             </div>
           </div>
-          <el-skeleton v-if="!overview && !overviewError" :rows="5" animated class="mt-4" />
+          <!-- 与真实行同形：24 排名 + 28 礼物图 + 名称 + 钻石（min-h 52px） -->
+          <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4">
+            <div
+              v-for="i in 5"
+              :key="i"
+              class="dy-rank-row flex items-center gap-2.5 rounded-xl bg-g-100/50 px-3 py-2 min-h-[52px]"
+            >
+              <el-skeleton-item variant="text" style="width: 24px; height: 24px; border-radius: 6px" />
+              <el-skeleton-item variant="text" style="width: 28px; height: 28px; border-radius: 6px" />
+              <el-skeleton-item variant="text" style="flex: 1; height: 14px" />
+              <el-skeleton-item variant="text" style="width: 64px; height: 14px" />
+            </div>
+          </div>
           <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4" appear>
             <div
               v-for="(g, i) in (overview?.topGifts || []).slice(0, 5)"
