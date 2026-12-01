@@ -27,3 +27,6 @@
 
 // 移动端适配（窄屏抽屉侧栏 / 触控目标尺寸 / 纵向堆叠）
 @use './custom/douyin-mobile.scss';
+
+// 字体排印基线（字体栈 / 数字等宽 / 抗锯齿）
+@use './core/typography.scss';

@@ -1,0 +1,49 @@
+/**
+ * 字体排印基线
+ *
+ * 此前项目没有任何 font-family 声明，字形完全由浏览器默认决定：
+ * Windows 微软雅黑、macOS 苹方、Linux Noto —— 三者字面宽度与字重都不同，
+ * 同一套 12px 布局在不同机器上气口不一致，这是「随手拼的感觉」最大的一处来源。
+ *
+ * 这里只做三件事，不动任何尺寸和布局：
+ *   1. 显式字体栈（中文优先；不引外部字体，避免首屏字体闪烁）
+ *   2. 数字统一 tabular-nums（排名 / 金额 / 时长不再左右跳）
+ *   3. 打开字形抗锯齿（仅 macOS 生效，Windows 自动忽略）
+ */
+
+:root {
+  --font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei',
+    'Source Han Sans SC', 'Noto Sans CJK SC', sans-serif;
+}
+
+html,
+body,
+#app,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
+}
+
+/**
+ * 数字等宽。
+ * 排名、金额、时长、百分比都是数字，比例数字会让整列左右微跳；
+ * 等宽后列宽稳定，视觉上「齐」——精致感里最便宜的一档提升。
+ * 只改变数字字形宽度，不改字号与行高。
+ */
+body {
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 代码 / ID 类内容保留等宽字族 */
+code,
+pre,
+kbd,
+samp {
+  font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
