@@ -30,3 +30,6 @@
 
 // 字体排印基线（字体栈 / 数字等宽 / 抗锯齿）
 @use './core/typography.scss';
+
+// 阴影层级（卡片 / 悬浮 / 弹窗）
+@use './core/elevation.scss';

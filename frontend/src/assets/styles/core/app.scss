@@ -120,22 +120,28 @@
 }
 
 // 盒子边框
+/*
+ * border-mode 原来完全没有阴影，只靠 1px 半透明边框定界 —— 页面底、卡片、
+ * 边框三者亮度差不到 2%，整页糊成一片白。这里补一层 --elev-1（极淡双层阴影），
+ * 边框继续承担边界、阴影负责层次。shadow-mode 保持原样不动。
+ */
 [data-box-mode='border-mode'] {
   .page-content,
   .art-table-card {
     border: 1px solid var(--art-card-border) !important;
+    box-shadow: var(--elev-1) !important;
   }
 
   .art-card {
-    @include art-card-base(var(--art-card-border), none, 0px);
+    @include art-card-base(var(--art-card-border), var(--elev-1), 0px);
   }
 
   .art-card-sm {
-    @include art-card-base(var(--art-card-border), none, -2px);
+    @include art-card-base(var(--art-card-border), var(--elev-1), -2px);
   }
 
   .art-card-xs {
-    @include art-card-base(var(--art-card-border), none, -4px);
+    @include art-card-base(var(--art-card-border), var(--elev-1), -4px);
   }
 }
 
