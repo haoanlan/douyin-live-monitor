@@ -197,32 +197,95 @@
       而不是"白板揭开"（与总览/信息查询页同一套做法）。
       高度按真实图表的 420px 占位，避免数据到达时高度一次性 +896px。
     -->
-    <div v-if="loading && !hasData" class="art-card p-5 min-h-[420px]">
-      <!--
-        必须包一层 `<el-skeleton animated>`：Element Plus 的流光动画只写在
-        `.el-skeleton.is-animated .el-skeleton__item` 这个后代选择器上。
-        原来这里是裸的 `el-skeleton-item`（没有父级 .el-skeleton），
-        渲染出来就是**一块块静止的灰条**，看着像"卡住了"，用户反馈的"骨架动画不对"就是这条。
-      -->
-      <el-skeleton animated>
-        <div class="flex gap-4 h-[300px] mt-4">
-          <div class="flex flex-col justify-between py-1 shrink-0">
-            <el-skeleton-item v-for="i in 5" :key="i" variant="text" style="width: 42px" />
-          </div>
-          <div class="flex-1 flex items-end gap-3 min-w-0">
+    <!--
+      骨架必须复刻整页结构（KPI 6 卡 + 热力图 + 指标开关 + 指标图），原来只画了一张
+      "柱状图卡片" —— 真实页是一屏五块，高度差一倍以上。标题用真实文本，
+      数据到达时只有数字/图形替换，标题不闪。
+    -->
+    <div v-if="loading && !hasData">
+      <!-- 统计范围行 -->
+      <div class="mb-2 flex items-center gap-1.5 text-[11px] text-g-400">
+        <el-skeleton-item variant="text" style="width: 200px; height: 11px" />
+      </div>
+
+      <!-- KPI 6 卡 -->
+      <div class="dy-kpi-row mb-5 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+        <div v-for="i in 6" :key="'kpi' + i" class="art-card p-4">
+          <div class="text-[11px] leading-none">
             <el-skeleton-item
-              v-for="(h, i) in [42, 68, 55, 82, 61, 74, 48]"
-              :key="i"
-              variant="rect"
-              :style="`flex:1; height:${h}%`"
+              variant="text"
+              style="width: 60%; height: 11px; vertical-align: middle"
+            />
+          </div>
+          <div class="mt-2 flex items-end gap-2">
+            <el-skeleton-item variant="text" style="width: 56%; height: 20px" />
+          </div>
+          <div class="mt-2 text-[11px] leading-none">
+            <el-skeleton-item
+              variant="text"
+              style="width: 40%; height: 11px; vertical-align: middle"
             />
           </div>
         </div>
-        <div class="flex items-center justify-between mt-4">
-          <el-skeleton-item variant="text" style="width: 120px" />
-          <el-skeleton-item variant="text" style="width: 88px" />
+      </div>
+
+      <!-- 开播时段热力图 -->
+      <div class="art-card p-5 mb-5">
+        <div class="art-card-header">
+          <div class="title">
+            <h4>开播时段表现</h4>
+            <p>正在统计各时段场均钻石…</p>
+          </div>
         </div>
-      </el-skeleton>
+        <div class="dy-heat-wrap mt-2 flex gap-2 overflow-x-auto">
+          <div class="flex shrink-0 flex-col gap-[3px] pt-[14px]">
+            <div v-for="w in 7" :key="'w' + w" class="flex h-4 items-center">
+              <el-skeleton-item variant="text" style="width: 14px; height: 10px" />
+            </div>
+          </div>
+          <div class="dy-heat-inner min-w-0 flex-1">
+            <div class="mb-1 h-3" />
+            <div class="flex flex-col gap-[3px]">
+              <div
+                v-for="w in 7"
+                :key="'row' + w"
+                class="grid gap-[3px]"
+                style="grid-template-columns: repeat(24, minmax(0, 1fr))"
+              >
+                <div
+                  v-for="h in 24"
+                  :key="'c' + w + '-' + h"
+                  class="dy-heat-cell h-4 rounded-[3px] bg-g-100/60"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 指标开关 -->
+      <div class="art-card p-4 mb-5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="shrink-0 text-sm text-g-600 mr-1">显示指标</span>
+          <el-skeleton-item
+            v-for="i in 4"
+            :key="'tag' + i"
+            variant="text"
+            style="width: 72px; height: 24px; border-radius: 4px"
+          />
+        </div>
+      </div>
+
+      <!-- 指标图：默认 3 个指标，xl 两列 -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 mb-5">
+        <div v-for="i in 3" :key="'chart' + i" class="art-card p-5">
+          <div class="mb-3 flex items-center gap-2 min-w-0">
+            <el-skeleton-item variant="text" style="width: 92px; height: 14px" />
+            <el-skeleton-item variant="text" style="width: 140px; height: 11px" />
+          </div>
+          <div class="h-56 rounded-lg bg-g-100/60" />
+        </div>
+      </div>
     </div>
 
     <!-- 没选房间：明确提示，而不是给一片空白 -->
