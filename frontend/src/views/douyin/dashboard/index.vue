@@ -157,9 +157,24 @@
             >
               <el-skeleton-item variant="text" style="width: 24px; height: 24px; border-radius: 6px" />
               <el-skeleton-item variant="circle" style="width: 32px; height: 32px" />
+              <!--
+                每行再包一层真实字体类：容器高度由 line-height 决定
+                （text-sm=13px 字号但行高 18.57px、text-xs=12px 行高 16px），
+                条本身用字号高度 inline-block 居中，骨架行高与真实行完全相同。
+              -->
               <div class="flex-1 min-w-0">
-                <el-skeleton-item variant="text" style="width: 58%; height: 14px" />
-                <el-skeleton-item variant="text" style="width: 34%; height: 12px; margin-top: 2px" />
+                <div class="text-sm">
+                  <el-skeleton-item
+                    variant="text"
+                    style="width: 58%; height: 13px; vertical-align: middle"
+                  />
+                </div>
+                <div class="text-xs">
+                  <el-skeleton-item
+                    variant="text"
+                    style="width: 34%; height: 12px; vertical-align: middle"
+                  />
+                </div>
               </div>
               <el-skeleton-item variant="text" style="width: 56px; height: 14px" />
             </div>
@@ -364,16 +379,26 @@
               <el-skeleton-item variant="circle" style="width: 100%; height: 100%" />
             </el-avatar>
             <div class="flex-1 min-w-0">
-              <el-skeleton-item variant="text" style="width: 62%; height: 14px" />
-              <el-skeleton-item variant="text" style="width: 36%; height: 12px; margin-top: 4px" />
+              <div class="text-sm">
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 62%; height: 13px; vertical-align: middle"
+                />
+              </div>
+              <div class="text-xs">
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 36%; height: 12px; vertical-align: middle"
+                />
+              </div>
             </div>
-            <el-skeleton-item variant="text" style="width: 56px; height: 12px" />
+            <el-skeleton-item variant="text" style="width: 56px; height: 16px" />
             <ArtSvgIcon icon="ri:arrow-right-s-line" class="text-base text-g-400 shrink-0" />
           </div>
           <div class="flex items-center gap-4 mt-2 pt-2 border-t border-g-100/80 text-xs text-g-600 flex-wrap">
-            <el-skeleton-item variant="text" style="width: 72px; height: 12px" />
-            <el-skeleton-item variant="text" style="width: 56px; height: 12px" />
-            <el-skeleton-item variant="text" style="width: 64px; height: 12px" />
+            <el-skeleton-item variant="text" style="width: 72px; height: 16px" />
+            <el-skeleton-item variant="text" style="width: 56px; height: 16px" />
+            <el-skeleton-item variant="text" style="width: 64px; height: 16px" />
           </div>
         </div>
       </div>
