@@ -112,8 +112,6 @@
     } catch (error) {
       throw error instanceof Error ? error : new Error('获取菜单失败')
     } finally {
-      // 等表格渲染完再关遮罩（理由同 hooks/core/useTable）
-      await nextTick()
       loading.value = false
     }
   }

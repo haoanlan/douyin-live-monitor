@@ -302,24 +302,6 @@
   justify-content: center !important;
 }
 
-/*
- * loading 遮罩不做淡入淡出。
- *
- * element-plus 给 .el-loading-mask 设了 `transition: opacity var(--el-transition-duration)`，
- * 也就是 300ms。接口 2ms 返回时，遮罩照样要走完这 300ms 的淡出 ——
- * 用户看到的就是「每进一个页面都转一下圈」（实测 460~490ms = chunk 下载 150~600ms + 遮罩 300ms）。
- *
- * 为什么不能靠「延迟 200ms 再显示遮罩」来规避（试过，撤了）：
- * 遮罩一延迟，就盖不住「空表格 → 数据填充」这个突变，用户会看到表格内容闪一下。
- * 遮罩本来就该干这活儿。
- *
- * 置为 none：遮罩立即出现（盖住空态）、数据到了立即消失。2ms 的请求只闪 1~2 帧，
- * 不闪圈也不闪内容。
- */
-.el-loading-mask {
-  transition: none !important;
-}
-
 .art-loading-fix .el-loading-spinner {
   position: static !important;
   top: auto !important;
