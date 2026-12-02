@@ -14,7 +14,7 @@
     - 重启类操作走 confirmDangerous 二次确认，且文案里写明影响面。
 -->
 <template>
-  <div class="douyin-page dy-stagger p-4 flex flex-col gap-4 art-full-height">
+  <div class="douyin-page dy-stagger p-4 flex flex-col gap-4">
     <!-- 状态取不到：明确说明，而不是把下面渲染成红色「未运行」 -->
     <el-alert
       v-if="statusError"
@@ -753,7 +753,7 @@
     </el-drawer>
 
     <!-- ⑤ 运行日志（折叠时只留一行标题，别用两行文字占 98px） -->
-    <article class="art-card p-5 dy-status-log-card">
+    <article class="art-card p-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-baseline gap-2 min-w-0">
           <h3 class="text-lg font-semibold text-g-900 m-0">运行日志</h3>
@@ -2104,32 +2104,6 @@
   }
 
   /* ===== 折叠容器（运行日志 / Go 代理配置共用） ===== */
-  /*
-   * 底部留白修复：根节点加了 art-full-height（高度锁到视口剩余），
-   * 但卡片总高通常不够 —— 必须有一张卡吃掉剩余空间，否则最下方还是空的。
-   * 让运行日志卡 flex:1 当这块「剩余空间」：折叠时它只显示标题但卡片占满，
-   * 展开时日志区填满；其余卡片一律 shrink-0，避免内容超高时被压扁。
-   */
-  /*
-   * art-full-height 默认是 height（固定高度），内容超出视口时会把卡片挤出容器。
-   * 状态监控内容本来就比视口高（hero 192 + tiles 165 + 两栏 486 + 日志 42 + gap = 965
-   * > 781），实测日志卡 bottom 比页面容器多出 151px。改成 min-height：内容少时撑满
-   * 视口（日志卡 flex:1 吃掉剩余），内容多时自然增长、交给 #app-main 滚动。
-   */
-  .douyin-page.art-full-height {
-    height: auto;
-    min-height: var(--art-full-height, calc(100dvh - 119px));
-  }
-
-  .douyin-page > *:not(.dy-status-log-card) {
-    flex-shrink: 0;
-  }
-
-  .dy-status-log-card {
-    flex: 1 1 0;
-    min-height: 0;
-  }
-
   .dy-collapse {
     display: grid;
     grid-template-rows: 0fr;
