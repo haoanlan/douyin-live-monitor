@@ -53,15 +53,27 @@ export function setupAfterEachGuard(router: Router) {
       const isPop = lastPosition >= 0 && position !== lastPosition + 1
       lastPosition = position
 
-      const saved = isPop ? scrollPositions.get(to.fullPath) : undefined
-      el.scrollTop = saved ?? 0
-      // 缓存页可能刚被重新激活、非缓存页的数据还是异步来的：
-      // DOM 更新后再补一次，避免被后续渲染冲掉。
-      if (saved) {
-        nextTick(() => {
-          const again = scrollContainer()
-          if (again && again.scrollTop !== saved) again.scrollTop = saved
-        })
+      /*
+       * 只在「后退/前进」时恢复位置；**正常向前导航不在这里滚**。
+       *
+       * 原来这里无条件 `el.scrollTop = saved ?? 0`，而 afterEach 执行时 out-in 过渡里
+       * 旧页还在场 —— 桌面端 #app-main 是滚动容器，这一句会把**旧页**拽回顶部，
+       * 用户看到「切页时闪一帧回到页面顶部」（手机端对应的是 vue-router 的 scrollBehavior）。
+       *
+       * 向前导航的归零统一交给 art-page-content 的 onTransitionEnter（before-enter：
+       * 旧页已移除、新页未插入），此刻滚动用户看不到。
+       */
+      if (isPop) {
+        const saved = scrollPositions.get(to.fullPath)
+        el.scrollTop = saved ?? 0
+        // 缓存页可能刚被重新激活、非缓存页的数据还是异步来的：
+        // DOM 更新后再补一次，避免被后续渲染冲掉。
+        if (saved) {
+          nextTick(() => {
+            const again = scrollContainer()
+            if (again && again.scrollTop !== saved) again.scrollTop = saved
+          })
+        }
       }
     }
 
