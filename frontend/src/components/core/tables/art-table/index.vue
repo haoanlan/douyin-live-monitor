@@ -4,7 +4,7 @@
 <!-- 获取 ref：默认暴露了 elTableRef 外部通过 ref.value.elTableRef 可以调用 el-table 方法 -->
 <template>
   <div class="art-table" :class="{ 'is-empty': isEmpty }" :style="containerHeight">
-    <ElTable ref="elTableRef" v-loading="!!loading" v-bind="mergedTableProps">
+    <ElTable ref="elTableRef" v-loading="showLoading" v-bind="mergedTableProps">
       <template v-for="col in columns" :key="col.prop || col.type">
         <!-- 渲染全局序号列 -->
         <ElTableColumn v-if="col.type === 'globalIndex'" v-bind="{ ...col }">
@@ -72,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, computed, nextTick, watchEffect, getCurrentInstance, useAttrs } from 'vue'
+  import { ref, computed, nextTick, watch, watchEffect, onBeforeUnmount, getCurrentInstance, useAttrs } from 'vue'
   import type { TableProps, TableInstance } from 'element-plus'
   import { storeToRefs } from 'pinia'
   import { ColumnOption } from '@/types'
@@ -151,6 +151,43 @@
   })
   const instance = getCurrentInstance()
   const attrs = useAttrs()
+
+  /*
+   * loading 延迟 200ms 显示。
+   *
+   * 接口通常 2ms 就返回，但 v-loading 的遮罩**淡出动画是 300ms**
+   * （element-plus 的 --el-transition-duration: .3s）。于是「2ms 的请求」在视觉上
+   * 转了 300ms —— 用户看到的就是「每个页面进去都转一下圈」。
+   *
+   * 改成 200ms 后才真正显示遮罩：快请求完全不出遮罩，真慢的时候才给反馈。
+   * 放在 ArtTable 里而不是逐个页面改，全站表格一起受益。
+   */
+  const showLoading = ref(false)
+  let loadingTimer: ReturnType<typeof setTimeout> | null = null
+
+  watch(
+    () => props.loading,
+    (v) => {
+      if (v) {
+        if (loadingTimer) clearTimeout(loadingTimer)
+        loadingTimer = setTimeout(() => {
+          showLoading.value = true
+          loadingTimer = null
+        }, 200)
+      } else {
+        if (loadingTimer) {
+          clearTimeout(loadingTimer)
+          loadingTimer = null
+        }
+        showLoading.value = false
+      }
+    },
+    { immediate: true }
+  )
+
+  onBeforeUnmount(() => {
+    if (loadingTimer) clearTimeout(loadingTimer)
+  })
 
   const LAYOUT = {
     MOBILE: 'prev, pager, next, sizes, jumper, total',
