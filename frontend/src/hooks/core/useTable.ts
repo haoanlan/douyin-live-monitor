@@ -381,6 +381,12 @@ function useTableImpl<TApiFn extends (params: any) => Promise<any>>(
         logger.log(`数据已缓存`)
       }
 
+      /*
+       * 等这一帧渲染完再关 loading。
+       * loading=false 和 data 赋值同 tick 生效，但 el-table 的行渲染在下一帧，
+       * 中间会露出 1~2 帧空表格 —— 用户看到的就是「表格内容闪出来」。
+       */
+      await nextTick()
       // 状态机：请求成功，进入 success 状态
       loadingState.value = 'success'
 
