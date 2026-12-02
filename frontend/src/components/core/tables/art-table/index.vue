@@ -5,11 +5,11 @@
 <template>
   <div class="art-table" :class="{ 'is-empty': isEmpty }" :style="containerHeight">
     <!--
-     * 首次加载时骨架放进 el-table 自己的 #empty 插槽，而不是替换整个表格：
-     * 这样表头、列宽（columns 里的 width/minWidth）、边框、斑马纹全部沿用真实配置，
-     * 骨架换成数据时结构不跳。
+     * 首次加载（一条数据都没有）不出遮罩、不出骨架：表头照常渲染，数据区留空，
+     * 数据到了直接填进去 —— 视觉上只有「内容出现」一次变化，不闪也不转圈。
+     * 已经有数据时的 loading 属于刷新，仍然走 v-loading。
      -->
-    <ElTable ref="elTableRef" v-loading="!!loading && !showSkeleton" v-bind="mergedTableProps">
+    <ElTable ref="elTableRef" v-loading="!!loading && !isEmpty" v-bind="mergedTableProps">
       <template v-for="col in columns" :key="col.prop || col.type">
         <!-- 渲染全局序号列 -->
         <ElTableColumn v-if="col.type === 'globalIndex'" v-bind="{ ...col }">
@@ -52,17 +52,7 @@
       <template v-if="$slots.default" #default><slot /></template>
 
       <template #empty>
-        <div v-if="showSkeleton" class="art-skeleton">
-          <div v-for="r in skeletonRowCount" :key="`r${r}`" class="art-skeleton__row">
-            <span
-              v-for="(cellStyle, ci) in skeletonCells"
-              :key="`${r}-${ci}`"
-              class="art-skeleton__bar"
-              :style="cellStyle"
-            />
-          </div>
-        </div>
-        <div v-else-if="loading"></div>
+        <div v-if="loading"></div>
         <ElEmpty v-else :description="emptyText" :image-size="120" />
       </template>
     </ElTable>
@@ -87,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, computed, nextTick, watch, watchEffect, getCurrentInstance, useAttrs } from 'vue'
+  import { ref, computed, nextTick, watchEffect, getCurrentInstance, useAttrs } from 'vue'
   import type { TableProps, TableInstance } from 'element-plus'
   import { storeToRefs } from 'pinia'
   import { ColumnOption } from '@/types'
@@ -139,10 +129,6 @@
   interface ArtTableProps extends TableProps<Record<string, any>> {
     /** 加载状态 */
     loading?: boolean
-    /** 首次加载时用骨架屏代替 v-loading 转圈（有数据后的刷新仍走 v-loading） */
-    skeleton?: boolean
-    /** 骨架屏行数，默认 6 */
-    skeletonRows?: number
     /** 列渲染配置 */
     columns?: ColumnOption[]
     /** 分页状态 */
@@ -212,56 +198,6 @@
   const size = computed(() => props.size ?? tableSize.value)
   // 数据是否为空
   const isEmpty = computed(() => props.data?.length === 0)
-
-  /* 骨架屏只在「首次加载且完全没有数据」时出现 */
-  const showSkeleton = computed(() => !!props.skeleton && !!props.loading && isEmpty.value)
-  const skeletonRowCount = computed(() => props.skeletonRows || 6)
-
-  /*
-   * 骨架格宽度优先取表头的**实测**列宽 —— el-table 的列宽是运行时按内容算的，
-   * 拿 columns 配置去推对不上（大部分列根本没配 width）。
-   * 骨架出现时表头已经渲染好了，直接量一次即可。
-   * 万一量不到（表头还没布局），退回按配置/平分的近似值。
-   */
-  const skeletonWidths = ref<string[]>([])
-
-  /** 量一次表头列宽；表头布局比空态晚一帧，量不到就返回空 */
-  function measureHeaderWidths() {
-    const root = (elTableRef.value as any)?.$el as HTMLElement | null | undefined
-    if (!root) return
-    const ths = root.querySelectorAll<HTMLElement>('.el-table__header-wrapper th')
-    if (!ths.length) return
-    skeletonWidths.value = Array.from(ths).map((th) => `${Math.round(th.getBoundingClientRect().width)}px`)
-  }
-
-  watch(showSkeleton, async (on) => {
-    if (!on) {
-      skeletonWidths.value = []
-      return
-    }
-    await nextTick()
-    measureHeaderWidths()
-    // 首帧常常量不到（表头还没布局完），再补一次
-    setTimeout(measureHeaderWidths, 60)
-  })
-
-  const skeletonCells = computed(() => {
-    if (skeletonWidths.value.length) {
-      return skeletonWidths.value.map((w): Record<string, string> => ({ width: w, flex: '0 0 auto' }))
-    }
-    const cols = ((props.columns || []) as any[]).filter((c) => c.type !== 'expand')
-    const src = cols.length ? cols : [{}, {}, {}, {}]
-    return src.map((c: any): Record<string, string> => {
-      const w = c.width ?? c.minWidth
-      if (w != null) {
-        const base = typeof w === 'number' ? `${w}px` : String(w)
-        // 留出左右各 12px 内边距；flex-grow 让各列按比例填补剩余空间，
-        // 但不能 shrink —— 否则总宽超出容器时会被压扁，和表头对不上
-        return { flex: '1 1 auto', minWidth: `calc(${base} - 24px)` }
-      }
-      return { flex: '1 1 0' }
-    })
-  })
 
   const paginationHeight = ref(0)
   const tableHeaderHeight = ref(0)

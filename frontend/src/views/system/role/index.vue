@@ -24,7 +24,6 @@
 
       <!-- 表格 -->
       <ArtTable
-        skeleton
         :loading="loading"
         :data="data"
         :columns="columns"
