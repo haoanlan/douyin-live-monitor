@@ -100,38 +100,48 @@
   }
 
   /*
-   * out-in 过渡的中间帧：旧页已移除、新页还没插入，容器里什么都没有 ——
-   * 文档高度塌到 0，浏览器随即把 window.scrollY 强制 clamp 到 0。
-   * 表现（用户实测）：场次历史滚到中部点进场次详情，会先闪一帧"回到页面顶部"；
-   * 在列表顶部点击则不闪 —— 因为 scrollY 本来就是 0，clamp 看不出来。
+   * 切页时「闪一帧回到页面顶部」的修法（v3）。
    *
-   * 注意：这里**必须同步写 DOM**，不能用响应式状态。
-   * 用 ref 的话 Vue 要到下一次渲染才写进 DOM，而高度塌陷就在当前这一帧 ——
-   * 高度先塌、位置先被归零，min-height 下一帧才生效，等于没赶上（v1 就是这么失败的）。
+   * 已排除：入场动画空窗（dy-rise-in）、新旧页高度差（列表 10 条/页，高度接近）、
+   * 响应式撑高晚一帧（v1）、同步撑高 .layout-content（v2，实测仍闪）。
+   *
+   * v3 改用移动端锁滚动的标准做法：过渡期间把 body 变成 position: fixed，
+   * 用 top 负偏移保持视觉位置不变。body 脱离文档流后，浏览器**无法**因为
+   * 文档高度变化而改动滚动位置 —— 不论根因是高度塌陷 clamp 还是别的东西在滚。
+   * enter 时先归零再解锁，此刻旧页已移除，跳变不可见。
+   *
+   * 同时在 navLog 里记下前后 scrollY（URL 加 ?debug=1 可见），用于确认机制。
    */
-  function layoutContent(): HTMLElement | null {
-    return document.querySelector('.layout-content') as HTMLElement | null
-  }
+  let frozenY = 0
 
   /** Transition 钩子：记录进/出场（判断是真在过渡，还是没有过渡也在闪） */
   function onTransitionEnter(el: Element) {
-    pushNav('ENTER ' + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
+    pushNav(`ENTER y=${window.scrollY} frozen=${frozenY} ` + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
 
-    // 旧页已移除，此刻归零不会被看到；顺序：先归零，再放开撑高
+    // 解锁：先归零，再恢复 body（此刻旧页已移除，看不到跳变）
+    document.body.style.position = ''
+    document.body.style.top = ''
+    document.body.style.left = ''
+    document.body.style.right = ''
+    document.body.style.width = ''
+    document.body.style.overflow = ''
     window.scrollTo({ top: 0, behavior: 'auto' })
     document.scrollingElement?.scrollTo?.({ top: 0, behavior: 'auto' })
     document.getElementById('app-main')?.scrollTo?.({ top: 0, behavior: 'auto' })
-    const wrap = layoutContent()
-    if (wrap) wrap.style.minHeight = ''
+    frozenY = 0
   }
   function onTransitionLeave(el: Element) {
-    pushNav('LEAVE ' + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
+    frozenY = window.scrollY || document.scrollingElement?.scrollTop || 0
+    pushNav(`LEAVE y=${frozenY} ` + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
 
-    // 同步撑住当前文档高度：高度不塌 → 浏览器不会动 scrollY，旧页在原位置原样淡出
-    const wrap = layoutContent()
-    if (wrap) {
-      const h = Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0)
-      if (h > 0) wrap.style.minHeight = `${h}px`
+    // 冻结滚动：body 脱离文档流，高度怎么变都不会改 scrollY
+    if (frozenY > 0) {
+      document.body.style.position = 'fixed'
+      document.body.style.top = `-${frozenY}px`
+      document.body.style.left = '0'
+      document.body.style.right = '0'
+      document.body.style.width = '100%'
+      document.body.style.overflow = 'hidden'
     }
   }
 
