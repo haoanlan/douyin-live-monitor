@@ -5,11 +5,21 @@
 <template>
   <div class="art-table" :class="{ 'is-empty': isEmpty }" :style="containerHeight">
     <!--
-     * 首次加载（一条数据都没有）不出遮罩、不出骨架：表头照常渲染，数据区留空，
-     * 数据到了直接填进去 —— 视觉上只有「内容出现」一次变化，不闪也不转圈。
+     * 首次加载（loading 且一条数据都没有）时把整个表格隐藏，连同表头 ——
+     * 数据到达后表头和数据行一次性出现，全程只有「表格出现」一次变化。
+     *
+     * 这里必须用 visibility 而不是 v-if：useTableHeight 依赖表格 DOM 的真实高度来算
+     * 容器高度，v-if 会让表格延迟挂载、测量时元素不存在，容器高度会算成 100px，
+     * 表体被压扁（试过，就是这个后果）。visibility 保留占位，高度照常。
+     *
      * 已经有数据时的 loading 属于刷新，仍然走 v-loading。
      -->
-    <ElTable ref="elTableRef" v-loading="!!loading && !isEmpty" v-bind="mergedTableProps">
+    <ElTable
+      ref="elTableRef"
+      :style="loading && isEmpty ? { visibility: 'hidden' } : undefined"
+      v-loading="!!loading && !isEmpty"
+      v-bind="mergedTableProps"
+    >
       <template v-for="col in columns" :key="col.prop || col.type">
         <!-- 渲染全局序号列 -->
         <ElTableColumn v-if="col.type === 'globalIndex'" v-bind="{ ...col }">
