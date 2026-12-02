@@ -100,34 +100,41 @@
   }
 
   /*
-   * out-in 过渡的中间帧：旧页已移除、新页还没插入，此时容器里什么都没有 ——
-   * 文档高度塌到 0，浏览器会把 window.scrollY 强制 clamp 到 0。
-   * 表现（用户实测）：场次历史滚到中部点进场次详情，会先闪一帧"回到页面顶部"。
-   * 顶部点进去不闪，正是这个机制的证据（scrollY 本来就是 0，clamp 看不出）。
+   * out-in 过渡的中间帧：旧页已移除、新页还没插入，容器里什么都没有 ——
+   * 文档高度塌到 0，浏览器随即把 window.scrollY 强制 clamp 到 0。
+   * 表现（用户实测）：场次历史滚到中部点进场次详情，会先闪一帧"回到页面顶部"；
+   * 在列表顶部点击则不闪 —— 因为 scrollY 本来就是 0，clamp 看不出来。
    *
-   * 修法：leave 时把即将离开的页面高度记下来撑住容器，高度不塌 → 浏览器不会动 scrollY；
-   * enter 时先归零再放开（此刻旧页已不在，用户看不到跳变），新页照常从顶部进场。
+   * 注意：这里**必须同步写 DOM**，不能用响应式状态。
+   * 用 ref 的话 Vue 要到下一次渲染才写进 DOM，而高度塌陷就在当前这一帧 ——
+   * 高度先塌、位置先被归零，min-height 下一帧才生效，等于没赶上（v1 就是这么失败的）。
    */
-  const transitionMinHeight = ref('')
+  function layoutContent(): HTMLElement | null {
+    return document.querySelector('.layout-content') as HTMLElement | null
+  }
 
   /** Transition 钩子：记录进/出场（判断是真在过渡，还是没有过渡也在闪） */
   function onTransitionEnter(el: Element) {
     pushNav('ENTER ' + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
 
-    // 先归零：旧页已移除，此刻滚动到顶不会被看到
+    // 旧页已移除，此刻归零不会被看到；顺序：先归零，再放开撑高
     window.scrollTo({ top: 0, behavior: 'auto' })
     document.scrollingElement?.scrollTo?.({ top: 0, behavior: 'auto' })
     document.getElementById('app-main')?.scrollTo?.({ top: 0, behavior: 'auto' })
-    // 新页已接管，放开撑高
-    transitionMinHeight.value = ''
+    const wrap = layoutContent()
+    if (wrap) wrap.style.minHeight = ''
   }
   function onTransitionLeave(el: Element) {
     pushNav('LEAVE ' + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
 
-    // 撑住当前文档高度，避免 out-in 空帧把 scrollY 归零（见上方注释）
-    const h = Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0)
-    transitionMinHeight.value = h > 0 ? `${h}px` : ''
+    // 同步撑住当前文档高度：高度不塌 → 浏览器不会动 scrollY，旧页在原位置原样淡出
+    const wrap = layoutContent()
+    if (wrap) {
+      const h = Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0)
+      if (h > 0) wrap.style.minHeight = `${h}px`
+    }
   }
+
   const { containerMinHeight } = useAutoLayoutHeight()
   const { pageTransition, containerWidth, refresh } = storeToRefs(useSettingStore())
   const { keepAliveExclude } = storeToRefs(useWorktabStore())
@@ -177,23 +184,22 @@
     })
   })
 
-  const containerStyle = computed((): CSSProperties => {
-    if (isFullPage.value) {
-      return {
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100vh',
-        zIndex: 2500,
-        background: 'var(--default-bg-color)'
-      }
-    }
-    const style: CSSProperties = { maxWidth: containerWidth.value }
-    // 过渡期间撑高，防止文档高度塌陷导致滚动位置被归零（见 onTransitionLeave）
-    if (transitionMinHeight.value) style.minHeight = transitionMinHeight.value
-    return style
-  })
+  const containerStyle = computed(
+    (): CSSProperties =>
+      isFullPage.value
+        ? {
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100vh',
+            zIndex: 2500,
+            background: 'var(--default-bg-color)'
+          }
+        : {
+            maxWidth: containerWidth.value
+          }
+  )
 
   const contentStyle = computed(
     (): CSSProperties => ({
