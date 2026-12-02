@@ -2110,6 +2110,17 @@
    * 让运行日志卡 flex:1 当这块「剩余空间」：折叠时它只显示标题但卡片占满，
    * 展开时日志区填满；其余卡片一律 shrink-0，避免内容超高时被压扁。
    */
+  /*
+   * art-full-height 默认是 height（固定高度），内容超出视口时会把卡片挤出容器。
+   * 状态监控内容本来就比视口高（hero 192 + tiles 165 + 两栏 486 + 日志 42 + gap = 965
+   * > 781），实测日志卡 bottom 比页面容器多出 151px。改成 min-height：内容少时撑满
+   * 视口（日志卡 flex:1 吃掉剩余），内容多时自然增长、交给 #app-main 滚动。
+   */
+  .douyin-page.art-full-height {
+    height: auto;
+    min-height: var(--art-full-height, calc(100dvh - 119px));
+  }
+
   .douyin-page > *:not(.dy-status-log-card) {
     flex-shrink: 0;
   }
