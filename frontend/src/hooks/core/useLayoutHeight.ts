@@ -121,6 +121,12 @@ export function useAutoLayoutHeight(
          * onMounted 绑定元素后 useElementSize 测到真实高度，watch 会自然再触发。
          */
         if (!headerRef.value && !contentHeaderRef.value) return
+        /*
+         * header 已绑定、但 useElementSize 还没量到高度时**不能写**：
+         * 此刻 containerMinHeight 是 calc(100dvh - 15px)，比真值大一个顶栏高度，
+         * 下一帧才被纠正 —— 信息查询这类 flex-1 页面就「刚进入时抖一下」（实测 885 → 781）。
+         */
+        if (headerRef.value && !headerHeight.value) return
         requestAnimationFrame(() => {
           document.documentElement.style.setProperty(cssVarName, newHeight)
         })
