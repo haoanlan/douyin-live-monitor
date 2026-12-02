@@ -1247,9 +1247,19 @@
   }
 
   onMounted(async () => {
+    /*
+     * 房间列表和通知元数据互不依赖，**并行**拉。
+     *
+     * 原来是 fetchRooms → fetchNotifyMeta → reloadAll 三跳串行，
+     * 加上 reloadAll 内部的 channels/rules 就是四跳；loading 初始为 true，
+     * 用户进这一页要看着转圈等完这四跳。并行后少一跳串行等待。
+     * 两个都用 allSettled：任一失败都不阻塞主流程（与原 try/catch 语义一致）。
+     */
+    const [roomsRes, metaRes] = await Promise.allSettled([fetchRooms(), fetchNotifyMeta()])
+
     // 已添加的直播间：上场提醒的直播间下拉直接用它们，不再让用户手填 web_rid
-    try {
-      const rooms = await fetchRooms()
+    if (roomsRes.status === 'fulfilled') {
+      const rooms = roomsRes.value
       const list = Array.isArray(rooms) ? rooms : (rooms as any)?.rooms || []
       roomOptions.value = list
         .map((r: any) => ({
@@ -1259,16 +1269,14 @@
         }))
         .filter((r: { room_id: string }) => r.room_id)
       if (!upWebRid.value && roomOptions.value.length) upWebRid.value = roomOptions.value[0].room_id
-    } catch {
-      /* 房间列表失败不阻塞页面 */
     }
-    try {
-      const meta = await fetchNotifyMeta()
+
+    if (metaRes.status === 'fulfilled') {
+      const meta = metaRes.value
       events.value = meta.events || []
       channelTypes.value = meta.channelTypes || []
-    } catch {
-      /* 元数据失败不阻塞主流程 */
     }
+
     await reloadAll()
   })
 
