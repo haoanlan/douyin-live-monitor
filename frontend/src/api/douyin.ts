@@ -1233,16 +1233,31 @@ export interface GiftPriceItem {
 }
 
 export function fetchGiftPrices(
-  params: { q?: string; only?: '' | 'mapped' | 'unmapped' | 'override' | 'anomaly' | 'zero' } = {}
+  params: {
+    q?: string
+    only?: '' | 'mapped' | 'unmapped' | 'override' | 'anomaly' | 'zero'
+    /** 第几页（从 1 开始）。后端按页切片，只返回当前页 items */
+    page?: number
+    pageSize?: number
+    /** 排序字段：后端在切片前对全量排序，否则只能排当前页 */
+    sort?: string
+    order?: 'asc' | 'desc' | ''
+  } = {}
 ) {
   const q = new URLSearchParams()
   if (params.q) q.set('q', params.q)
   if (params.only) q.set('only', params.only)
+  if (params.page) q.set('page', String(params.page))
+  if (params.pageSize) q.set('pageSize', String(params.pageSize))
+  if (params.sort) q.set('sort', params.sort)
+  if (params.order) q.set('order', params.order)
   return request.get<{
     total: number
     all_total: number
     mapped_total: number
     unmapped_total: number
+    page: number
+    pageSize: number
     items: GiftPriceItem[]
   }>({
     url: `/api/gift-prices?${q.toString()}`,

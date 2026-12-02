@@ -74,7 +74,7 @@
       </el-alert>
 
       <ArtTable
-        :data="pagedRows"
+        :data="rows"
         :columns="columns"
         :loading="loading"
         :pagination="pagination"
@@ -334,11 +334,17 @@ const mappedCount = ref(0)
 /** 已经加载失败的图标（避免 img 一直重试、也避免显示破图） */
 const iconFailed = reactive(new Set<string>())
 
-const pagination = computed(() => ({ current: page.value, size: pageSize.value, total: rows.value.length }))
-const pagedRows = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return rows.value.slice(start, start + pageSize.value)
-})
+/** 后端返回的筛选后总数（分页器用；rows 只装当前页） */
+const totalCount = ref(0)
+/** 排序交给后端：本地排序在服务端分页下只能排当前页 */
+const sortProp = ref('')
+const sortOrder = ref<'asc' | 'desc' | ''>('')
+
+const pagination = computed(() => ({
+  current: page.value,
+  size: pageSize.value,
+  total: totalCount.value
+}))
 
 /*
  * 桌面：礼物 / 标签 / 单价 / 操作（礼物个数、钻石总额、场次在「修改」弹窗里看）
@@ -419,14 +425,27 @@ async function load() {
   try {
     const r = await fetchGiftPrices({
       q: keyword.value.trim(),
-      only: filter.value === 'all' ? '' : filter.value
+      only: filter.value === 'all' ? '' : filter.value,
+      page: page.value,
+      pageSize: pageSize.value,
+      sort: sortProp.value || undefined,
+      order: sortOrder.value || undefined
     })
     allCount.value = r?.all_total ?? 0
     unmappedCount.value = r?.unmapped_total ?? 0
     mappedCount.value = r?.mapped_total ?? 0
+    totalCount.value = r?.total ?? 0
     rows.value = r?.items || []
-    const maxPage = Math.max(1, Math.ceil(rows.value.length / pageSize.value))
-    if (page.value > maxPage) page.value = maxPage
+    /*
+     * 当前页越界时回退（改价后筛选结果可能变少）。
+     * 用后端返回的 total 判断 —— rows.length 只是当前页条数。
+     */
+    const maxPage = Math.max(1, Math.ceil((r?.total ?? 0) / pageSize.value))
+    if (page.value > maxPage) {
+      page.value = maxPage
+      load()
+      return
+    }
   } catch (e) {
     rows.value = []
     loadError.value = apiErrorMessage(e, '读取礼物修改失败')
@@ -444,18 +463,23 @@ function reload() {
 
 function onPageChange(p: number) {
   page.value = p
+  load()
 }
 function onSizeChange(s: number) {
   pageSize.value = s
   page.value = 1
+  load()
 }
 
-/** 排序在前端整表上做（否则只排当前页） */
+/**
+ * 排序交给后端：rows 现在只有当前页，本地排序只能排这 20 条。
+ * 取消排序（order 为空）时清空 sortProp，回到后端默认顺序（钻石降序）。
+ */
 function onSortChange({ prop, order }: { prop: string; order: string | null }) {
-  if (!prop || !order) return
-  const dir = order === 'ascending' ? 1 : -1
-  rows.value = [...rows.value].sort((a, b) => (Number(a[prop as keyof GiftPriceItem]) - Number(b[prop as keyof GiftPriceItem])) * dir)
+  sortProp.value = order ? prop : ''
+  sortOrder.value = order === 'ascending' ? 'asc' : order === 'descending' ? 'desc' : ''
   page.value = 1
+  load()
 }
 
 /* ---------------- 设定单价弹窗 ---------------- */
