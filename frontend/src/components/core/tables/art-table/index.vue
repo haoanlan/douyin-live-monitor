@@ -4,7 +4,20 @@
 <!-- 获取 ref：默认暴露了 elTableRef 外部通过 ref.value.elTableRef 可以调用 el-table 方法 -->
 <template>
   <div class="art-table" :class="{ 'is-empty': isEmpty }" :style="containerHeight">
-    <ElTable ref="elTableRef" v-loading="!!loading" v-bind="mergedTableProps">
+    <!--
+     * 首次加载（loading 为真、且一条数据都没有）用骨架屏代替 v-loading 的转圈 ——
+     * 与抖音各页（rooms / dashboard / ...）保持同一套观感，切过去看不到转圈。
+     * 已经有数据时的 loading 属于「刷新」，仍旧走 v-loading，不能让骨架盖掉现有内容。
+     -->
+    <div v-if="showSkeleton" class="art-skeleton">
+      <div class="art-skeleton__row art-skeleton__row--head">
+        <span v-for="c in skeletonColCount" :key="`h${c}`" class="art-skeleton__bar" />
+      </div>
+      <div v-for="r in skeletonRowCount" :key="`r${r}`" class="art-skeleton__row">
+        <span v-for="c in skeletonColCount" :key="`${r}-${c}`" class="art-skeleton__bar" />
+      </div>
+    </div>
+    <ElTable v-else ref="elTableRef" v-loading="!!loading" v-bind="mergedTableProps">
       <template v-for="col in columns" :key="col.prop || col.type">
         <!-- 渲染全局序号列 -->
         <ElTableColumn v-if="col.type === 'globalIndex'" v-bind="{ ...col }">
@@ -124,6 +137,10 @@
   interface ArtTableProps extends TableProps<Record<string, any>> {
     /** 加载状态 */
     loading?: boolean
+    /** 首次加载时用骨架屏代替 v-loading 转圈（有数据后的刷新仍走 v-loading） */
+    skeleton?: boolean
+    /** 骨架屏行数，默认 6 */
+    skeletonRows?: number
     /** 列渲染配置 */
     columns?: ColumnOption[]
     /** 分页状态 */
@@ -193,6 +210,11 @@
   const size = computed(() => props.size ?? tableSize.value)
   // 数据是否为空
   const isEmpty = computed(() => props.data?.length === 0)
+
+  /* 骨架屏只在「首次加载且完全没有数据」时出现 */
+  const showSkeleton = computed(() => !!props.skeleton && !!props.loading && isEmpty.value)
+  const skeletonColCount = computed(() => Math.min(Math.max(props.columns?.length || 4, 3), 8))
+  const skeletonRowCount = computed(() => props.skeletonRows || 6)
 
   const paginationHeight = ref(0)
   const tableHeaderHeight = ref(0)

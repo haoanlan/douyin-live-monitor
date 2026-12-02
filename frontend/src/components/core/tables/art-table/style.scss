@@ -97,3 +97,52 @@
     justify-content: center;
   }
 }
+
+/*
+ * 骨架屏：首次加载时替代 v-loading 的转圈。
+ * 行高与 el-table 默认行高（48px）对齐，数据到达切到真表格时不跳动。
+ */
+.art-skeleton {
+  padding: 0 12px;
+
+  &__row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    height: 48px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+
+    &--head {
+      height: 44px;
+    }
+  }
+
+  &__bar {
+    flex: 1;
+    height: 12px;
+    border-radius: 4px;
+    background: linear-gradient(
+      90deg,
+      var(--el-fill-color-light) 25%,
+      var(--el-fill-color) 37%,
+      var(--el-fill-color-light) 63%
+    );
+    background-size: 400% 100%;
+    animation: art-skeleton-shimmer 1.4s ease infinite;
+  }
+}
+
+@keyframes art-skeleton-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-skeleton__bar {
+    animation: none;
+  }
+}

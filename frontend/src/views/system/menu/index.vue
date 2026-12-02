@@ -29,6 +29,7 @@
       <ArtTable
         ref="tableRef"
         rowKey="path"
+        skeleton
         :loading="loading"
         :columns="columns"
         :data="filteredTableData"
