@@ -168,8 +168,17 @@
         </p>
       </div>
 
-      <!-- 真实可查范围（来自已加载的主播/场次数据，不是写死的文案） -->
-      <div v-if="scopeOptions.length" class="dy-search-guide__foot">
+      <!--
+        真实可查范围（来自已加载的主播/场次数据，不是写死的文案）。
+        **必须始终渲染**：原来是 v-if="scopeOptions.length"，scopeOptions 是异步拉的，
+        从无到有会让这张卡多出一行 + 一条分隔线，引导卡是 flex-1 撑满的 ——
+        内容一变高，整块立刻重排，就是用户看到的「刚进入时抖一下」。
+        现在先占位（visibility: hidden 保留布局），数据到了只切可见性。
+      -->
+      <div
+        class="dy-search-guide__foot"
+        :style="{ visibility: scopeOptions.length ? 'visible' : 'hidden' }"
+      >
         可查范围：{{ scopeOptions.length }} 个直播间 · {{ scopeSessionTotal }} 场直播
       </div>
     </div>
@@ -1033,6 +1042,13 @@
     justify-content: center;
     gap: 8px;
     margin-top: 14px;
+    /*
+     * 稳定高度：热门标签来自异步的 scopeOptions，最初只有「神秘人」1 个，
+     * 加载完变 5 个（窄屏会换行）。不预留高度的话这块会先矮后高，
+     * 把下面的说明文字和整张卡片一起顶动。
+     * 34px = 一个 chip 的高度（12px 字号 + 上下 padding + 边框）。
+     */
+    min-height: 34px;
   }
 
   /*
