@@ -457,6 +457,30 @@ async function start() {
     } catch (e) {
       console.warn('[upstage] 启动心跳失败:', e.message);
     }
+    /*
+     * 礼物价格聚合表：启动先算一次（约 1.5 秒，扫 96 万行），之后每 10 分钟一次。
+     *
+     * 接口改成只读这张表（3~5ms）后，就不再需要靠 responseCache 顶着 ——
+     * 原来缓存每 10 分钟过期一次，过期后第一个请求要等 4 秒，而 SQLite 同步查询
+     * 会把事件循环整个堵住，那 4 秒里所有接口一起卡。
+     */
+    try {
+      const giftPriceStats = require('./lib/gift-price-stats.js');
+      const r0 = giftPriceStats.refresh(db.getDb());
+      console.log(`[gift-price-stats] 启动重算：${r0.count} 条 / ${r0.ms}ms`);
+      const statsTimer = setInterval(() => {
+        try {
+          const r = giftPriceStats.refresh(db.getDb());
+          console.log(`[gift-price-stats] 已刷新：${r.count} 条 / ${r.ms}ms`);
+        } catch (e) {
+          console.warn('[gift-price-stats] 刷新失败:', e.message);
+        }
+      }, 10 * 60 * 1000);
+      if (typeof statsTimer.unref === 'function') statsTimer.unref();
+    } catch (e) {
+      console.warn('[gift-price-stats] 初始化失败:', e.message);
+    }
+
     warmGiftPrices();
     const warmTimer = setInterval(warmGiftPrices, 5 * 60 * 1000);
     if (typeof warmTimer.unref === 'function') warmTimer.unref();
