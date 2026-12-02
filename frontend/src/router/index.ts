@@ -68,11 +68,22 @@ export const router = createRouter({
      * 注意 { top: 0 } 滚的是 window，这里滚动容器是 #app-main，必须带上 el。
      */
     const remembered = scrollMemory.get(to.fullPath) ?? 0
-    if (isBackToPreviousPage(to.fullPath) && remembered > 0) {
-      return { el: '#app-main', top: remembered }
-    }
-
-    return { el: '#app-main', top: 0 }
+    /*
+     * 非 pop 导航**不在这里滚**。
+     *
+     * vue-router 的 scrollBehavior 在导航完成时就执行，而 out-in 过渡里旧页此刻还在场；
+     * 在这里返回任何位置都会让用户看到「旧页被拽到那个位置」（实测：滚到 420 点进场次详情，
+     * 列表先跳回顶部，然后才进场次详情）。
+     *
+     * 之前这里写 { el: '#app-main', top: 0 } 更糟：vue-router 把 el 解释成
+     * 「把 window 滚到该元素位置」，top = rect.top - scrollRect.top - position.top，
+     * 手机端滚到 420 时 rect.top = -420 → window.scrollTo({top:-420})，等于强制回顶。
+     *
+     * 现在统一交给 art-page-content 的 onTransitionEnter（before-enter 时机，
+     * 旧页已移除、新页未插入）去归零，用户看不到跳变。
+     */
+    if (isBackToPreviousPage(to.fullPath) && remembered > 0) return false
+    return false
   }
 })
 

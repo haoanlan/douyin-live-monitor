@@ -100,49 +100,26 @@
   }
 
   /*
-   * 切页时「闪一帧回到页面顶部」的修法（v3）。
+   * 切页「闪一帧回到页面顶部」的真凶已定位：router/index.ts 的 scrollBehavior 返回
+   * { el: '#app-main', top: 0 }，vue-router 会把它解释成「把 window 滚到该元素所在位置」：
+   *   top = el.getBoundingClientRect().top - scrollRect.top - position.top
+   * 手机端滚到 420 时 #app-main 的 rect.top = -420 → window.scrollTo({top:-420}) → 回顶。
+   * 已在 scrollBehavior 改为 { top: 0 } 根治。
    *
-   * 已排除：入场动画空窗（dy-rise-in）、新旧页高度差（列表 10 条/页，高度接近）、
-   * 响应式撑高晚一帧（v1）、同步撑高 .layout-content（v2，实测仍闪）。
-   *
-   * v3 改用移动端锁滚动的标准做法：过渡期间把 body 变成 position: fixed，
-   * 用 top 负偏移保持视觉位置不变。body 脱离文档流后，浏览器**无法**因为
-   * 文档高度变化而改动滚动位置 —— 不论根因是高度塌陷 clamp 还是别的东西在滚。
-   * enter 时先归零再解锁，此刻旧页已移除，跳变不可见。
-   *
-   * 同时在 navLog 里记下前后 scrollY（URL 加 ?debug=1 可见），用于确认机制。
+   * 这里只保留导航日志（URL 加 ?debug=1 可见），不再做任何滚动/高度干预。
    */
-  let frozenY = 0
-
   /** Transition 钩子：记录进/出场（判断是真在过渡，还是没有过渡也在闪） */
   function onTransitionEnter(el: Element) {
-    pushNav(`ENTER y=${window.scrollY} frozen=${frozenY} ` + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
+    pushNav(`ENTER y=${Math.round(window.scrollY)} ` + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
 
-    // 解锁：先归零，再恢复 body（此刻旧页已移除，看不到跳变）
-    document.body.style.position = ''
-    document.body.style.top = ''
-    document.body.style.left = ''
-    document.body.style.right = ''
-    document.body.style.width = ''
-    document.body.style.overflow = ''
+    // before-enter：旧页已移除、新页未插入 —— 此刻归零用户看不到跳变。
+    // 非 pop 导航的滚动归零统一在这里做（scrollBehavior 已返回 false）。
     window.scrollTo({ top: 0, behavior: 'auto' })
     document.scrollingElement?.scrollTo?.({ top: 0, behavior: 'auto' })
     document.getElementById('app-main')?.scrollTo?.({ top: 0, behavior: 'auto' })
-    frozenY = 0
   }
   function onTransitionLeave(el: Element) {
-    frozenY = window.scrollY || document.scrollingElement?.scrollTop || 0
-    pushNav(`LEAVE y=${frozenY} ` + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
-
-    // 冻结滚动：body 脱离文档流，高度怎么变都不会改 scrollY
-    if (frozenY > 0) {
-      document.body.style.position = 'fixed'
-      document.body.style.top = `-${frozenY}px`
-      document.body.style.left = '0'
-      document.body.style.right = '0'
-      document.body.style.width = '100%'
-      document.body.style.overflow = 'hidden'
-    }
+    pushNav(`LEAVE y=${Math.round(window.scrollY)} ` + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
   }
 
   const { containerMinHeight } = useAutoLayoutHeight()
