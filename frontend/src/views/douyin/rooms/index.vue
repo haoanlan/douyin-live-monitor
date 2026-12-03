@@ -469,16 +469,34 @@
    * 输入主播名必然查不到任何东西，承诺与行为不符。
    * 现在按本地列表真实过滤：房间号、主播名、直播间标题都能匹配。
    */
+  /*
+   * 固定顺序：启用的在前，组内按主播名（无名字用房间号）排。
+   *
+   * 后端 /api/rooms 的排序里带了 connected，而轻量轮询架构下 connected 会随
+   * 「这一轮探测是否拿到结论 / 是否正在录制」变化，于是每次进页面卡片顺序都会跳。
+   * 前端这里固定成不依赖运行状态的顺序，位置不再变动。
+   */
+  function stableSort(list: Room[]) {
+    return list.slice().sort((a, b) => {
+      if (a.enabled !== b.enabled) return a.enabled ? -1 : 1
+      const an = String(a.name || a.room_id || '')
+      const bn = String(b.name || b.room_id || '')
+      return an.localeCompare(bn, 'zh-Hans-CN')
+    })
+  }
+
   const filteredRooms = computed(() => {
     const kw = search.value.trim().toLowerCase()
-    if (!kw) return rooms.value
-    return rooms.value.filter((r) => {
-      const hay = [r.room_id, r.name, r.roomTitle]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase()
-      return hay.includes(kw)
-    })
+    if (!kw) return stableSort(rooms.value)
+    return stableSort(
+      rooms.value.filter((r) => {
+        const hay = [r.room_id, r.name, r.roomTitle]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+        return hay.includes(kw)
+      })
+    )
   })
 
   /** 统计口径跟随筛选结果，避免"顶部数字与列表对不上" */
@@ -502,26 +520,25 @@
   })
 
   /**
-   * 状态语义（与用户直觉一致）：
-   *   录制中 —— 已经开播并在记录弹幕/礼物
-   *   监控中 —— WebSocket 已连上，正在盯着这个房间（连上就算监控中）
-   *   连接中 —— 已启用但还没连上
+   * 状态语义（轻量轮询架构下只有三档）：
+   *   录制中 —— 已开播并在记录弹幕/礼物
+   *   监控中 —— 已启用，轮询在盯着它（不管这一轮拿到的是离线还是暂时未知）
    *   已暂停 —— 用户主动暂停
-   * 注意：代理确认开播需要时间（实测约 1 分钟），这段时间显示"监控中"是正确的 ——
-   * 它确实在监控、也确实还没开始记录；录起来会自动变成"录制中"。
+   *
+   * 为什么没有"连接中"：判定走 /status 轻量接口轮询，启用的房间从启动起就在被监控，
+   * 不存在"已启用但还没连上"的中间态；WebSocket 只在开播那一刻建立，
+   * 建连期间仍是"监控中"，开始记录即变"录制中"。
    */
   function statusText(row: Room) {
     if (row.recording) return '录制中'
     if (!row.enabled) return '已暂停'
-    if (row.connected) return '监控中'
-    return '连接中'
+    return '监控中'
   }
 
   function dotClass(row: Room) {
     if (row.recording) return 'bg-theme'
     if (!row.enabled) return 'bg-g-400'
-    if (row.connected) return 'bg-success'
-    return 'bg-warning'
+    return 'bg-success'
   }
 
   /**
