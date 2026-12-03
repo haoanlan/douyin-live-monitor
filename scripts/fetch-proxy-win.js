@@ -9,8 +9,8 @@ const os = require('os');
 const https = require('https');
 const { execFileSync } = require('child_process');
 
-const TAG = process.env.PROXY_TAG || 'v2.3.1';
-const COMMIT = '60823bae3f14';
+const TAG = process.env.PROXY_TAG || 'v2.3.3';
+const COMMIT = process.env.PROXY_COMMIT || '151c1449f6af';
 const ASSET = `douyinLive-${TAG}-${COMMIT}-windows-amd64.zip`;
 const ROOT = path.join(__dirname, '..');
 const OUT_NAME = 'douyinLive-win-amd64.exe';

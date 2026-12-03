@@ -42,19 +42,19 @@ Releases 地址：`https://github.com/jwwsjlm/douyinLive/releases`
 ```bash
 # 服务器（x86_64）
 curl -L -o proxy.tar.gz \
-  https://github.com/jwwsjlm/douyinLive/releases/download/v2.2.1/douyinLive-v2.2.1-60823bae3f14-linux-amd64.tar.gz
+  https://github.com/jwwsjlm/douyinLive/releases/download/v2.3.3/douyinLive-v2.3.3-151c1449f6af-linux-amd64.tar.gz
 tar -xzf proxy.tar.gz
 chmod +x douyinLive
 mv douyinLive douyinLive-linux-amd64
 
 # 验证能跑
 ./douyinLive-linux-amd64 --version
-# 期望输出：tag=v2.2.1 commit=60823bae3f14 ... signProvider=local
+# 期望输出：tag=v2.3.3 commit=151c1449f6af ... signProvider=local
 
 # 起一下看是否监听 1088，并访问 /health
 ./douyinLive-linux-amd64 --config proxy-config.yaml &
 curl -s http://127.0.0.1:1088/health
-# {"data":{"status":"ok","tag":"v2.2.1","port":"1088", ... }}
+# {"data":{"status":"ok","tag":"v2.3.3","port":"1088", ... }}
 ```
 
 也可以在开发机上用脚本自动下载（GitHub 直连不通时自动走 ghproxy.cc 镜像）：
@@ -217,7 +217,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:9871/
 健康的一屏应该是：
 
 ```
-Go 抓取代理  :1088 · v2.2.1     正常
+Go 抓取代理  :1088 · v2.3.3     正常
 监控脚本     monitor.js         运行中  PID xxxx
 WebSocket 连接  2 / 2           直播中 1 · 录制中 0
 异常提示      未发现异常
@@ -232,7 +232,8 @@ WebSocket 连接  2 / 2           直播中 1 · 录制中 0
 | 状态页显示「未找到 Go 抓取代理」 | 二进制没放对位置或没执行权限；`chmod +x`，或用 `DOUYIN_PROXY_BIN` 指定 |
 | 状态页显示「不是当前平台的构建」 | 下载错了平台包（如服务器上放了 windows 版），换成对应平台的 |
 | 代理报 `field dashboard not found in configFileSchema` | 代理读到了 Node 端的 config.yaml；用 `--config proxy-config.yaml` 隔离（项目自动生成） |
-| 代理报 `field proxy not found in configFileSchema` | 已发布二进制（v2.2.1）的 schema 还没有 `proxy` 段，而官方 config.example.yaml 已包含它（示例领先于发布版）；项目生成配置时已刻意不含该字段 |
+| 代理报 `field proxy not found in configFileSchema` | 说明跑的是 **v2.3.0 之前**的二进制，其 schema 没有 `proxy` / `protocol` 段。升级到 v2.3.3 即可（本项目的 `lib/proxy-binary.js` 会先探测版本，旧版不转发这两个段，新版才转发） |
+| 服务器在海外，日志报「直播状态暂时无法确认 / web/enter 返回空」 | 抖音对海外出口 IP 会返回 6KB 空壳页（HTTP 200），cookie 也可能是按国内环境签发的。两个办法：① 升级到 v2.3.3（状态查询改为优先走签名后的 `web/enter`，失败再回退直播页）；② 在 `config.yaml` 里配 `proxy.url`（v2.3.3 已支持）把**采集出口**指向国内代理，仪表盘仍留在海外 |
 | 状态页显示「config.yaml 未配置抖音 cookie」 | 填 `cookie.douyin` 后重启守护进程 |
 | 守护进程启动后立刻退出 | 多半是没配房间（`runtime-config.json` 为空）或缺少上面的两样东西；`tail logs/daemon.log` 看具体报错 |
 | `monitor.sock` 无法创建 | 目录权限问题，或运行在受限沙箱里；确保运行用户对项目目录有写权限 |
