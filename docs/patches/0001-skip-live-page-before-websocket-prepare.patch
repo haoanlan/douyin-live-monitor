@@ -1,0 +1,58 @@
+--- a/http_context.go
++++ b/http_context.go
+@@ -172,12 +172,21 @@
+ 	dl.logWebSocketPreparationStep("request_context", stepStartedAt, nil)
+ 
+ 	stepStartedAt = time.Now()
+-	livePageErr := dl.fetchLivePageState()
+-	if livePageErr != nil {
+-		dl.logger.Debug("从直播间页面预取状态失败，继续请求 web/enter", logFlowArgs("room_info", "live_page_state", "live_id", dl.liveID, "endpoint", "live_page", "fallback", "web_enter", "err", livePageErr)...)
+-		dl.logWebSocketPreparationStep("live_page", stepStartedAt, livePageErr)
+-	} else {
++	var livePageErr error
++	// 轻量优先：先用 web/enter（与 /status 同一条路径）确认当前场次状态，
++	// 确认成功就跳过直播页预取。
++	// 原因（实测）：直播页返回验证码中间页或 200 空 body 之后，同一实例随后的
++	// web/enter 也会被判空，WS 因此永远准备不起来；而只打 web/enter 的路径一直可用。
++	if dl.verifyStatusViaRoomEnter(ctx) {
+ 		dl.logWebSocketPreparationStep("live_page", stepStartedAt, nil)
++	} else {
++		livePageErr = dl.fetchLivePageState()
++		if livePageErr != nil {
++			dl.logger.Debug("从直播间页面预取状态失败，继续请求 web/enter", logFlowArgs("room_info", "live_page_state", "live_id", dl.liveID, "endpoint", "live_page", "fallback", "web_enter", "err", livePageErr)...)
++			dl.logWebSocketPreparationStep("live_page", stepStartedAt, livePageErr)
++		} else {
++			dl.logWebSocketPreparationStep("live_page", stepStartedAt, nil)
++		}
+ 	}
+ 
+ 	stepStartedAt = time.Now()
+@@ -286,3 +295,28 @@
+ 
+ 	return nil
+ }
++
++// verifyStatusViaRoomEnter 只请求 web/enter 来判断当前场次状态，不请求直播页。
++// verifyStatusViaRoomEnter confirms the current session via web/enter only.
++// 返回 true 表示状态已确认（在线或离线），调用方可以跳过直播页预取。
++func (dl *DouyinLive) verifyStatusViaRoomEnter(ctx context.Context) bool {
++	if ctx == nil {
++		ctx = context.Background()
++	}
++	body, err := dl.doRequest(ctx)
++	if err != nil || strings.TrimSpace(body) == "" {
++		return false
++	}
++	info, parseErr := parseRoomInfo(body)
++	if parseErr != nil {
++		return false
++	}
++	isLive, known := parseLiveStatusFromRoomEnter(body)
++	if !known {
++		return false
++	}
++	dl.updateRoomInfoFromEnter(info)
++	dl.setLiveStatus(isLive)
++	dl.storeRoomEnterData(body)
++	return true
++}
