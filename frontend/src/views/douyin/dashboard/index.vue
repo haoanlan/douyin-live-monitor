@@ -94,16 +94,16 @@
             :type="statusError ? 'info' : proxyHealthy ? 'success' : proxyReachable ? 'warning' : 'danger'"
             size="small"
             effect="light"
+            style="max-width: 100%; white-space: normal; height: auto; line-height: 1.25; padding-top: 2px; padding-bottom: 2px"
           >
-            {{
-              statusError
-                ? '状态未知'
-                : proxyHealthy
-                  ? `正常${proxyTag ? ' · ' + proxyTag : ''}`
-                  : proxyReachable
-                    ? '响应异常'
-                    : '未运行'
-            }}
+            <template v-if="statusError">状态未知</template>
+            <template v-else-if="!proxyHealthy">{{ proxyReachable ? '响应异常' : '未运行' }}</template>
+            <template v-else-if="proxyTag">
+              <!-- 390px 手机上完整版本号会把标签顶成两行，窄屏只留补丁号 -->
+              <span class="sm:hidden">正常 · {{ proxyTagShort }}</span>
+              <span class="hidden sm:inline">正常 · {{ proxyTag }}</span>
+            </template>
+            <template v-else>正常</template>
           </el-tag>
         </div>
       </div>
@@ -727,6 +727,12 @@ import { consumeDataDirty } from '@/utils/data-freshness'
   const proxyHealthy = computed(() => Boolean(daemon.value?.proxy?.healthy))
   const proxyReachable = computed(() => Boolean(daemon.value?.proxy?.reachable))
   const proxyTag = computed(() => daemon.value?.proxy?.tag || '')
+  /** 窄屏用的短版本号：v2.3.3-p5 → p5（完整版本见面板宽度 ≥640px 的显示） */
+  const proxyTagShort = computed(() => {
+    const t = proxyTag.value
+    const m = t.match(/-([0-9A-Za-z.]+)$/)
+    return m ? m[1] : t
+  })
   const roomStatusList = computed(() => {
     const rooms = daemon.value?.data?.rooms || {}
     return Object.values(rooms).map((s) => ({

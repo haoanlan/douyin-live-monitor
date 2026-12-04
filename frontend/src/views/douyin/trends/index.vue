@@ -345,19 +345,25 @@
       </div>
       <div class="dy-kpi-row mb-5 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         <div v-for="k in kpiCards" :key="k.key" class="art-card p-4">
-          <div class="text-[11px] leading-none text-g-500">{{ k.label }}</div>
-          <div class="mt-2 flex items-end gap-2 flex-wrap">
-            <span class="text-xl font-semibold leading-none text-g-900 tabular-nums">{{ k.value }}</span>
+          <!--
+            标签和环比在同一行、数值独占一行：数值长到 8 位数（13,427,740）时，
+            原来「数值 + 环比」同行 flex-wrap 会把环比挤到下一行，卡片被撑高，
+            整行卡片跟着变高（用户反馈的高度跳动）。环比挪到标签行右侧，
+            数值行加 nowrap，结构上就不可能再换行。
+          -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 truncate text-[11px] leading-none text-g-500">{{ k.label }}</div>
             <span
               v-if="k.delta !== null"
-              class="rounded px-1.5 py-0.5 text-[11px] font-medium leading-none"
+              class="shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium leading-none"
               :class="k.delta >= 0 ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'"
             >
               {{ k.delta >= 0 ? '↑' : '↓' }}{{ Math.abs(k.delta).toFixed(1) }}%
             </span>
-            <span v-else class="text-[11px] leading-none text-g-400">环比 —</span>
+            <span v-else class="shrink-0 text-[11px] leading-none text-g-400">环比 —</span>
           </div>
-          <div v-if="k.hint" class="mt-2 text-[11px] leading-none text-g-400">{{ k.hint }}</div>
+          <div class="mt-2 whitespace-nowrap text-xl font-semibold leading-none text-g-900 tabular-nums">{{ k.value }}</div>
+          <div class="mt-2 min-h-[11px] text-[11px] leading-none text-g-400">{{ k.hint || '' }}</div>
         </div>
       </div>
 

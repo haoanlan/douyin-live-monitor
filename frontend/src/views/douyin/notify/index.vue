@@ -323,7 +323,7 @@
 
       <el-dialog v-model="frameHelpVisible" title="外部采集接入说明" :width="isMobile ? '92%' : '620px'">
         <p class="m-0 mb-2 text-xs text-g-600">
-          人脸识别消息（OnCamRecognition）在 Go 代理里没有 proto 定义，需要外部采集进程解码后提交到这个接口：
+          人脸识别消息（OnCamRecognition）现在由 Go 代理直接透传、Node 侧自动解码入库，<b>不需要外部采集进程</b>。下面是给自建采集端留的兜底接口，正常情况用不到：
         </p>
         <div class="break-all rounded bg-g-100 p-2 font-mono text-[11px] text-g-700">
           POST /api/upstage/frames<br />

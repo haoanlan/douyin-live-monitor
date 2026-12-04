@@ -1248,6 +1248,18 @@
     sizeObserver = null
   }
 
+  /*
+   * 数据到达后再补一次：首屏是骨架分支（那一支没有 ref="listEl"），
+   * mounted 时 listEl 还是 null，观察器根本绑不上，pageSize 就永远停在初始的 15 ——
+   * 换任何窗口尺寸都不变（用户反馈“不同尺寸下还是固定 15 个”）。
+   */
+  watch(items, () => {
+    nextTick(() => {
+      syncPageSize()
+      bindSizeObserver()
+    })
+  })
+
   // keep-alive：切回来时刷新一次（首次挂载 mounted 与 activated 都会触发，跳过重复请求）
   let activatedOnce = false
   onMounted(() => {
