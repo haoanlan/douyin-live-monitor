@@ -1417,6 +1417,9 @@
     gap: 6px 8px;
     height: 80px;
     box-sizing: border-box;
+    /* grid item 默认 min-width:auto：内容（时间段/指标）一长就把轨道顶破，
+       手机上表现为卡片比列表区还宽，右边那圈高亮描边被 overflow-hidden 裁掉 */
+    min-width: 0;
     align-content: space-between;
     align-items: start;
     padding: 8px 10px;
@@ -1671,6 +1674,9 @@
 
     .combined-list {
       padding: 0;
+      /* 340px 是桌面列宽下限；手机上视口可能只有 330，保留 340 会让整列溢出，
+         卡片右侧的高亮描边就被列表区的 overflow-hidden 切掉 */
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .combined-item {
