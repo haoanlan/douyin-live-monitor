@@ -520,25 +520,26 @@
   })
 
   /**
-   * 状态语义（轻量轮询架构下只有三档）：
+   * 状态语义（常驻 WebSocket 架构下四档）：
    *   录制中 —— 已开播并在记录弹幕/礼物
-   *   监控中 —— 已启用，轮询在盯着它（不管这一轮拿到的是离线还是暂时未知）
+   *   监控中 —— WebSocket 已连上，正在盯着这个房间（连上就算监控中）
+   *   连接中 —— 已启用但还没连上
    *   已暂停 —— 用户主动暂停
-   *
-   * 为什么没有"连接中"：判定走 /status 轻量接口轮询，启用的房间从启动起就在被监控，
-   * 不存在"已启用但还没连上"的中间态；WebSocket 只在开播那一刻建立，
-   * 建连期间仍是"监控中"，开始记录即变"录制中"。
+   * 注意：代理确认开播需要时间（内部每 12 秒拍一次），这段时间显示"监控中"是正确的 ——
+   * 连接本身就是在盯着房间，开始记录即变"录制中"。
    */
   function statusText(row: Room) {
     if (row.recording) return '录制中'
     if (!row.enabled) return '已暂停'
-    return '监控中'
+    if (row.connected) return '监控中'
+    return '连接中'
   }
 
   function dotClass(row: Room) {
     if (row.recording) return 'bg-theme'
     if (!row.enabled) return 'bg-g-400'
-    return 'bg-success'
+    if (row.connected) return 'bg-success'
+    return 'bg-warning'
   }
 
   /**
