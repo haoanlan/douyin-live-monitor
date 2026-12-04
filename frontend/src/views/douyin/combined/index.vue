@@ -79,7 +79,7 @@
     <!--
       首屏骨架：与真实列表**同形**（一条条卡片、同样的网格列数），数据到达时不跳高度。
     -->
-    <div v-else-if="loading && !items.length" class="combined-list-zone flex-1 min-h-0 overflow-hidden">
+    <div v-else-if="loading && !items.length" ref="listEl" class="combined-list-zone flex-1 min-h-0 overflow-hidden">
       <div class="combined-list">
         <div v-for="i in pageSize" :key="i" class="combined-item combined-item--ghost">
           <el-skeleton-item variant="text" style="width: 14px; height: 14px" />
@@ -718,11 +718,16 @@
 
   let sizeTimer: ReturnType<typeof setTimeout> | null = null
 
-  /** 尺寸变了就重算并回到第一页（防抖，避免拖窗口时狂发请求） */
-  function syncPageSize() {
+  /**
+   * 尺寸变了就重算并回到第一页（防抖，避免拖窗口时狂发请求）。
+   * silent：只更新数值、不排刷新 —— 首次挂载时先用它把每页条数算准，
+   * 再自己发第一次请求，避免「先按 15 拿一页、再按 N 重拿」的跳变。
+   */
+  function syncPageSize(options: { silent?: boolean } = {}) {
     const next = computePageSize()
     if (next === pageSize.value) return
     pageSize.value = next
+    if (options.silent) return
     if (sizeTimer) clearTimeout(sizeTimer)
     sizeTimer = setTimeout(() => refresh(1), 180)
   }
@@ -1262,13 +1267,16 @@
 
   // keep-alive：切回来时刷新一次（首次挂载 mounted 与 activated 都会触发，跳过重复请求）
   let activatedOnce = false
-  onMounted(() => {
+  onMounted(async () => {
+    /*
+     * 先量再请求：骨架与真实列表同形同尺寸，首屏渲染完就能算出这一屏放得下几张。
+     * 之前是先 refresh()（按初始的 15 拿一页）→ 再算 → 尺寸变了又重拿一次，
+     * 进页面会看到 15 个卡片突然变成 N 个（用户反馈的"变换的动画"）。
+     */
+    await nextTick()
+    syncPageSize({ silent: true })
+    bindSizeObserver()
     refresh()
-    // 列表区尺寸变化（改窗口 / 侧边栏折叠 / 移动端转屏）都重算每页条数
-    nextTick(() => {
-      syncPageSize()
-      bindSizeObserver()
-    })
   })
   onActivated(() => {
     if (!activatedOnce) {
