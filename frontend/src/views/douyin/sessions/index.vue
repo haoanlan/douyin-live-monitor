@@ -332,15 +332,13 @@ import { markDataDirty } from '@/utils/data-freshness'
   const pageSize = 10
 
   /*
-   * 数据带的六项。顺序按重要性：先「有多少场、赚了多少、送了多少」，
-   * 再「说了多少话、来了多少人、点了多少赞」。unit 会以更小更灰的字号跟在数字后面。
+   * 数据带的六项：六项同字号（主次只靠灰度，不靠字号），长度由格式压住。
    *
-   * 六个数字必须同字号 —— 之前按字符数给 is-sm/is-xs，六个数字各用一档，
-   * 用户一眼就看出"字号不协调"。所以改成压长度，保持统一样式：
-   *   · 整数部分 ≥4 位就把小数去掉：1728.10万 → 1728万（万/亿足够表达量级）
-   *   · 其余去掉多余的零：191.00亿 → 191亿，687.60万 → 687.6万
-   * 这样最长是 6 个字符（687.6万 / 31.82万），19px 在 360 宽下也放得下。
-   * 只在本页做，不动全局 fmtNum 的两位小数口径。
+   * 长度规则（目标是任何数值都 ≤6 个字符，19px 在 360 宽下也放得下）：
+   *   · 整数部分 ≤2 位：保留两位小数 → 1.85亿 / 39.29万
+   *   · 整数部分 3 位：一位小数     → 487.9亿 / 687.6万
+   *   · 整数部分 ≥4 位：不要小数     → 7069万 / 1728万
+   * 另外去掉多余的零（191.00亿 → 191亿）。只在本页做，不动全局 fmtNum。
    */
   const trimZeros = (s: string) => s.replace(/(\.\d*?)0+(?=[万亿])/, '$1').replace(/\.(?=[万亿])/, '')
   const sumOf = (key: string) => sessions.value.reduce((s, x) => s + ((x as any)[key] || 0), 0)
@@ -348,9 +346,12 @@ import { markDataDirty } from '@/utils/data-freshness'
     const s = fmtNum(n)
     const m = /^([\d.]+)([万亿])$/.exec(s)
     if (!m) return s
-    const [, num, unit] = m
-    if (num.split('.')[0].length >= 4) return num.split('.')[0] + unit
-    return trimZeros(s)
+    const [num, unit] = m
+    const intLen = num.split('.')[0].length
+    if (intLen <= 2) return trimZeros(s)
+    if (intLen >= 4) return num.split('.')[0] + unit
+    const v = Number(n) / (unit === '亿' ? 1e8 : 1e4)
+    return String(Math.round(v * 10) / 10) + unit
   }
   const summaryCards = computed(() => [
     { label: '场次', unit: '场', value: fmtNum(sessions.value.length), title: `${sessions.value.length} 场` },
@@ -673,9 +674,8 @@ import { markDataDirty } from '@/utils/data-freshness'
     color: var(--art-gray-500);
   }
 
-  /* 次级三项：字号、灰度各降一档 */
+  /* 次级三项：只降灰度，不降字号 —— 六个数字必须同字号（用户明确要求） */
   .dy-stat-strip__item.is-sub .dy-stat-strip__v {
-    font-size: 15px;
     color: var(--art-gray-700);
   }
 
@@ -701,10 +701,6 @@ import { markDataDirty } from '@/utils/data-freshness'
 
     .dy-stat-strip__v {
       font-size: 20px;
-    }
-
-    .dy-stat-strip__item.is-sub .dy-stat-strip__v {
-      font-size: 16px;
     }
   }
 
