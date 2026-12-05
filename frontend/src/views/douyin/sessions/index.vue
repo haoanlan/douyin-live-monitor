@@ -334,24 +334,30 @@ import { markDataDirty } from '@/utils/data-freshness'
   /*
    * 数据带的六项：六项同字号（主次只靠灰度，不靠字号），长度由格式压住。
    *
-   * 长度规则（目标是任何数值都 ≤6 个字符，19px 在 360 宽下也放得下）：
+   * 长度规则（目标 ≤6 个字符，16px 在任何手机上都不会截断）：
    *   · 整数部分 ≤2 位：保留两位小数 → 1.85亿 / 39.29万
    *   · 整数部分 3 位：一位小数     → 487.9亿 / 687.6万
    *   · 整数部分 ≥4 位：不要小数     → 7069万 / 1728万
    * 另外去掉多余的零（191.00亿 → 191亿）。只在本页做，不动全局 fmtNum。
+   *
+   * 注意：这里**故意不用数组解构**（[digits, unit]）。上一版用解构，压缩后
+   * 两个变量名与函数里的临时变量撞名，"7069" + "7069.62" 拼成了 "70697069.62"，
+   * 手机上显示成 "706970…"（用户截图里的那个）。写法保守一点，压缩后也不会变味。
    */
   const trimZeros = (s: string) => s.replace(/(\.\d*?)0+(?=[万亿])/, '$1').replace(/\.(?=[万亿])/, '')
   const sumOf = (key: string) => sessions.value.reduce((s, x) => s + ((x as any)[key] || 0), 0)
   const fmtStat = (n: number) => {
-    const s = fmtNum(n)
-    const m = /^([\d.]+)([万亿])$/.exec(s)
-    if (!m) return s
-    const [num, unit] = m
-    const intLen = num.split('.')[0].length
-    if (intLen <= 2) return trimZeros(s)
-    if (intLen >= 4) return num.split('.')[0] + unit
-    const v = Number(n) / (unit === '亿' ? 1e8 : 1e4)
-    return String(Math.round(v * 10) / 10) + unit
+    const shown = fmtNum(n)
+    const matched = /^([\d.]+)([万亿])$/.exec(shown)
+    if (!matched) return shown
+    const digitsPart = matched[1]
+    const unitChar = matched[2]
+    const dotAt = digitsPart.indexOf('.')
+    const intLen = dotAt >= 0 ? dotAt : digitsPart.length
+    if (intLen >= 4) return digitsPart.slice(0, intLen) + unitChar
+    if (intLen <= 2) return trimZeros(shown)
+    const scaled = Number(n) / (unitChar === '亿' ? 1e8 : 1e4)
+    return String(Math.round(scaled * 10) / 10) + unitChar
   }
   const summaryCards = computed(() => [
     { label: '场次', unit: '场', value: fmtNum(sessions.value.length), title: `${sessions.value.length} 场` },
