@@ -38,51 +38,21 @@ export function rememberNavigation(fullPath: string): void {
   if (navStack.length > 50) navStack.shift()
 }
 
-/** 目标页面是否正好是"当前页的上一页"（= 用户点了返回） */
-function isBackToPreviousPage(targetFullPath: string): boolean {
-  return navStack.length >= 3 && navStack[navStack.length - 3] === targetFullPath
-}
-
 // 创建路由实例
 export const router = createRouter({
   history: createWebHashHistory(),
   routes: staticRoutes, // 静态路由
   /*
-   * 切页滚动复位 / 恢复。
+   * 切页滚动：一律不在这里滚，统一交给 art-page-content 的 onTransitionEnter
+   * （before-enter 时机：旧页已移除、新页未插入）归零，结果是「返回一律回顶部」。
    *
-   * - 浏览器前进/后退：用浏览器给的位置（savedPosition）；
-   * - **点「返回」回到上一页**（如 场次详情 → 场次列表）：恢复上次的位置 —— 这才是"返回"的预期；
-   * - 其它跳转（菜单、链接）：回到顶部；
-   * - 同一路径只换 query：不动（避免翻页/筛选被弹回顶部）。
+   * 为什么连 savedPosition 也不能用（2026-12-05）：安卓侧滑返回是 history 遍历，
+   * 会带 savedPosition（历史页记的 800），而 vue-router 在导航完成时就应用它 ——
+   * 此刻 out-in 的 leave 还没跑完，DOM 里仍是场次详情（876px），于是被拽到中下部，
+   * 表现成「详情中段 → 跳一下 → 列表顶部」。应用内那两个返回按钮走 router.push，
+   * savedPosition 为 null，所以只有侧滑才会闪。
    */
-  scrollBehavior(to, from, savedPosition) {
-    if (savedPosition) return savedPosition
-    if (to.path === from.path) return false
-
-    // scrollMemory 是 Map，取不到就是 undefined —— 原来直接拿去和 0 比较、
-    // 又赋给 scrollTop（声明为 number），vue-tsc 报 TS18048/TS2322。
-    /*
-     * 只靠返回值，不再手动改 scrollTop：
-     * 手动赋值和 vue-router 应用返回值的时机不一致，afterEach 里还有一次补偿赋值，
-     * 三处写同一个位置，后退时偶尔会差几像素。
-     * 注意 { top: 0 } 滚的是 window，这里滚动容器是 #app-main，必须带上 el。
-     */
-    const remembered = scrollMemory.get(to.fullPath) ?? 0
-    /*
-     * 非 pop 导航**不在这里滚**。
-     *
-     * vue-router 的 scrollBehavior 在导航完成时就执行，而 out-in 过渡里旧页此刻还在场；
-     * 在这里返回任何位置都会让用户看到「旧页被拽到那个位置」（实测：滚到 420 点进场次详情，
-     * 列表先跳回顶部，然后才进场次详情）。
-     *
-     * 之前这里写 { el: '#app-main', top: 0 } 更糟：vue-router 把 el 解释成
-     * 「把 window 滚到该元素位置」，top = rect.top - scrollRect.top - position.top，
-     * 手机端滚到 420 时 rect.top = -420 → window.scrollTo({top:-420})，等于强制回顶。
-     *
-     * 现在统一交给 art-page-content 的 onTransitionEnter（before-enter 时机，
-     * 旧页已移除、新页未插入）去归零，用户看不到跳变。
-     */
-    if (isBackToPreviousPage(to.fullPath) && remembered > 0) return false
+  scrollBehavior() {
     return false
   }
 })
