@@ -2,39 +2,22 @@
   <div class="douyin-page dy-stagger p-4">
     <!-- 面包屑统一由顶栏渲染（art-breadcrumb 会按 meta.activePath 显示"房间管理 / 场次历史"） -->
 
-    <!-- 顶部汇总 -->
-    <ElRow :gutter="20">
-      <!-- 6 张卡保持一行（lg 用 span 4 = 每行 6 张）。
-           曾经为了防 1280 下数值被截断改成 span 6（每行 4 张），结果变成 4+2 两行、
-           右上大片空白 —— 用户明确要求一行。截断风险靠 :title 与 fmtNum 缩写来兜。 -->
-      <ElCol v-for="card in summaryCards" :key="card.label" :xs="12" :sm="8" :md="8" :lg="4">
-        <div class="art-card flex items-center justify-between h-20 px-5 mb-5">
-          <div class="min-w-0">
-            <div class="text-xs text-g-500">{{ card.label }}</div>
-            <div
-              class="text-[20px] font-medium text-g-900 mt-1 leading-none truncate"
-              :title="card.title"
-            >
-              {{ card.value }}
-            </div>
-          </div>
-          <div class="size-9 rounded-lg flex-cc bg-theme/10 shrink-0">
-            <ArtSvgIcon :icon="card.icon" class="text-base text-theme" />
-          </div>
-        </div>
-      </ElCol>
-    </ElRow>
+    <!--
+      顶部汇总：原先是 6 张独立卡片（2×3），占 ~300px 且六张一模一样地叠着，
+      用户在手机上一屏看不到几场。现在压成「场次历史」卡内的一条数据带：
+      三个主指标在上（场次 / 钻石 / 礼物），三个次级在下（弹幕 / 用户 / 点赞），
+      数字带单位、无图标、无独立卡面 —— 高度 ~90px，桌面下是一行六列。
+    -->
 
     <!-- 工具条 -->
-    <div
-      class="art-card dy-toolbar session-toolbar mb-5 flex items-center justify-between gap-4 flex-wrap"
-    >
-      <div class="flex items-center gap-2.5">
-        <span class="font-bold text-g-900">场次历史</span>
-        <span class="text-xs text-g-500">
-          共 {{ filteredSessions.length }} 场<template v-if="dateRange">（已筛选）</template>
-        </span>
-      </div>
+    <div class="art-card dy-toolbar session-toolbar mb-5">
+      <div class="flex items-center justify-between gap-4 flex-wrap">
+        <div class="flex items-center gap-2.5">
+          <span class="font-bold text-g-900">场次历史</span>
+          <span class="text-xs text-g-500">
+            共 {{ filteredSessions.length }} 场<template v-if="dateRange">（已筛选）</template>
+          </span>
+        </div>
       <div class="dy-toolbar-actions">
         <el-date-picker
           v-model="dateRange"
@@ -69,6 +52,26 @@
             </el-dropdown-menu>
           </template>
         </el-dropdown>
+        </div>
+      </div>
+
+      <!--
+        数据带：三个主指标 + 三个次级指标。
+        数字带单位（场/钻/件/条/人/次），单位比数字小一号且灰一档 —— 和总览的 KPI 卡同一套读法；
+        次级三项字号降一级，视觉上自然分成两层，但共用一个卡面，不会出现"六张一样的卡"。
+      -->
+      <div class="dy-stat-strip">
+        <div
+          v-for="(card, idx) in summaryCards"
+          :key="card.label"
+          class="dy-stat-strip__item"
+          :class="{ 'is-sub': idx >= 3 }"
+        >
+          <div class="dy-stat-strip__v" :title="card.title">
+            {{ card.value }}<span class="dy-stat-strip__u">{{ card.unit }}</span>
+          </div>
+          <div class="dy-stat-strip__l">{{ card.label }}</div>
+        </div>
       </div>
     </div>
 
@@ -328,43 +331,18 @@ import { markDataDirty } from '@/utils/data-freshness'
   const batchDownloading = ref(false)
   const pageSize = 10
 
+  /*
+   * 数据带的六项。顺序按重要性：先「有多少场、赚了多少、送了多少」，
+   * 再「说了多少话、来了多少人、点了多少赞」。unit 会以更小更灰的字号跟在数字后面。
+   */
+  const sumOf = (key: string) => sessions.value.reduce((s, x) => s + ((x as any)[key] || 0), 0)
   const summaryCards = computed(() => [
-    {
-      label: '场次',
-      icon: 'ri:live-line',
-      value: fmtNum(sessions.value.length),
-      title: `${sessions.value.length} 场`
-    },
-    {
-      label: '总礼物',
-      icon: 'ri:gift-2-line',
-      value: fmtNum(sessions.value.reduce((s, x) => s + (x.gift_count || 0), 0)),
-      title: fmtFull(sessions.value.reduce((s, x) => s + (x.gift_count || 0), 0))
-    },
-    {
-      label: '总钻石',
-      icon: 'ri:diamond-line',
-      value: fmtNum(sessions.value.reduce((s, x) => s + (x.total_diamonds || 0), 0)),
-      title: fmtFull(sessions.value.reduce((s, x) => s + (x.total_diamonds || 0), 0))
-    },
-    {
-      label: '总弹幕',
-      icon: 'ri:chat-3-line',
-      value: fmtNum(sessions.value.reduce((s, x) => s + (x.danmaku_count || 0), 0)),
-      title: fmtFull(sessions.value.reduce((s, x) => s + (x.danmaku_count || 0), 0))
-    },
-    {
-      label: '总用户',
-      icon: 'ri:user-3-line',
-      value: fmtNum(sessions.value.reduce((s, x) => s + (x.user_count || 0), 0)),
-      title: fmtFull(sessions.value.reduce((s, x) => s + (x.user_count || 0), 0))
-    },
-    {
-      label: '总点赞',
-      icon: 'ri:thumb-up-line',
-      value: fmtNum(sessions.value.reduce((s, x) => s + (x.stats_like || 0), 0)),
-      title: fmtFull(sessions.value.reduce((s, x) => s + (x.stats_like || 0), 0))
-    }
+    { label: '场次', unit: '场', value: fmtNum(sessions.value.length), title: `${sessions.value.length} 场` },
+    { label: '总钻石', unit: '钻', value: fmtNum(sumOf('total_diamonds')), title: fmtFull(sumOf('total_diamonds')) },
+    { label: '总礼物', unit: '件', value: fmtNum(sumOf('gift_count')), title: fmtFull(sumOf('gift_count')) },
+    { label: '总弹幕', unit: '条', value: fmtNum(sumOf('danmaku_count')), title: fmtFull(sumOf('danmaku_count')) },
+    { label: '总用户', unit: '人', value: fmtNum(sumOf('user_count')), title: fmtFull(sumOf('user_count')) },
+    { label: '总点赞', unit: '次', value: fmtNum(sumOf('stats_like')), title: fmtFull(sumOf('stats_like')) }
   ])
 
   const filteredSessions = computed(() => {
@@ -627,6 +605,93 @@ import { markDataDirty } from '@/utils/data-freshness'
 </script>
 
 <style scoped>
+  /*
+   * 数据带（模板顶部有说明）：手机 3×2、桌面一行六列；只有卡面、没有六张卡。
+   * 项间用 1px 竖线分隔，主/次靠字号和灰度区分，不用图标 —— 图标在这里只是噪音。
+   */
+  .dy-stat-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 12px;
+    margin-top: 13px;
+    padding-top: 12px;
+    border-top: 1px solid var(--art-gray-200);
+  }
+
+  .dy-stat-strip__item {
+    min-width: 0;
+    padding-left: 12px;
+  }
+
+  .dy-stat-strip__item:nth-child(3n + 1) {
+    padding-left: 0;
+  }
+
+  .dy-stat-strip__item:not(:nth-child(3n + 1)) {
+    border-left: 1px solid var(--art-gray-200);
+  }
+
+  .dy-stat-strip__v {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--art-gray-900);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dy-stat-strip__u {
+    margin-left: 2px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--art-gray-500);
+    letter-spacing: 0;
+  }
+
+  .dy-stat-strip__l {
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--art-gray-500);
+  }
+
+  /* 次级三项：字号、灰度各降一档 */
+  .dy-stat-strip__item.is-sub .dy-stat-strip__v {
+    font-size: 15px;
+    color: var(--art-gray-700);
+  }
+
+  @media (min-width: 768px) {
+    .dy-stat-strip {
+      display: flex;
+    }
+
+    .dy-stat-strip__item {
+      flex: 1 1 0;
+      padding-left: 16px;
+      border-left: 1px solid var(--art-gray-200);
+    }
+
+    .dy-stat-strip__item:nth-child(3n + 1) {
+      padding-left: 16px;
+    }
+
+    .dy-stat-strip__item:first-child {
+      padding-left: 0;
+      border-left: none;
+    }
+
+    .dy-stat-strip__v {
+      font-size: 20px;
+    }
+
+    .dy-stat-strip__item.is-sub .dy-stat-strip__v {
+      font-size: 16px;
+    }
+  }
+
   /*
    * 工具条输入框：只保留"灰底 + 无描边 + 聚焦描边"这套观感。
    * 原来这里把输入框/按钮/日期选择器都改成 10px，而其它页是 element-plus 默认 6px ——
