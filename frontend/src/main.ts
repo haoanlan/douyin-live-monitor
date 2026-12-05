@@ -15,6 +15,18 @@ import { registerOfflineIcons } from './utils/ui/iconify-loader'
 import { setupScrollbarAutoHide } from './utils/ui/scrollbar-auto-hide'
 import { useSettingStore } from './store/modules/setting'
 
+/*
+ * 关掉浏览器自带的滚动恢复（2026-12-05）。
+ *
+ * 手机端返回键走 router.back() → popstate，浏览器会把 window 恢复到「上一条历史记录
+ * 保存的滚动位置」（场次历史滑到 800 就恢复 800）。而这一刻 out-in 过渡的 leave 还没
+ * 结束，DOM 里仍是场次详情（876px），于是被拽到自己的中下部 —— 用户看到的就是
+ * 「详情中段 → 跳一下 → 历史页顶部」，且只有历史页滚动过才会出现（记 0 等于原地不动）。
+ *
+ * 滚动位置现在统一由 art-page-content 的 onTransitionEnter 归零，行为不变（回顶部）。
+ */
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+
 registerOfflineIcons()
 // 滚动条自动隐藏：全局只装一次 scroll 捕获监听（见 utils/ui/scrollbar-auto-hide.ts）
 setupScrollbarAutoHide()
