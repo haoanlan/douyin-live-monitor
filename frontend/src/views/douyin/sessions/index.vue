@@ -649,7 +649,7 @@ import { markDataDirty } from '@/utils/data-freshness'
   }
 
   .dy-stat-strip__v {
-    font-size: 19px;
+    font-size: 16px;
     font-weight: 600;
     line-height: 1.1;
     color: var(--art-gray-900);
