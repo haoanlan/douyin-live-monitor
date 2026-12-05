@@ -67,7 +67,7 @@
           class="dy-stat-strip__item"
           :class="{ 'is-sub': idx >= 3 }"
         >
-          <div class="dy-stat-strip__v" :class="card.size" :title="card.title">
+          <div class="dy-stat-strip__v" :title="card.title">
             {{ card.value }}<span class="dy-stat-strip__u">{{ card.unit }}</span>
           </div>
           <div class="dy-stat-strip__l">{{ card.label }}</div>
@@ -335,16 +335,23 @@ import { markDataDirty } from '@/utils/data-freshness'
    * 数据带的六项。顺序按重要性：先「有多少场、赚了多少、送了多少」，
    * 再「说了多少话、来了多少人、点了多少赞」。unit 会以更小更灰的字号跟在数字后面。
    *
-   * 数值会很长（实测 1.85亿 钻、191.00亿 件），而手机上每列只有 ~100px。
-   * 两道处理，避免再出现 "191.00…" 这种省略号：
-   *   1) 去掉多余的零 —— "191.00亿" → "191亿"，"687.60万" → "687.6万"（只在本页做，
-   *      不动全局 fmtNum，免得影响别处的两位小数口径）；
-   *   2) 按字符数降字号（is-sm / is-xs），长度兜底。
+   * 六个数字必须同字号 —— 之前按字符数给 is-sm/is-xs，六个数字各用一档，
+   * 用户一眼就看出"字号不协调"。所以改成压长度，保持统一样式：
+   *   · 整数部分 ≥4 位就把小数去掉：1728.10万 → 1728万（万/亿足够表达量级）
+   *   · 其余去掉多余的零：191.00亿 → 191亿，687.60万 → 687.6万
+   * 这样最长是 6 个字符（687.6万 / 31.82万），19px 在 360 宽下也放得下。
+   * 只在本页做，不动全局 fmtNum 的两位小数口径。
    */
   const trimZeros = (s: string) => s.replace(/(\.\d*?)0+(?=[万亿])/, '$1').replace(/\.(?=[万亿])/, '')
-  const sizeOf = (s: string) => (s.length >= 8 ? 'is-xs' : s.length >= 6 ? 'is-sm' : '')
   const sumOf = (key: string) => sessions.value.reduce((s, x) => s + ((x as any)[key] || 0), 0)
-  const fmtStat = (n: number) => trimZeros(fmtNum(n))
+  const fmtStat = (n: number) => {
+    const s = fmtNum(n)
+    const m = /^([\d.]+)([万亿])$/.exec(s)
+    if (!m) return s
+    const [, num, unit] = m
+    if (num.split('.')[0].length >= 4) return num.split('.')[0] + unit
+    return trimZeros(s)
+  }
   const summaryCards = computed(() => [
     { label: '场次', unit: '场', value: fmtNum(sessions.value.length), title: `${sessions.value.length} 场` },
     { label: '总钻石', unit: '钻', value: fmtStat(sumOf('total_diamonds')), title: fmtFull(sumOf('total_diamonds')) },
@@ -352,7 +359,7 @@ import { markDataDirty } from '@/utils/data-freshness'
     { label: '总弹幕', unit: '条', value: fmtStat(sumOf('danmaku_count')), title: fmtFull(sumOf('danmaku_count')) },
     { label: '总用户', unit: '人', value: fmtStat(sumOf('user_count')), title: fmtFull(sumOf('user_count')) },
     { label: '总点赞', unit: '次', value: fmtStat(sumOf('stats_like')), title: fmtFull(sumOf('stats_like')) }
-  ].map((c) => ({ ...c, size: sizeOf(c.value) })))
+  ])
 
   const filteredSessions = computed(() => {
     const from = dateRange.value?.[0]
@@ -672,28 +679,6 @@ import { markDataDirty } from '@/utils/data-freshness'
     color: var(--art-gray-700);
   }
 
-  /*
-   * 数字长时降字号（阈值在 script 的 sizeOf 里按字符数给）。
-   * 宁可小一号，也不要出现 "191.00…" —— 少了后两位，读的人还得点开猜。
-   */
-  .dy-stat-strip__v.is-sm {
-    font-size: 17px;
-    letter-spacing: -0.02em;
-  }
-
-  .dy-stat-strip__v.is-xs {
-    font-size: 15px;
-    letter-spacing: -0.02em;
-  }
-
-  .dy-stat-strip__item.is-sub .dy-stat-strip__v.is-sm {
-    font-size: 14px;
-  }
-
-  .dy-stat-strip__item.is-sub .dy-stat-strip__v.is-xs {
-    font-size: 13px;
-  }
-
   @media (min-width: 768px) {
     .dy-stat-strip {
       display: flex;
@@ -720,22 +705,6 @@ import { markDataDirty } from '@/utils/data-freshness'
 
     .dy-stat-strip__item.is-sub .dy-stat-strip__v {
       font-size: 16px;
-    }
-
-    .dy-stat-strip__v.is-sm {
-      font-size: 18px;
-    }
-
-    .dy-stat-strip__v.is-xs {
-      font-size: 16px;
-    }
-
-    .dy-stat-strip__item.is-sub .dy-stat-strip__v.is-sm {
-      font-size: 15px;
-    }
-
-    .dy-stat-strip__item.is-sub .dy-stat-strip__v.is-xs {
-      font-size: 14px;
     }
   }
 
