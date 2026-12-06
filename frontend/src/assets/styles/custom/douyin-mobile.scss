@@ -632,6 +632,15 @@
   .douyin-page .dy-detail-grid:not(:has(.dy-mobile-pane--on)) {
     display: none;
   }
+  /*
+   * 场次详情最后一个网格自带 mb-5（20px），叠在 .layout-content 的 16px 上，
+   * 手机端底部留白就成了 36px —— 比通知管理（只有 16px）厚一截（用户反馈）。
+   * 桌面端保留那条 mb-5（桌面 .layout-content 没有内边距，需要它撑开）。
+   */
+  .douyin-page .dy-detail-grid--last {
+    margin-bottom: 0;
+  }
+
   .douyin-page .dy-session-head {
     position: relative;
     padding: 12px 14px;

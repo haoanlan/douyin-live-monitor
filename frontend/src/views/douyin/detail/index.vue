@@ -342,7 +342,7 @@
       时间线已移除 —— 它把钻石/礼物/弹幕三条线叠在同一根 Y 轴上，
       而弹幕量级比礼物高两个数量级，礼物会被压成贴地的一条线，读不出信息。
     -->
-    <div class="dy-detail-grid dy-detail-grid--2 mb-5">
+    <div class="dy-detail-grid dy-detail-grid--2 mb-5 dy-detail-grid--last">
       <div class="art-card p-5 flex flex-col" :class="paneClass('danmaku')">
         <div class="art-card-header">
           <div class="title">
