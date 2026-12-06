@@ -151,16 +151,18 @@ function render() {
 
   const lines: string[] = []
   lines.push(`视口 ${window.innerWidth}×${window.innerHeight} dpr=${window.devicePixelRatio}`)
+  const cssHref = document.querySelector('link[rel="stylesheet"]')?.getAttribute('href') || '(inline)'
+  lines.push(`CSS: ${cssHref.split('/').pop()}  js: ${(document.querySelector('script[type="module"]') as HTMLScriptElement)?.src.split('/').pop() || '?'}`)
   lines.push(`最后一块内容底边 → 滚动容器底边: ${gapToScrollBottom}px`)
   lines.push(`滚动容器 #app-main: clientH=${(scroll as HTMLElement).clientHeight} scrollH=${(scroll as HTMLElement).scrollHeight}`)
   lines.push('— 祖先链（由内向外）—')
   rows.forEach((r) => {
-    lines.push(`${r.label.slice(0, 34)}  pb=${px(r.paddingBottom)}  mb=${px(r.marginBottom)}  bottom=${px(r.bottom)}`)
+    lines.push(`${r.label.slice(0, 56)}  pb=${px(r.paddingBottom)}  mb=${px(r.marginBottom)}  bottom=${px(r.bottom)}`)
   })
   if (last) {
     const cs = getComputedStyle(last)
     lines.push('— 最后一块子元素 —')
-    lines.push(`${label(last).slice(0, 34)}  pb=${px(parseFloat(cs.paddingBottom) || 0)}  mb=${px(parseFloat(cs.marginBottom) || 0)}  bottom=${px(last.getBoundingClientRect().bottom)}`)
+    lines.push(`${label(last).slice(0, 56)}  pb=${px(parseFloat(cs.paddingBottom) || 0)}  mb=${px(parseFloat(cs.marginBottom) || 0)}  bottom=${px(last.getBoundingClientRect().bottom)}`)
   }
   panel.textContent = lines.join('\n')
 

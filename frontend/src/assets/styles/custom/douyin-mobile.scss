@@ -660,8 +660,18 @@
    * 网格 margin-bottom 12px 塌陷到页外，叠上 .layout-content 的 16px，底部成了 28px）。
    * 之前按 .dy-detail-grid--last 写没生效 —— 那一条匹配到的是被隐藏的网格。
    */
-  .douyin-page .dy-detail-grid:has(.dy-mobile-pane--on):not(:has(~ .dy-detail-grid:has(.dy-mobile-pane--on))) {
+  /*
+   * 手机上详情页的网格：底边距全部清零（底部留白只由 .layout-content 的 16px 提供）。
+   * ?gap=1 实测：最后一个网格 margin-bottom=12px 塌陷到页外，叠上 16px 成了 28px。
+   * 用 :has() 判断"最后一个可见网格"在部分安卓浏览器上不稳定，这里改成无 :has 的写法：
+   * 网格之间用 margin-top 补间距，这样最后一个网格不再有底边距。
+   */
+  .douyin-page .dy-detail-grid {
     margin-bottom: 0 !important;
+  }
+
+  .douyin-page .dy-detail-grid + .dy-detail-grid {
+    margin-top: 12px !important;
   }
 
   .douyin-page .dy-session-head {
