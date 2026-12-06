@@ -183,7 +183,14 @@
       </div>
     </div>
 
-    <div v-else>
+    <!--
+      非结果态的容器：空结果 / 失败 / 首次加载都走这里。
+      这些状态下的卡片是 .dy-search-fill（flex:1 撑满），但 flex:1 只在 flex 父级里生效；
+      原来这层是裸 div，卡片的 flex:1 直接失效，只剩 min-height:320px ——
+      于是空结果卡只占上半屏、下面一片空白（用户截图反馈的那个）。
+      有结果时这个类不加，保持原来的文档流滚动，不动结果区的行为。
+    -->
+    <div v-else :class="{ 'dy-search-stage': !sortedUsers.length }">
       <!--
         加载态不再用 v-loading 大面积遮罩：
         那会在结果区盖一块白板（用户反馈"遮罩下有大片矩形空白，不是无感"）。
@@ -967,6 +974,17 @@
        估大了又留一条空白（用户两次反馈的就是这两个方向）。 */
     flex: 1 1 auto;
     min-height: 320px;
+  }
+
+  /*
+   * 非结果态的父级：必须是 flex 列，.dy-search-fill 的 flex:1 才有参照物。
+   * min-height:0 是必须的 —— flex 子项默认 min-height:auto，内容一高就不肯压缩。
+   */
+  .dy-search-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
   }
 
   .dy-search-guide {
