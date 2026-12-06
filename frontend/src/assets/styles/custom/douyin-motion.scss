@@ -1036,8 +1036,24 @@
  * 手机端 #app-main 是 height:auto + overflow:visible，走 window 滚动、body
  * 自带留白，所以手机上一直是对的 —— 这个问题只在桌面端出现。
  */
-.douyin-page.p-4 {
-  padding: 0 0 20px;
+@media (min-width: 769px) {
+  .douyin-page.p-4 {
+    padding: 0 0 20px;
+  }
+}
+
+/*
+ * 手机端：底部留白只由 `.layout-content { padding-bottom: 16px }` 提供。
+ *
+ * 原来这里无条件补 20px，而「信息查询 / 礼物价格 / 通知管理」走 art-full-height
+ * （根节点没有 p-4）只有 16px —— 同一排标签下切页，带 p-4 的页（状态监控 / 总览 /
+ * 房间管理）底部就比它们多 20px。用户反馈：状态监控移动端底部距离有点大，
+ * 正常应该像通知管理那样。
+ */
+@media (max-width: 768px) {
+  .douyin-page.p-4 {
+    padding: 0;
+  }
 }
 
 /* ==========================================================================
