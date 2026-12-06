@@ -641,6 +641,20 @@
     margin-bottom: 0;
   }
 
+  /*
+   * 手机端页面底部统一成「只留 .layout-content 的 16px」（对齐通知管理）：
+   * 详情/历史/总览 实测比通知管理多 13px，来源不是页面 padding（已为 0），
+   * 而是各页最后一块元素自己带的 margin / padding-bottom。这里统一清掉。
+   */
+  .douyin-page {
+    padding-bottom: 0 !important;
+  }
+
+  .douyin-page > :last-child,
+  .douyin-page .dy-detail-grid--last > :last-child {
+    margin-bottom: 0 !important;
+  }
+
   .douyin-page .dy-session-head {
     position: relative;
     padding: 12px 14px;
