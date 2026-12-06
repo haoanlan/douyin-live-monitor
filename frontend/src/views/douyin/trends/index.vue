@@ -16,7 +16,14 @@
     两者峰值能差 3 倍），按日聚合会把它们压成一个点、抹掉这个差异；也可切换按日/周/月
 -->
 <template>
-  <div class="douyin-page dy-stagger p-4">
+  <!--
+      空态时才把页面变成确定高度（.dy-trend-fill）：有数据时根节点保持原来的内容高，
+      图表区一行都不动。空态下这里只有「页头 + 一张空卡」，卡不撑满就只剩上半屏。
+    -->
+    <div
+      class="douyin-page dy-stagger p-4"
+      :class="{ 'dy-trend-fill': !loading && !hasData && !queryError }"
+    >
     <!-- 面包屑统一由顶栏渲染（原来这里那份与顶栏内容一字不差地重复） -->
 
     <!--
@@ -477,7 +484,7 @@
 
     </template>
 
-    <div v-else-if="!queryError" class="art-card p-10">
+    <div v-else-if="!queryError" class="art-card dy-trend-empty p-10">
       <el-empty description="该时间范围内没有数据" :image-size="80">
         <div class="text-xs text-g-500">
           可以换一个更长的时间范围，或先确认这些房间是否已开始采集。
@@ -1117,6 +1124,34 @@ ext`，不能再按当前状态取反一次 ——
 </script>
 
 <style scoped>
+  /*
+   * 空态撑满：页面此时只有「页头 + 空态卡」，卡按内容高 200 多 px，下方留 700 多 px 空白。
+   * 只在桌面加 min-height —— 手机上内容本来就撑满，硬给全高反而多出一截空白。
+   * 用 min-height 而不是 height：内容万一更高，也不会被裁掉。
+   */
+  @media (min-width: 641px) {
+    .douyin-page.dy-trend-fill {
+      display: flex;
+      flex-direction: column;
+      min-height: var(--art-full-height, calc(100dvh - 60px));
+    }
+
+    .dy-trend-fill > .dy-trend-head {
+      flex: 0 0 auto;
+    }
+
+    /* 两类一起写：库里 .art-card 是单类权重、且在本 scoped 块之后注入 */
+    .art-card.dy-trend-empty {
+      flex: 1 1 auto;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0;
+    }
+  }
+
   /*
    * 移动端：页头压缩成两行
    *   row1  头像 + 主播名 + 徽标   ……   [选择直播间(仅图标)] [刷新(仅图标)]
