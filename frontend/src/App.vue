@@ -19,6 +19,7 @@
   import { toggleTransition } from './utils/ui/animation'
   import { checkStorageCompatibility } from './utils/storage'
   import { initializeTheme } from './hooks/core/useTheme'
+  import { startGapDebug } from './utils/gap-debug'
 
   const userStore = useUserStore()
   const { language } = storeToRefs(userStore)
@@ -35,6 +36,10 @@
 
   onMounted(() => {
     checkStorageCompatibility()
+    // 底部间距调试浮层：地址带 ?gap=1 时启用（detail/571?gap=1）
+    startGapDebug()
+    window.addEventListener('hashchange', () => startGapDebug())
+
     toggleTransition(false)
     systemUpgrade()
   })
