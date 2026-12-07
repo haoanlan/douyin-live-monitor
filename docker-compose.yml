@@ -23,10 +23,10 @@ services:
         WITH_PLAYWRIGHT: "${WITH_PLAYWRIGHT:-1}"
         # 官方代理发行版；生产实际用本地编译版（带补丁），需要时覆盖此地址
         # github.com 不可达时覆盖成可达的镜像地址（tar.gz 或裸二进制均可）
-        PROXY_BINARY_URL: "${PROXY_BINARY_URL:-https://github.com/jwwsjlm/douyinLive/releases/download/v2.3.1/douyinLive-v2.3.1-0e506f3cf935-linux-amd64.tar.gz}"
-        # 默认校验官方 v2.3.1 linux-amd64 资产的 SHA256；换镜像/重打包时改成对应哈希。
+        PROXY_BINARY_URL: "${PROXY_BINARY_URL:-https://github.com/jwwsjlm/douyinLive/releases/download/v2.3.3/douyinLive-v2.3.3-151c1449f6af-linux-amd64.tar.gz}"
+        # 默认校验官方 v2.3.3 linux-amd64 资产的 SHA256（v2.4.0 已发布，需要时可覆盖 URL/SHA）。
         # 确实不想校验就把本行改成：PROXY_BINARY_SHA256: "${PROXY_BINARY_SHA256:-}"
-        PROXY_BINARY_SHA256: "${PROXY_BINARY_SHA256:-85d735e62468a8a3db956cd9bf978bc1fc79fd276632428583d666506738a456}"
+        PROXY_BINARY_SHA256: "${PROXY_BINARY_SHA256:-cfa08f6f2b813eddf5eec3a8aed32f80eb8168bf11cf48c401ccb030c815fb49}"
     image: douyinlive:latest
     container_name: douyinlive
     restart: unless-stopped
