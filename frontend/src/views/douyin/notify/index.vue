@@ -747,7 +747,7 @@
     enabled: true
   })
 
-  function openRuleDialog(row?: NotifyRule) {
+  async function openRuleDialog(row?: NotifyRule) {
     if (!channels.value.length) {
       ElMessage.warning('先去「推送渠道」加一个渠道，规则才有地方推')
       activeTab.value = 'channels'
@@ -780,8 +780,9 @@
         }
     quietStart.value = row?.quiet_hours?.start || ''
     quietEnd.value = row?.quiet_hours?.end || ''
+    /* 先拿到候选人再开弹窗：否则按钮上会先闪一串 uid，接口回来才变名字 */
+    await loadPeople()
     ruleDialogVisible.value = true
-    void loadPeople()
   }
 
   /** 弹层里勾选/取消某个直播间 */
