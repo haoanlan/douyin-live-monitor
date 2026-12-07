@@ -1565,3 +1565,39 @@
     color: var(--art-gray-500);
   }
 }
+// 空态卡撑满内容区（房间管理 / 场次历史）
+//
+// 2026-12-07：组件内的 scoped 版本依赖 :class 绑定和懒加载的 CSS chunk，实测在线上
+// 没能生效（根节点没有拿到 dy-empty-fill）。改成纯 CSS 判定，不依赖任何 JS 绑定：
+// 只要内容区里出现 .el-empty，就说明这一页当前是空态，直接让根节点变成 flex 列、
+// 让包着 .el-empty 的卡片吃掉剩余高度并居中。
+//
+// :has() 在本项目其它样式（douyin-mobile.scss）里已经在用，Chrome 105+/Safari 15.4+ 支持。
+@media (min-width: 641px) {
+  .douyin-page.dy-stagger:has(> .art-card .el-empty) {
+    display: flex;
+    flex-direction: column;
+    min-height: var(--art-full-height, calc(100dvh - 60px));
+    /* 空卡自己已经撑到底，.douyin-page.p-4 的 20px 底边距会变成一条空白 */
+    padding-bottom: 0;
+  }
+
+  .douyin-page.dy-stagger:has(> .art-card .el-empty) > .art-card:has(.el-empty) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0;
+  }
+
+  /* 场次页的空卡里还套着一层容器，让它也参与 flex 撑开 */
+  .douyin-page.dy-stagger:has(> .art-card .el-empty) > .art-card:has(.el-empty) > div:has(> .el-empty) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+  }
+}
