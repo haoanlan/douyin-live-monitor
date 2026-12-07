@@ -258,8 +258,8 @@
                   @click.stop
                   @change="toggleWatchUid(pp.uid)"
                 />
-                <span class="min-w-0 flex-1 truncate text-sm text-g-800">
-                  {{ pp.nickname || pp.uid }}
+                <span class="min-w-0 flex-1 truncate text-sm text-g-800" :title="pp.nickname || pp.uid">
+                  {{ personName(pp) }}
                 </span>
                 <span class="shrink-0 text-[11px] text-g-400">{{ pp.rooms }} 房</span>
               </label>
@@ -683,13 +683,21 @@
     else list.push(uid)
   }
 
-  /** 规则上的 watch_uids → 名字（解析不到就用 uid） */
+  /** uid 太长，界面上只露尾号，避免一排数字串 */
+  const shortUid = (uid: string) => (uid && uid.length > 6 ? `尾号${uid.slice(-6)}` : uid || '未命名')
+
+  /** 候选人显示名：有昵称用昵称，没有就用尾号 */
+  function personName(p: { uid: string; nickname?: string | null }) {
+    return (p.nickname || '').trim() || shortUid(p.uid)
+  }
+
+  /** 规则上的 watch_uids → 名字（解析不到就用尾号） */
   function watchNames(conditions: unknown): string[] {
     const uids = (conditions as { watch_uids?: unknown })?.watch_uids
     if (!Array.isArray(uids) || !uids.length) return []
     return uids.map((uid) => {
       const hit = people.value.find((x) => x.uid === String(uid))
-      return hit?.nickname || String(uid)
+      return (hit?.nickname || '').trim() || shortUid(String(uid))
     })
   }
 
