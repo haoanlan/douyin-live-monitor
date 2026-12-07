@@ -1565,16 +1565,21 @@
     color: var(--art-gray-500);
   }
 }
+
 // 空态卡撑满内容区（房间管理 / 场次历史）
 //
-// 2026-12-07：组件内的 scoped 版本依赖 :class 绑定和懒加载的 CSS chunk，实测在线上
-// 没能生效（根节点没有拿到 dy-empty-fill）。改成纯 CSS 判定，不依赖任何 JS 绑定：
-// 只要内容区里出现 .el-empty，就说明这一页当前是空态，直接让根节点变成 flex 列、
-// 让包着 .el-empty 的卡片吃掉剩余高度并居中。
+// 2026-12-07 线上实测过程（记下来，省得以后重复踩）：
+//  1) 组件内 scoped 版本：根节点拿到了 dy-empty-fill（class 绑定是对的），但
+//     display 仍是 block —— 规则写在懒加载的组件 CSS chunk 里，实测没被加载/命中。
+//  2) 只写 :has(> .art-card .el-empty)：根节点支持 :has()（CSS.supports 为 true），
+//     但空卡不是根节点的直接子元素，`>` 这一层断了，同样没命中。
+//  3) 只给卡片自己 flex:1：卡片外面还包着一层 div，撑开的是那层 div，卡片没长。
 //
-// :has() 在本项目其它样式（douyin-mobile.scss）里已经在用，Chrome 105+/Safari 15.4+ 支持。
+// 所以规则统一放到全局样式（打进入口 CSS，必定加载），并且逐层撑开：
+//   根节点 → 直接子元素里"含空态卡"的那一层 → 空态卡 → 卡里的容器
 @media (min-width: 641px) {
-  .douyin-page.dy-stagger:has(> .art-card .el-empty) {
+  .douyin-page.dy-stagger.dy-empty-fill,
+  .douyin-page.dy-stagger:has(.art-card .el-empty) {
     display: flex;
     flex-direction: column;
     min-height: var(--art-full-height, calc(100dvh - 60px));
@@ -1582,22 +1587,34 @@
     padding-bottom: 0;
   }
 
-  .douyin-page.dy-stagger:has(> .art-card .el-empty) > .art-card:has(.el-empty) {
+  /* 根节点下"包着空态卡"的那一层（可能是卡片本身，也可能是外面包的一层 div） */
+  .douyin-page.dy-stagger.dy-empty-fill > *:has(.el-empty),
+  .douyin-page.dy-stagger:has(.art-card .el-empty) > *:has(.el-empty) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* 空态卡本身：吃掉剩余高度并居中 */
+  .dy-empty-fill .art-card.dy-empty-card,
+  .douyin-page.dy-stagger:has(.art-card .el-empty) .art-card:has(.el-empty) {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     margin-bottom: 0;
+    min-height: 280px;
   }
 
   /* 场次页的空卡里还套着一层容器，让它也参与 flex 撑开 */
-  .douyin-page.dy-stagger:has(> .art-card .el-empty) > .art-card:has(.el-empty) > div:has(> .el-empty) {
+  .dy-empty-fill .art-card.dy-empty-card > div:has(> .el-empty),
+  .douyin-page.dy-stagger:has(.art-card .el-empty) .art-card:has(.el-empty) > div:has(> .el-empty) {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 280px;
   }
 }
