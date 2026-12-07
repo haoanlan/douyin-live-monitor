@@ -130,8 +130,6 @@
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET/POST | `/api/upstage/watch` | 关注的人 |
-| POST | `/api/upstage/watch/delete` | 取消关注 |
 | GET | `/api/upstage/members` | 团员 |
 | GET | `/api/upstage/seen` | 最近出现 |
 | GET | `/api/upstage/people` | 人物库 |
