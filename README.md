@@ -1,5 +1,3 @@
-<div align="center">
-
 # 抖音直播监控
 
 **自托管的抖音多房间直播数据采集与复盘面板**
@@ -10,8 +8,6 @@
 [![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org)
 [![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)](https://sqlite.org)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-
-</div>
 
 ---
 
