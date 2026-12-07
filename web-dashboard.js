@@ -13,7 +13,7 @@ const db = require('./db-sqlite.js');
 const reportImg = require('./report-image.js');
 const { comboDedupGifts } = require('./lib/gift-utils.js');
 const { getAvatarBySecUid, getAvatarByNickname } = require('./lib/avatar-utils');
-const { getCookie, getDashboardHost, getDashboardPort, getDashboardUsername, getDashboardPassword } = require('./lib/config-reader');
+const { getCookie, getDashboardHost, getDashboardPort } = require('./lib/config-reader');
 // 监控 worker：嵌入本进程运行（房间增删改查 = 同进程函数调用，不再需要 monitor.sock）
 const monitor = require('./monitor.js');
 
@@ -46,8 +46,6 @@ const DATA_DIR = __dirname;
 const EMBED_WORKER = process.env.DASHBOARD_EMBED_WORKER !== '0';
 
 // ====== 仪表盘认证 Token（使用共享模块 lib/config-reader.js）======
-const AUTH_USERNAME = getDashboardUsername();
-const AUTH_PASSWORD = getDashboardPassword();
 
 /*
  * 登录令牌按**进程**签发：secret 每次启动随机生成，只存在内存里。

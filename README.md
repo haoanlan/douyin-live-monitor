@@ -196,6 +196,7 @@ dashboard:
 | [docs/API.md](docs/API.md) | REST 接口清单与鉴权 |
 | [docs/group-live-rank-api.md](docs/group-live-rank-api.md) | 团播「团员榜/表演榜」接口实测（4 个接口、字段、坑） |
 | [docs/go-proxy-add-oncam.md](docs/go-proxy-add-oncam.md) | 给 Go 代理补一条消息的完整做法 |
+| [docs/websocket-fields-ref.md](docs/websocket-fields-ref.md) | WS 消息字段参考（用户等级、粉丝团、礼物、进场） |
 
 ---
 
