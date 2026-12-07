@@ -1130,10 +1130,19 @@ ext`，不能再按当前状态取反一次 ——
    * 用 min-height 而不是 height：内容万一更高，也不会被裁掉。
    */
   @media (min-width: 641px) {
-    .douyin-page.dy-trend-fill {
+    /*
+     * 选择器写三个类：douyin-motion.scss 的 `@media(min-width:769px) .douyin-page.p-4`
+     * 给桌面端留了 20px 底边距，和这里是同权重（0,2,0），谁后注入谁赢 —— 不能赌顺序。
+     * 三个类（0,3,0）稳定压过它，只影响空态这一种情况。
+     */
+    .douyin-page.dy-stagger.dy-trend-fill {
       display: flex;
       flex-direction: column;
       min-height: var(--art-full-height, calc(100dvh - 60px));
+      /* 那 20px 底边距是给「内容滚到底」留的呼吸位，空态卡自己已经撑到底了，
+         留着就变成底部一条 40px 的空白（=20 自身 padding + 15 useLayoutHeight 的 extraSpacing）。
+         清掉后和「信息查询」空态一致：只剩 extraSpacing 那 15px。 */
+      padding-bottom: 0;
     }
 
     .dy-trend-fill > .dy-trend-head {
