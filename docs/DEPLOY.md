@@ -182,7 +182,8 @@ node scripts/fetch-proxy-binary.js linux     # 只取 Linux
 node scripts/fetch-proxy-binary.js both      # Linux + Windows
 ```
 
-生产在跑 v2.3.3（`commit=151c1449f6af`，`signProvider=local`）。验证：
+生产在跑的是本地编译版：`/health` 返回 `tag=dev`、`source=local`、`commit=unknown`
+（编译时没注入版本号），带 web/enter 优先的补丁。官方发布版是 v2.3.3。验证：
 
 ```bash
 ./douyinLive-linux-amd64 --version

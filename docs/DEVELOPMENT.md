@@ -91,6 +91,18 @@ npm test
 3. 需要权限控制的在「系统管理 → 菜单管理」里配 key
 4. 侧边栏文案在 `frontend/src/locales/langs/` 或直接用中文 title
 
+## 按房间 cookie / 出网代理
+
+| 配置 | 位置 | 作用 |
+| --- | --- | --- |
+| `cookie.douyin` | config.yaml | 默认 cookie |
+| `cookie.rooms` | config.yaml | 按房间号（web_rid）单独 cookie |
+| `proxy.rooms` | config.yaml | 按房间指定出网代理 |
+| `rooms:`（顶层） | — | **已废弃**，房间列表只看 runtime-config.json |
+
+这些字段会被 `lib/proxy-binary.js` 生成到 `proxy-config.yaml` 给 Go 代理，
+**不要手改 proxy-config.yaml**，每次启动会覆盖。
+
 ## 调试
 
 - **只跑面板**：`DASHBOARD_EMBED_WORKER=0`，避免和线上抢直播间连接（同一 cookie 只能一处录制）。
