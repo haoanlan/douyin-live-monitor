@@ -1,5 +1,8 @@
 <template>
-  <div class="douyin-page dy-stagger p-4">
+  <div
+    class="douyin-page dy-stagger p-4"
+    :class="{ 'dy-empty-fill': hostId && !filteredSessions.length && !loading }"
+  >
     <!-- 面包屑统一由顶栏渲染（art-breadcrumb 会按 meta.activePath 显示"房间管理 / 场次历史"） -->
 
     <!--
@@ -105,7 +108,10 @@
     />
 
     <!-- 场次列表 -->
-    <div class="art-card p-5 mb-5">
+    <div
+        class="art-card p-5 mb-5"
+        :class="{ 'dy-empty-card': hostId && !filteredSessions.length && !loading }"
+      >
       <!--
         首屏骨架：与真实行同形（36px 头像 + 标题 + 次行 + 右侧数值），只在首次加载时出现。
         原来这里是 v-loading 全屏遮罩 —— 卡片里一片白板转圈，数据回来后整块高度一次性撑开。
@@ -147,7 +153,7 @@
 
       <div
         v-else
-        :class="loading ? 'opacity-60' : ''"
+        :class="[loading ? 'opacity-60' : '', { 'dy-empty-body': hostId && !filteredSessions.length && !loading }]"
         style="transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1)"
       >
         <TransitionGroup name="dy-list" tag="div" class="flex flex-col gap-2.5" appear>
@@ -805,4 +811,43 @@ import { markDataDirty } from '@/utils/data-freshness'
     height: 28px;
   }
 }
+
+  /*
+   * 空态撑满（与趋势页 1a9b04b 同一套做法）。
+   *
+   * 只有「整页没有可显示的内容」时才给根节点挂 .dy-empty-fill：根节点变成一列
+   * 定高容器，空卡用 flex:1 吃掉剩下的空间并居中。有数据时类名不生效，
+   * 原有布局一行都不动。
+   *
+   * 选择器写三个类（0,3,0）：douyin-motion.scss 的 @media(min-width:769px)
+   * .douyin-page.p-4 给桌面端留了 20px 底边距，同权重时谁后注入谁赢，
+   * 这里稳定压过它，并把空态的底边距清零（空卡自己已经撑到底）。
+   */
+  @media (min-width: 641px) {
+    .douyin-page.dy-stagger.dy-empty-fill {
+      display: flex;
+      flex-direction: column;
+      min-height: var(--art-full-height, calc(100dvh - 60px));
+      padding-bottom: 0;
+    }
+
+    .art-card.dy-empty-card {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0;
+    }
+
+    /* 场次页的空态卡里还有一层容器包着 el-empty，让它也参与 flex 撑开 */
+    .dy-empty-card > .dy-empty-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+    }
+  }
 </style>

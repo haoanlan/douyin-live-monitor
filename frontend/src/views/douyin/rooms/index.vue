@@ -1,5 +1,8 @@
 <template>
-  <div class="douyin-page dy-stagger p-4">
+  <div
+    class="douyin-page dy-stagger p-4"
+    :class="{ 'dy-empty-fill': !filteredRooms.length && !loading && !queryError }"
+  >
     <!-- 工具条 -->
     <div
       class="art-card dy-toolbar room-toolbar mb-5 flex items-center justify-between gap-4 flex-wrap"
@@ -215,7 +218,7 @@
         </ElCol>
       </ElRow>
       <!-- 空态区分「一个房间都没有」与「筛选没匹配上」（P0-5 的诚实收尾） -->
-      <div v-if="!filteredRooms.length && !loading && !queryError" class="art-card px-5 py-4 mb-5">
+      <div v-if="!filteredRooms.length && !loading && !queryError" class="art-card dy-empty-card px-5 py-4 mb-5">
         <el-empty
           :description="
             search.trim()
@@ -971,5 +974,34 @@
     white-space: normal;
     word-break: break-word;
     line-height: 1.5;
+  }
+
+  /*
+   * 空态撑满（与趋势页 1a9b04b 同一套做法）。
+   *
+   * 只有「整页没有可显示的内容」时才给根节点挂 .dy-empty-fill：根节点变成一列
+   * 定高容器，空卡用 flex:1 吃掉剩下的空间并居中。有数据时类名不生效，
+   * 原有布局一行都不动。
+   *
+   * 选择器写三个类（0,3,0）：douyin-motion.scss 的 @media(min-width:769px)
+   * .douyin-page.p-4 给桌面端留了 20px 底边距，同权重时谁后注入谁赢，
+   * 这里稳定压过它，并把空态的底边距清零（空卡自己已经撑到底）。
+   */
+  @media (min-width: 641px) {
+    .douyin-page.dy-stagger.dy-empty-fill {
+      display: flex;
+      flex-direction: column;
+      min-height: var(--art-full-height, calc(100dvh - 60px));
+      padding-bottom: 0;
+    }
+
+    .art-card.dy-empty-card {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0;
+    }
   }
 </style>
