@@ -51,7 +51,12 @@ chmod +x douyinLive-linux-amd64
 
 容器内必须监听 `0.0.0.0`，否则端口映射进不来。
 
-### 3. 入口脚本做了什么
+### 3. 首次登录
+
+首次启动时日志会打印初始账号（`admin` / `guest`，密码 `123456`）。
+浏览器打开 `http://服务器IP:9871`，登录后立刻在「个人中心」修改密码。
+
+### 4. 入口脚本做了什么
 
 `deploy/container-entry.sh` 每次启动：
 
@@ -71,7 +76,7 @@ bash deploy/build-runtime-image.sh        # 生成 douyin-monitor-runtime:<日�
 然后 1Panel → 运行环境 → 编辑 → 镜像改成它，挂载目录不变。
 （`Dockerfile.runtime` 预装 xvfb、字体、Chromium 系统库；`DY_RUNTIME_IMAGE=1` 时入口脚本跳过安装。）
 
-### 4. 域名 + HTTPS
+### 5. 域名 + HTTPS
 
 1Panel → 网站 → 创建网站 → **反向代理**：
 
