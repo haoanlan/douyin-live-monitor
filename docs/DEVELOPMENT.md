@@ -16,6 +16,11 @@ node web-dashboard.js                         # 单进程启动（内嵌 worker�
 DASHBOARD_EMBED_WORKER=0 node web-dashboard.js  # 只跑面板，不采集
 node monitor.js --daemon                      # 独立 worker（拆分模式）
 node scripts/build-release.js                 # 打 win/linux 发布包
+
+# 批量查粉丝团等级（从库里取送礼粉丝，匿名 ttwid，风控空响应自动换 ttwid）
+python3 scripts/fansclub.py --room <room_id> --top 20
+python3 scripts/fansclub.py --room <room_id> --top 50 --json /tmp/fc.json
+python3 scripts/fansclub.py --room <room_id> --top 50 --write   # 写入 fansclub 表（先自动备份 db）
 ```
 
 ## 目录

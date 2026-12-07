@@ -194,7 +194,7 @@ dashboard:
 | [docs/DEPLOY.md](docs/DEPLOY.md) | 四种部署方式、升级、验证清单、排障 |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 环境、构建、测试、目录、数据口径、发布 |
 | [docs/API.md](docs/API.md) | REST 接口清单与鉴权 |
-| [docs/gift-rank-api.md](docs/gift-rank-api.md) | 团播「团员榜/表演榜」外部接口实测 |
+| [docs/group-live-rank-api.md](docs/group-live-rank-api.md) | 团播「团员榜/表演榜」接口实测（4 个接口、字段、坑） |
 | [docs/go-proxy-add-oncam.md](docs/go-proxy-add-oncam.md) | 给 Go 代理补一条消息的完整做法 |
 
 ---
