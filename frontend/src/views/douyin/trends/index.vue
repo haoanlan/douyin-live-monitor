@@ -1140,8 +1140,17 @@ ext`，不能再按当前状态取反一次 ——
       flex: 0 0 auto;
     }
 
-    /* 两类一起写：库里 .art-card 是单类权重、且在本 scoped 块之后注入 */
-    .art-card.dy-trend-empty {
+    /*
+     * 两张空态卡：
+     *   .dy-trend-empty  「该时间范围内没有数据」（本页注释里那种）
+     *   .dy-trends-empty 「先选一个直播间」引导态 —— 它在 douyin-mobile.scss:1419
+     *                     写过 min-height: calc(100vh - 260px)，260 是拍出来的魔数，
+     *                     实际 chrome 比它高，卡就矮一截、下面留一条空白（用户截图）。
+     * 这里用两个类（0,2,0）压过那个单类规则（0,1,0），把它改成 flex:1 撑满。
+     * 库里 .art-card 也是单类权重、且在本 scoped 块之后注入，所以必须写满两个类。
+     */
+    .art-card.dy-trend-empty,
+    .art-card.dy-trends-empty {
       flex: 1 1 auto;
       min-height: 320px;
       display: flex;
