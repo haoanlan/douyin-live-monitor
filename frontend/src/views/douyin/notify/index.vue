@@ -195,152 +195,6 @@
       </ArtTable>
     </ElCard>
 
-    <!-- ============ 主播上场 ============ -->
-    <template v-else>
-      <div class="art-card p-4 mb-4">
-        <div class="flex flex-wrap items-end gap-2">
-          <div>
-            <div class="mb-1 text-[11px] text-g-400">直播间</div>
-            <!-- 从已添加的房间选，不用再手填 web_rid -->
-            <el-select
-              v-model="upWebRid"
-              filterable
-              placeholder="选择已添加的直播间"
-              style="width: 220px"
-              @change="loadUpstage"
-            >
-              <el-option v-for="r in roomOptions" :key="r.room_id" :label="r.name" :value="r.room_id">
-                <span class="truncate">{{ r.name }}</span>
-                <span class="ml-2 text-xs text-g-400">{{ r.room_id }}</span>
-              </el-option>
-            </el-select>
-          </div>
-          <el-button class="!min-w-[112px]" :loading="upLoadingMembers" @click="loadMembers">刷新名单</el-button>
-          <el-button v-if="can('upstage.manage')" @click="resetStates">清空本场状态</el-button>
-          <span class="text-[11px] text-success">● 自动模式：开启的主播命中即推送，名单每 60 秒自动维护</span>
-          <span class="text-[11px] text-g-400">
-            映射 {{ upStatus?.rank?.mappedUsers || 0 }} 人 · 最近帧
-            {{ upStatus?.runtime?.lastFrameAt ? fmtGap(upStatus.runtime.streamGapSecs) : '无' }}
-            · 来源 {{ upStatus?.runtime?.lastSource || '—' }}
-          </span>
-        </div>
-      </div>
-
-      <div class="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
-        <ElCard class="art-table-card">
-          <ArtTableHeader :loading="false" @refresh="loadUpstage">
-            <template #left>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs text-g-500">关注名单 · 按 uid 匹配</span>
-                <span class="text-xs text-g-400">（昵称只用于显示）</span>
-              </div>
-            </template>
-          </ArtTableHeader>
-          <div v-if="seenList.length" class="mb-2 flex flex-wrap items-center gap-1 border-b border-g-200/60 px-3 pb-2">
-            <span class="text-[11px] text-g-400 mr-1">现场识别到：</span>
-            <button
-              v-for="s in seenList.filter((x) => !watchUids.includes(x.uid))"
-              :key="s.uid"
-              type="button"
-              class="dy-quick-host"
-              @click="addWatch({ uid: s.uid, nickname: s.nickname || s.uid })"
-            >
-              + {{ s.nickname || s.uid }}
-            </button>
-          </div>
-          <div v-if="members.length" class="mb-2 flex flex-wrap items-center gap-1 border-b border-g-200/60 px-3 pb-2">
-            <span class="text-[11px] text-g-400 mr-1">团员榜：</span>
-            <button
-              v-for="m in members.filter((x) => !watchUids.includes(x.uid))"
-              :key="m.uid"
-              type="button"
-              class="dy-quick-host"
-              @click="addWatch(m)"
-            >
-              + {{ m.nickname }}
-            </button>
-          </div>
-          <ArtTable
-            :data="watchList"
-            :columns="watchColumns"
-            :show-table-header="false"
-            row-key="id"
-            empty-text="还没有关注的主播"
-          >
-            <template #nickname="{ row }">
-              <span class="text-sm text-g-800">{{ row.nickname || '（待补）' }}</span>
-            </template>
-            <template #uid="{ row }">
-              <span class="text-xs text-g-500">{{ row.uid }}</span>
-            </template>
-            <!-- 每个主播单独的推送开关：用户要求"能设定哪个主播推、哪个不推" -->
-            <template #enabled="{ row }">
-              <el-switch
-                :model-value="!!row.enabled"
-                :disabled="!can('upstage.manage')"
-                size="small"
-                @change="(v: any) => toggleWatch(row as UpstageWatch, !!v)"
-              />
-            </template>
-          </ArtTable>
-        </ElCard>
-
-        <ElCard class="art-table-card">
-          <ArtTableHeader :loading="false" @refresh="loadUpstage">
-            <template #left>
-              <span class="text-xs text-g-500">上场事件 · 共 {{ upEventTotal }} 条 · 离场不推送</span>
-            </template>
-          </ArtTableHeader>
-          <ArtTable
-            :data="upEvents"
-            :columns="upEventColumns"
-            :show-table-header="false"
-            row-key="id"
-            empty-text="还没有事件"
-          >
-            <template #created_at="{ row }">
-              <span class="text-xs text-g-600">{{ fmtTime(row.created_at) }}</span>
-            </template>
-            <template #event="{ row }">
-              <el-tag size="small" :type="row.event === 'on_stage' ? 'success' : 'info'" effect="light">
-                {{ upEventLabel(row.event) }}
-              </el-tag>
-            </template>
-            <template #nickname="{ row }">
-              <span class="text-sm text-g-800">{{ row.nickname || row.uid }}</span>
-            </template>
-            <template #detail="{ row }">
-              <span class="text-xs text-g-500">{{ row.detail || '—' }}</span>
-            </template>
-          </ArtTable>
-        </ElCard>
-      </div>
-
-      <!-- 底部只留一个入口：接入细节收进弹窗，别在页面上占一大块 -->
-      <div class="mt-2 shrink-0 text-right">
-        <el-button link @click="frameHelpVisible = true">外部采集接入说明</el-button>
-      </div>
-
-      <el-dialog v-model="frameHelpVisible" title="外部采集接入说明" :width="isMobile ? '92%' : '620px'">
-        <p class="m-0 mb-2 text-xs text-g-600">
-          人脸识别消息（OnCamRecognition）现在由 Go 代理直接透传、Node 侧自动解码入库，<b>不需要外部采集进程</b>。下面是给自建采集端留的兜底接口，正常情况用不到：
-        </p>
-        <div class="break-all rounded bg-g-100 p-2 font-mono text-[11px] text-g-700">
-          POST /api/upstage/frames<br />
-          X-Upstage-Token: {{ upStatus?.frameToken || '（打开本页后自动获取）' }}
-        </div>
-        <p class="m-0 mt-2 text-xs text-g-600">请求体：</p>
-        <div class="rounded bg-g-100 p-2 font-mono text-[11px] text-g-700">
-          {"webRid":"65209552987","source":"face","frames":[{"uid":"2203876772819496","conf":0.62}]}
-        </div>
-        <p class="m-0 mt-2 text-[11px] text-g-400">令牌每次服务重启都会变，脚本里要留成配置项。</p>
-        <template #footer>
-          <el-button @click="copyToken">复制令牌</el-button>
-          <el-button type="primary" @click="frameHelpVisible = false">知道了</el-button>
-        </template>
-      </el-dialog>
-    </template>
-
     <!-- ============ 规则弹窗 ============ -->
     <el-dialog v-model="ruleDialogVisible" :title="ruleForm.id ? '编辑规则' : '新建规则'" :width="isMobile ? '92%' : '520px'">
       <el-form :label-width="isMobile ? '68px' : '88px'" label-position="left">
@@ -504,21 +358,8 @@
     type NotifyRule
   } from '@/api/notify'
   import {
-    addUpstageWatch,
-    deleteUpstageWatch,
-    fetchUpstageEvents,
-    fetchUpstageMembers,
     fetchUpstagePeople,
-    fetchUpstageSeen,
-    fetchUpstageStatus,
-    fetchUpstageWatch,
-    resetUpstage,
-    setUpstageWatchEnabled,
-    type UpstageEvent,
-    type UpstagePerson,
-    type UpstageSeen,
-    type UpstageStatus,
-    type UpstageWatch
+    type UpstagePerson
   } from '@/api/upstage'
   import { fetchRooms } from '@/api/douyin'
   import { usePermissionStore } from '@/store/modules/permission'
@@ -536,8 +377,7 @@
   const TABS = [
     { value: 'rules', label: '事件规则' },
     { value: 'channels', label: '推送渠道' },
-    { value: 'logs', label: '发送记录' },
-    { value: 'upstage', label: '主播上场' }
+    { value: 'logs', label: '发送记录' }
   ] as const
 
   const LOG_STATUS = [
@@ -547,7 +387,7 @@
     { value: 'skipped', label: '跳过' }
   ] as const
 
-  const activeTab = ref<'rules' | 'channels' | 'logs' | 'upstage'>('rules')
+  const activeTab = ref<'rules' | 'channels' | 'logs'>('rules')
   /*
    * 初始就是 true：这一页的首次数据在 onMounted 里要等 fetchRooms → fetchNotifyMeta →
    * reloadAll 三跳异步。初始 false 的话，前面那几跳期间表格既没数据也没遮罩，
@@ -662,32 +502,7 @@
   )
   const { columns: logColumnsShown, columnChecks: logColumnChecks } = useTableColumns(() => logColumns)
 
-  const watchColumns: ColumnOption[] = [
-    { prop: 'nickname', label: '昵称', minWidth: 120, useSlot: true, slotName: 'nickname' },
-    { prop: 'uid', label: 'UID', minWidth: 150, useSlot: true, slotName: 'uid' },
-    { prop: 'enabled', label: '推送', width: 80, align: 'left', useSlot: true, slotName: 'enabled' },
-    {
-      prop: 'operation',
-      label: '操作',
-      align: 'left',
-      width: 90,
-      fixed: 'right',
-      formatter: (row: UpstageWatch) =>
-        h('div', { style: 'display:flex;align-items:center;justify-content:flex-start;gap:4px;width:100%' }, [
-          ...(can('upstage.manage')
-            ? [h(ArtButtonTable, { type: 'delete', onClick: () => removeWatch(row) })]
-            : [])
-        ])
-    }
-  ]
 
-  const upEventColumns: ColumnOption[] = [
-    { prop: 'created_at', label: '时间', width: 170, useSlot: true, slotName: 'created_at' },
-    { prop: 'event', label: '事件', width: 90, useSlot: true, slotName: 'event' },
-    { prop: 'nickname', label: '主播', minWidth: 110, useSlot: true, slotName: 'nickname' },
-    { prop: 'source', label: '来源', width: 84, useSlot: true, slotName: 'source' },
-    { prop: 'detail', label: '说明', minWidth: 140, useSlot: true, slotName: 'detail' }
-  ]
 
   /* ---------------- 元数据 ---------------- */
   const eventGroups = computed(() => {
@@ -1104,126 +919,9 @@
     }
   }
 
-  /* ---------------- 主播上场 ---------------- */
-  const upWebRid = ref('')
-  const frameHelpVisible = ref(false)
-  /** 已添加的直播间（下拉用，不再手填 web_rid） */
+  /* ---------------- 房间下拉 ---------------- */
+  /** 已添加的直播间（规则弹窗的房间下拉用） */
   const roomOptions = ref<{ room_id: string; name: string; avatar?: string }[]>([])
-  const upLoadingMembers = ref(false)
-  const members = ref<{ uid: string; nickname: string }[]>([])
-  const watchList = ref<UpstageWatch[]>([])
-  const upStatus = ref<UpstageStatus | null>(null)
-  const upEvents = ref<UpstageEvent[]>([])
-  const seenList = ref<UpstageSeen[]>([])
-  const upEventTotal = ref(0)
-
-  const watchUids = computed(() => watchList.value.map((w) => String(w.uid)))
-
-  const upEventLabel = (e: string) =>
-    ({ on_stage: '上场', on_stage_late: '补发', off_stage: '离场', pending: '挂起' } as Record<string, string>)[e] || e
-
-  const fmtGap = (secs: number | null | undefined) =>
-    secs == null ? '—' : secs < 60 ? `${secs} 秒前` : `${Math.round(secs / 60)} 分钟前`
-
-  async function loadUpstage() {
-    const rid = upWebRid.value.trim()
-    /*
-     * 没填房间号时也拉一次状态：令牌（frameToken）和参数跟房间无关，
-     * 用户一进这个 tab 就应该能看到「外部采集进程要用的令牌」。
-     */
-    if (!rid) {
-      try {
-        upStatus.value = await fetchUpstageStatus({ webRid: '' })
-      } catch {
-        /* 忽略 */
-      }
-      return
-    }
-    try {
-      const [w, s, ev] = await Promise.all([
-        fetchUpstageWatch({ webRid: rid }),
-        fetchUpstageStatus({ webRid: rid }),
-        fetchUpstageEvents({ webRid: rid, page: 1, size: 10 })
-      ])
-      watchList.value = w.items || []
-      upStatus.value = s
-      upEvents.value = ev.items || []
-      upEventTotal.value = ev.total || 0
-    } catch (e) {
-      ElMessage.error(apiErrorMessage(e, '读取上场提醒失败'))
-    }
-  }
-
-  async function loadMembers() {
-    if (!upWebRid.value.trim()) return ElMessage.warning('先填房间号')
-    upLoadingMembers.value = true
-    try {
-      const r = await fetchUpstageMembers({ webRid: upWebRid.value.trim(), force: '1' })
-      members.value = r.items || []
-      if (!members.value.length) ElMessage.warning('团员榜暂时为空（可能没开播或该房间没有团员榜）')
-    } catch (e) {
-      ElMessage.error(apiErrorMessage(e, '拉团员榜失败'))
-    } finally {
-      upLoadingMembers.value = false
-    }
-  }
-
-  async function addWatch(m: { uid: string; nickname: string }) {
-    try {
-      const r = await addUpstageWatch({ web_rid: upWebRid.value.trim(), uid: m.uid, nickname: m.nickname, enabled: 1 })
-      watchList.value = r.items || []
-      ElMessage.success(`已关注 ${m.nickname}`)
-    } catch (e) {
-      ElMessage.error(apiErrorMessage(e, '添加失败'))
-    }
-  }
-
-  /** 单个主播的推送开关 */
-  async function toggleWatch(row: UpstageWatch, enabled: boolean) {
-    try {
-      const r = await setUpstageWatchEnabled({
-        web_rid: row.web_rid || upWebRid.value.trim(),
-        uid: row.uid,
-        nickname: row.nickname,
-        enabled: enabled ? 1 : 0
-      })
-      const rid = upWebRid.value.trim()
-      watchList.value = (r.items || []).filter((x: UpstageWatch) => x.web_rid === rid)
-    } catch (e) {
-      ElMessage.error(apiErrorMessage(e, '更新推送开关失败'))
-    }
-  }
-
-  async function removeWatch(row: UpstageWatch) {
-    try {
-      const r = await deleteUpstageWatch(row.id)
-      watchList.value = (r.items || []).filter((x) => x.web_rid === upWebRid.value.trim())
-    } catch (e) {
-      ElMessage.error(apiErrorMessage(e, '移除失败'))
-    }
-  }
-
-  async function resetStates() {
-    if (!upWebRid.value.trim()) return
-    try {
-      await resetUpstage(upWebRid.value.trim())
-      ElMessage.success('本场状态已清空（不跨场记忆）')
-      await loadUpstage()
-    } catch (e) {
-      ElMessage.error(apiErrorMessage(e, '清空失败'))
-    }
-  }
-
-  async function copyToken() {
-    const token = upStatus.value?.frameToken || ''
-    if (!token) return
-    try {
-      await navigator.clipboard.writeText(token)
-      ElMessage.success('令牌已复制')
-    } catch {
-      ElMessage.warning('复制失败，请手动选择文本')
-    }
-  }
 
   /* ---------------- 加载 ---------------- */
   async function reloadAll() {
@@ -1243,7 +941,6 @@
   function switchTab(name: string) {
     activeTab.value = name as typeof activeTab.value
     if (name === 'logs') loadLogs(1)
-    if (name === 'upstage') loadUpstage()
   }
 
   onMounted(async () => {
@@ -1268,7 +965,6 @@
           avatar: r.avatar || ''
         }))
         .filter((r: { room_id: string }) => r.room_id)
-      if (!upWebRid.value && roomOptions.value.length) upWebRid.value = roomOptions.value[0].room_id
     }
 
     if (metaRes.status === 'fulfilled') {
