@@ -1579,7 +1579,7 @@
 //   根节点 → 直接子元素里"含空态卡"的那一层 → 空态卡 → 卡里的容器
 @media (min-width: 641px) {
   .douyin-page.dy-stagger.dy-empty-fill,
-  .douyin-page.dy-stagger:has(.art-card .el-empty) {
+  .douyin-page.dy-stagger:has(.art-card .el-empty):not(:has(.dy-detail-grid)) {
     display: flex;
     flex-direction: column;
     min-height: var(--art-full-height, calc(100dvh - 60px));
@@ -1589,7 +1589,7 @@
 
   /* 根节点下"包着空态卡"的那一层（可能是卡片本身，也可能是外面包的一层 div） */
   .douyin-page.dy-stagger.dy-empty-fill > *:has(.el-empty),
-  .douyin-page.dy-stagger:has(.art-card .el-empty) > *:has(.el-empty) {
+  .douyin-page.dy-stagger:has(.art-card .el-empty) > *:has(.el-empty):not(.dy-detail-grid) {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
