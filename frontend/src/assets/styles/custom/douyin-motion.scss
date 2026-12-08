@@ -1628,9 +1628,13 @@
     min-height: 0;
   }
 
-  /* 空态卡本身：吃掉剩余高度并居中 */
+  /* 空态卡本身：吃掉剩余高度并居中
+   * 必须带 :not(:has(.dy-detail-grid))：场次详情页的「最新动态」卡里也有 .el-empty
+   * （搜索无结果时），少了这个排除条件，整张卡会变成 align-items:center ——
+   * 标题被居中、搜索框缩成内容宽、滚动区只剩 160px，就是用户说的「动态空状态异常」。 */
   .dy-empty-fill .art-card.dy-empty-card,
-  .douyin-page.dy-stagger:has(.art-card .el-empty) .art-card:has(.el-empty) {
+  .douyin-page.dy-stagger:has(.art-card .el-empty):not(:has(.dy-detail-grid))
+    .art-card:has(.el-empty) {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
@@ -1642,7 +1646,8 @@
 
   /* 场次页的空卡里还套着一层容器，让它也参与 flex 撑开 */
   .dy-empty-fill .art-card.dy-empty-card > div:has(> .el-empty),
-  .douyin-page.dy-stagger:has(.art-card .el-empty) .art-card:has(.el-empty) > div:has(> .el-empty) {
+  .douyin-page.dy-stagger:has(.art-card .el-empty):not(:has(.dy-detail-grid))
+    .art-card:has(.el-empty) > div:has(> .el-empty) {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
