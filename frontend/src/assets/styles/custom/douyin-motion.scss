@@ -89,8 +89,19 @@
   transition: opacity var(--dy-dur-slow) var(--dy-ease-out);
 }
 
-/* 退出要更快：系统响应用户操作时应当干脆 */
+/*
+ * 退出要更快：系统响应用户操作时应当干脆。
+ *
+ * position:absolute 是必须的（Vue 官方 TransitionGroup 写法）：不加的话离场元素
+ * 会一直留在文档流里直到淡出结束，列表凭空多一行高度，下方内容被撑下去再弹回
+ * —— 用户反馈「删除后多一个空白占位、整体向下撑一下」就是这个。
+ * 脱离流后剩余行靠 .dy-list-move 平滑上移。
+ * 注意：使用方容器必须有 position:relative（TransitionGroup 容器都加了 relative）。
+ */
 .dy-list-leave-active {
+  position: absolute;
+  width: 100%;
+  pointer-events: none;
   transition: opacity var(--dy-dur-base) var(--dy-ease-out);
 }
 

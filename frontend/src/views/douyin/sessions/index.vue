@@ -116,7 +116,7 @@
         首屏骨架：与真实行同形（36px 头像 + 标题 + 次行 + 右侧数值），只在首次加载时出现。
         原来这里是 v-loading 全屏遮罩 —— 卡片里一片白板转圈，数据回来后整块高度一次性撑开。
       -->
-      <div v-if="loading && !sessions.length" class="flex flex-col gap-2.5">
+      <div v-if="loading && !sessions.length" class="flex flex-col gap-2.5 relative">
         <!--
           与真实 .session-row 同形：主行（36 头像 + 标题/时间两行 + 状态标签）
           + 数据行（mt-2.5 pt-2.5 border-t + 三个指标）。
@@ -156,7 +156,7 @@
         :class="[loading ? 'opacity-60' : '', { 'dy-empty-body': hostId && !filteredSessions.length && !loading }]"
         style="transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1)"
       >
-        <TransitionGroup name="dy-list" tag="div" class="flex flex-col gap-2.5" appear>
+        <TransitionGroup name="dy-list" tag="div" class="flex flex-col gap-2.5 relative" appear>
           <div
             v-for="row in pageSessions"
             :key="row.id"

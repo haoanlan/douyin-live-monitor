@@ -149,7 +149,7 @@
             </div>
           </div>
           <!-- 与真实行同形：24 排名 + 32 头像 + 主播/时间两行 + 人数（48px/行） -->
-          <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4">
+          <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4 relative">
             <div
               v-for="i in 5"
               :key="i"
@@ -179,7 +179,7 @@
               <el-skeleton-item variant="text" style="width: 56px; height: 14px" />
             </div>
           </div>
-          <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4" appear>
+          <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4 relative" appear>
             <div
               v-for="(p, i) in overview?.peakSessions || []"
               :key="p.id"
@@ -221,7 +221,7 @@
             </div>
           </div>
           <!-- 与真实行同形：24 排名 + 28 礼物图 + 名称 + 钻石（min-h 52px） -->
-          <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4">
+          <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4 relative">
             <div
               v-for="i in 5"
               :key="i"
@@ -233,7 +233,7 @@
               <el-skeleton-item variant="text" style="width: 64px; height: 14px" />
             </div>
           </div>
-          <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4" appear>
+          <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4 relative" appear>
             <div
               v-for="(g, i) in (overview?.topGifts || []).slice(0, 5)"
               :key="g.name"
@@ -281,7 +281,7 @@
             回来后被整块替换 —— 既会被误读成「真没数据」，又让页面高度跳变（实测收缩 393px）。
           -->
           <!-- 同形骨架：与真实 .dy-rank-row 一致（24 名次 + 32 头像 + 名字 + 数值），5 行 = Top 5 -->
-          <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4">
+          <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4 relative">
             <div v-for="i in 5" :key="i" class="dy-rank-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2">
               <el-skeleton-item variant="text" style="width: 24px; height: 24px; border-radius: 6px" />
               <el-skeleton-item variant="circle" style="width: 32px; height: 32px" />
@@ -289,7 +289,7 @@
               <el-skeleton-item variant="text" style="width: 64px; height: 14px" />
             </div>
           </div>
-          <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4" appear>
+          <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4 relative" appear>
             <div
               v-for="(u, i) in overview?.topUsers || []"
               :key="u.sec_uid || u.nickname"
@@ -320,7 +320,7 @@
             </div>
           </div>
           <!-- 同形骨架：与真实 .dy-rank-row 一致（24 名次 + 32 头像 + 名字 + 数值），5 行 = Top 5 -->
-          <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4">
+          <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4 relative">
             <div v-for="i in 5" :key="i" class="dy-rank-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2">
               <el-skeleton-item variant="text" style="width: 24px; height: 24px; border-radius: 6px" />
               <el-skeleton-item variant="circle" style="width: 32px; height: 32px" />
@@ -328,7 +328,7 @@
               <el-skeleton-item variant="text" style="width: 64px; height: 14px" />
             </div>
           </div>
-          <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4" appear>
+          <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4 relative" appear>
             <div
               v-for="(d, i) in overview?.topDanmaku || []"
               :key="d.sec_uid || d.nickname"
@@ -367,7 +367,7 @@
         </div>
       </div>
       <!-- 同形骨架：真实是「最新 8 场」的两行布局，这里也画 8 行，加载完不跳高度 -->
-      <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4">
+      <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4 relative">
         <!--
           与真实 .recent-row 同形：第一行 34px 头像 + 标题/主播两行文字 + 时间 + 箭头，
           第二行 border-t 分隔后的指标。原来这里只画了 3 条 14px 文本条，
@@ -402,7 +402,7 @@
           </div>
         </div>
       </div>
-      <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4" appear>
+      <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4 relative" appear>
         <div
           v-for="s in overview?.recentSessions || []"
           :key="s.id"
