@@ -354,6 +354,15 @@ async function init() {
    * 挪到 init() 里，保证建库后结构就是完整的。
    */
   try { d.exec('ALTER TABLE gifts ADD COLUMN icon TEXT'); } catch (e) { /* 已存在 */ }
+  /*
+   * webcast_uid：直播域账号级 ID，匿名用户（mystery_man=2）唯一可用的稳定标识。
+   * 这一列目前"只进不出"——只采集、不参与任何查询/去重，等实测跨场次是否稳定后再启用。
+   * ADD COLUMN 只改元数据，300 万行的表也是毫秒级。
+   */
+  for (const t of ['gifts', 'danmaku', 'members']) {
+    try { d.exec(`ALTER TABLE ${t} ADD COLUMN webcast_uid TEXT`); } catch (e) { /* 已存在 */ }
+  }
+  try { d.exec('ALTER TABLE user_id_map ADD COLUMN webcast_uid TEXT'); } catch (e) { /* 已存在 */ }
 
   /*
    * 启动自检：把"缺表/缺列"从静默失败升级为显式告警。
@@ -1043,18 +1052,31 @@ async function updateSessionStats(sessionId, stats) {
   d.prepare(`UPDATE sessions SET ${sets.join(', ')}, updated_at = datetime('now','localtime') WHERE id = ?`).run(...vals);
 }
 
+/**
+ * webcastUid 归一化。
+ *
+ * 抖音的 User.webcast_uid 是直播域账号级 ID（proto 字段 73），匿名用户也有值。
+ * 但脱敏用户会拿到空串或 '111111' 这类占位，一律存 NULL —— 否则几十个匿名用户
+ * 会被当成同一个 webcastUid 聚合到一起。
+ */
+function normWebcastUid(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s || s === '111111' || s === '0') return null;
+  return s;
+}
+
 /** 批量写入弹幕 */
 async function insertDanmaku(sessionId, items) {
   if (!items || items.length === 0) return;
   const d = getDb();
   const stmt = d.prepare(
-    'INSERT INTO danmaku (session_id, msg_id, nickname, avatar, content, user_display_id, user_sec_uid, create_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    'INSERT INTO danmaku (session_id, msg_id, nickname, avatar, content, user_display_id, user_sec_uid, webcast_uid, create_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
   );
   const tx = d.transaction((rows) => {
     for (const item of rows) {
       stmt.run(sessionId, item.msgId || null, item.nickname || null, item.avatar || null,
         item.content || null, item.userDisplayId || null, item.userSecUid || null,
-        item.createTime || null);
+        normWebcastUid(item.webcastUid), item.createTime || null);
     }
   });
   tx(items);
@@ -1086,7 +1108,7 @@ async function insertGifts(sessionId, items) {
   const iconCheck = d.prepare('SELECT 1 FROM gift_icons WHERE name = ?');
   const iconUpsert = d.prepare('INSERT OR IGNORE INTO gift_icons (gift_id, name, icon_url, diamond_count) VALUES (?, ?, ?, ?)');
   const stmt = d.prepare(
-    'INSERT INTO gifts (session_id, msg_id, nickname, avatar, to_nickname, to_avatar, to_user_display_id, to_user_sec_uid, to_anchor_id, gift_name, diamond_count, repeat_count, total_diamonds, user_display_id, user_sec_uid, create_time, trace_id, combo_count, repeat_end, group_count, send_type, icon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    'INSERT INTO gifts (session_id, msg_id, nickname, avatar, to_nickname, to_avatar, to_user_display_id, to_user_sec_uid, to_anchor_id, gift_name, diamond_count, repeat_count, total_diamonds, user_display_id, user_sec_uid, webcast_uid, create_time, trace_id, combo_count, repeat_end, group_count, send_type, icon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
   );
   const tx = d.transaction((rows) => {
     for (const item of rows) {
@@ -1098,7 +1120,7 @@ async function insertGifts(sessionId, items) {
       stmt.run(sessionId, item.msgId || null, item.nickname || null, item.avatar || null,
         item.toNickname || null, item.toAvatar || null, item.toUserDisplayId || null, item.toUserSecUid || null, item.toAnchorId || null,
         item.giftName || null, item.diamondCount || 0, item.repeatCount || 1,
-        item.totalDiamonds || 0, item.userDisplayId || null, item.userSecUid || null,
+        item.totalDiamonds || 0, item.userDisplayId || null, item.userSecUid || null, normWebcastUid(item.webcastUid),
         item.createTime || null, item.traceId || null, item.comboCount || 0, item.repeatEnd ?? null,
         item.groupCount || 1, item.sendType || null, icon);
     }
@@ -1111,12 +1133,12 @@ async function insertMembers(sessionId, items) {
   if (!items || items.length === 0) return;
   const d = getDb();
   const stmt = d.prepare(
-    'INSERT INTO members (session_id, msg_id, nickname, avatar, user_display_id, user_sec_uid, create_time) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    'INSERT INTO members (session_id, msg_id, nickname, avatar, user_display_id, user_sec_uid, webcast_uid, create_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
   );
   const tx = d.transaction((rows) => {
     for (const item of rows) {
       stmt.run(sessionId, item.msgId || null, item.nickname || null, item.avatar || null,
-        item.userDisplayId || null, item.userSecUid || null,
+        item.userDisplayId || null, item.userSecUid || null, normWebcastUid(item.webcastUid),
         item.createTime || null);
     }
   });
