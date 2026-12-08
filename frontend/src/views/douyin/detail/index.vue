@@ -514,6 +514,7 @@
           </div>
           <el-empty
             v-else-if="!displayedFeed.length"
+            class="dy-feed-empty"
             :description="
               activeQuery ? `没有匹配「${activeQuery}」的动态` : '暂无动态'
             "

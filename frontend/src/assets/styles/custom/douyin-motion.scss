@@ -651,6 +651,27 @@
   gap: 6px;
 }
 
+/*
+ * 最新动态空态（没有动态 / 搜索无结果）
+ *
+ * el-empty 是 .dy-scroll 的直接子元素，而 .dy-scroll 只有 flex-1 + overflow-y:auto，
+ * 不是 flex 容器 —— 空态就贴在搜索框下面，下面留一大片空白。
+ * 这里让空态自己撑满滚动区并垂直居中：
+ *   min-height:100% + padding 收小（el-empty 默认 40px 上下内边距，留着会多出滚动条）
+ *   box-sizing:border-box 保证 100% 不被内边距撑破
+ * 只挂这一个类，不动 .dy-scroll 的布局语义，其它 tab 的空态不受影响。
+ */
+.dy-feed-empty {
+  box-sizing: border-box;
+  min-height: 100%;
+  margin: 0;
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
 .dy-feed-row {
   display: flex;
   align-items: flex-start;
