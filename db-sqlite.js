@@ -421,6 +421,7 @@ async function init() {
     if (pending.length > 0) {
       console.log(`[db] 回填 ${pending.length} 个场次的聚合数据...`);
       for (const { id: sid } of pending) {
+        bridgeAnonymousIdentity(sid);
         const rawGifts = d.prepare('SELECT * FROM gifts WHERE session_id = ? ORDER BY id').all(sid);
         const deduped = comboDedupGifts(rawGifts);
         const agg_gifts = deduped.reduce((s, g) => s + (g.repeat_count || 1), 0);
@@ -758,6 +759,64 @@ async function endSession(sessionId, durationSeconds, filePath) {
   await recomputeSessionAggregates(sessionId);
 }
 
+
+/**
+ * 同场内身份桥接：把匿名行补成真实身份。
+ *
+ * 背景：抖音对匿名用户（点击了"神秘人"开关）不下发 secUid，id/displayId 是空或 111111。
+ * 但同一个人在一场直播里可能一半时间匿名、一半时间实名（实测 581 场有 5 例，
+ * 例如 `努力奋斗✓` 与 `dou1390026` 是同一个 webcastUid）。
+ *
+ * webcastUid 在同一场内对同一个人恒定，所以可以反查：同场次里只要这个 webcastUid
+ * 有一条实名记录，就把同组所有匿名行补上它的 secUid / displayId。
+ * 补完之后所有按 secUid 的聚合、跨场次合并、导出榜单都会自动算对。
+ *
+ * 只改「secUid 无效」的行；昵称保持原样（保留匿名痕迹，便于核对）。
+ *
+ * @param {number} sessionId 场次 id
+ * @returns {number} 被补全的行数
+ */
+function bridgeAnonymousIdentity(sessionId) {
+  const d = getDb();
+  let map;
+  try {
+    map = d.prepare(`
+      SELECT webcast_uid,
+             MAX(user_sec_uid) sec,
+             MAX(NULLIF(NULLIF(COALESCE(user_display_id,''),'111111'),'')) did
+      FROM (
+        SELECT webcast_uid, user_sec_uid, user_display_id FROM gifts   WHERE session_id = ? AND webcast_uid IS NOT NULL
+        UNION ALL
+        SELECT webcast_uid, user_sec_uid, user_display_id FROM danmaku WHERE session_id = ? AND webcast_uid IS NOT NULL
+        UNION ALL
+        SELECT webcast_uid, user_sec_uid, user_display_id FROM members WHERE session_id = ? AND webcast_uid IS NOT NULL
+      )
+      WHERE user_sec_uid IS NOT NULL AND user_sec_uid <> '' AND user_sec_uid <> '111111'
+      GROUP BY webcast_uid
+    `).all(sessionId, sessionId, sessionId);
+  } catch (e) {
+    return 0;
+  }
+  if (!map.length) return 0;
+
+  let changed = 0;
+  const stmts = ['gifts', 'danmaku', 'members'].map((t) => d.prepare(`
+    UPDATE ${t}
+       SET user_sec_uid = ?, user_display_id = COALESCE(?, user_display_id)
+     WHERE session_id = ? AND webcast_uid = ?
+       AND (user_sec_uid IS NULL OR user_sec_uid = '' OR user_sec_uid = '111111')
+  `));
+  for (const m of map) {
+    for (const st of stmts) {
+      try {
+        const info = st.run(m.sec, m.did, sessionId, m.webcast_uid);
+        changed += info.changes || 0;
+      } catch (e) { /* 单条失败不影响整体 */ }
+    }
+  }
+  return changed;
+}
+
 /**
  * 重算某个场次的聚合数据（agg_* + 预聚合表）。
  *
@@ -773,6 +832,9 @@ async function endSession(sessionId, durationSeconds, filePath) {
 async function recomputeSessionAggregates(sessionId) {
   const d = getDb();
   try {
+    // 先把同场内的匿名行桥接成真实身份，后续所有按 secUid 的口径才准
+    const bridged = bridgeAnonymousIdentity(sessionId);
+    if (bridged) console.log(`[agg] session ${sessionId} 匿名身份桥接：补全 ${bridged} 行`);
     const { comboDedupGifts } = require('./lib/gift-utils.js');
     const rawGifts = d.prepare('SELECT * FROM gifts WHERE session_id = ? ORDER BY id').all(sessionId);
     const deduped = comboDedupGifts(rawGifts);
@@ -1238,7 +1300,7 @@ async function close() {
   }
 }
 
-module.exports = {
+module.exports = { bridgeAnonymousIdentity,
   init, getPool, getDb,
   upsertStreamer, createSession, getCurrentSession, endSession, recomputeSessionAggregates, updateSessionStats,
   insertDanmaku, insertGifts, insertMembers,
