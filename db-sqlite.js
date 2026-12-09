@@ -4,6 +4,7 @@
  */
 
 const Database = require('better-sqlite3');
+const { sessionUserKey } = require('./lib/gift-utils.js');
 const path = require('path');
 const fs = require('fs');
 
@@ -823,7 +824,8 @@ function buildOverviewTotals(d, sessionId, dedupedGifts, aggDanmaku) {
   for (const g of dedupedGifts || []) {
     const uid = g.user_sec_uid || '';
     const nick = g.nickname || '';
-    const key = uid + '\x00' + nick;
+    // 单场归并键：匿名用户靠 webcast_uid 区分，否则所有人共用 '111111' 被合并
+    const key = sessionUserKey(g);
     const av = g.avatar_url || g.avatar || null;
     if (!userMap[key]) userMap[key] = { user_sec_uid: uid, nickname: nick, avatar_url: av, total_diamonds: 0, gift_count: 0 };
     if (nick && !nick.startsWith('神秘人')) {
@@ -850,7 +852,7 @@ function buildOverviewTotals(d, sessionId, dedupedGifts, aggDanmaku) {
       `SELECT COALESCE(user_sec_uid,'') user_sec_uid, COALESCE(nickname,'') nickname,
               MAX(avatar) avatar, COUNT(*) msg_count
        FROM danmaku WHERE session_id = ?
-       GROUP BY user_sec_uid, nickname`
+       GROUP BY user_sec_uid, nickname, COALESCE(NULLIF(webcast_uid,''),'')`
     )
     .all(sessionId);
   const insD = d.prepare('INSERT INTO session_user_danmaku_totals (session_id, user_sec_uid, nickname, avatar, msg_count) VALUES (?,?,?,?,?)');
@@ -871,7 +873,7 @@ async function buildPrecomputed(d, sessionId, dedupedGifts) {
   // 礼物排行 top20
   const giftUserMap = {};
   for (const g of dedupedGifts) {
-    const uid = g.user_sec_uid || g.nickname;
+    const uid = sessionUserKey(g);
     const av = g.avatar_url || g.avatar || null;
     if (!giftUserMap[uid]) giftUserMap[uid] = { nickname: g.nickname, avatar_url: av, user_sec_uid: g.user_sec_uid, total_diamonds: 0, gift_count: 0 };
     if (g.nickname && !g.nickname.startsWith('神秘人')) { giftUserMap[uid].nickname = g.nickname; if (av) giftUserMap[uid].avatar_url = av; }
