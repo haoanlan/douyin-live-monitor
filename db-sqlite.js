@@ -235,6 +235,19 @@ async function init() {
       FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
     )`,
     `CREATE INDEX IF NOT EXISTS idx_session_gift_details_sid ON session_gift_details(session_id)`,
+    /* 匿名身份桥接审计：只记录被改动过的行，任何时候都能精确回退 */
+    `CREATE TABLE IF NOT EXISTS anon_bridge_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      session_id INTEGER NOT NULL,
+      tbl TEXT NOT NULL,
+      row_id INTEGER NOT NULL,
+      old_sec_uid TEXT,
+      old_display_id TEXT,
+      new_sec_uid TEXT,
+      new_display_id TEXT,
+      created_at INTEGER DEFAULT (strftime('%s','now'))
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_anon_bridge_log_sid ON anon_bridge_log(session_id)`,
     `CREATE TABLE IF NOT EXISTS session_timeline (
       session_id INTEGER NOT NULL, time TEXT NOT NULL,
       gifts INTEGER DEFAULT 0, diamonds INTEGER DEFAULT 0, danmaku INTEGER DEFAULT 0,
@@ -799,22 +812,74 @@ function bridgeAnonymousIdentity(sessionId) {
   }
   if (!map.length) return 0;
 
+  const TABLES = ['gifts', 'danmaku', 'members'];
+  const sel = {}, upd = {};
+  for (const t of TABLES) {
+    sel[t] = d.prepare(`SELECT rowid AS rid, user_sec_uid, user_display_id FROM ${t}
+      WHERE session_id = ? AND webcast_uid = ?
+        AND (user_sec_uid IS NULL OR user_sec_uid = '' OR user_sec_uid = '111111')`);
+    upd[t] = d.prepare(`UPDATE ${t} SET user_sec_uid = ?, user_display_id = ? WHERE rowid = ? AND session_id = ?`);
+  }
+  const insLog = d.prepare(`INSERT INTO anon_bridge_log
+      (session_id, tbl, row_id, old_sec_uid, old_display_id, new_sec_uid, new_display_id)
+      VALUES (?,?,?,?,?,?,?)`);
+
   let changed = 0;
-  const stmts = ['gifts', 'danmaku', 'members'].map((t) => d.prepare(`
-    UPDATE ${t}
-       SET user_sec_uid = ?, user_display_id = COALESCE(?, user_display_id)
-     WHERE session_id = ? AND webcast_uid = ?
-       AND (user_sec_uid IS NULL OR user_sec_uid = '' OR user_sec_uid = '111111')
-  `));
-  for (const m of map) {
-    for (const st of stmts) {
-      try {
-        const info = st.run(m.sec, m.did, sessionId, m.webcast_uid);
-        changed += info.changes || 0;
-      } catch (e) { /* 单条失败不影响整体 */ }
+  const run = d.transaction(() => {
+    for (const m of map) {
+      for (const t of TABLES) {
+        const rows = sel[t].all(sessionId, m.webcast_uid);
+        for (const r of rows) {
+          const did = m.did || r.user_display_id;
+          // 先记原值再改：有审计表就能精确回退
+          insLog.run(sessionId, t, r.rid, r.user_sec_uid, r.user_display_id, m.sec, did);
+          changed += upd[t].run(m.sec, did, r.rid, sessionId).changes || 0;
+        }
+      }
     }
+  });
+  try {
+    run();
+  } catch (e) {
+    console.error('[bridge] 桥接失败，本次事务已回滚:', e.message);
+    return 0;
   }
   return changed;
+}
+
+/**
+ * 回退匿名身份桥接：按审计表把被改过的行还原成原始匿名值。
+ *
+ * @param {number} [sessionId] 只回退某个场次；不传则回退全部
+ * @returns {number} 还原的行数
+ */
+function rollbackAnonBridge(sessionId) {
+  const d = getDb();
+  let logs;
+  try {
+    logs = sessionId
+      ? d.prepare('SELECT * FROM anon_bridge_log WHERE session_id = ? ORDER BY id DESC').all(sessionId)
+      : d.prepare('SELECT * FROM anon_bridge_log ORDER BY id DESC').all();
+  } catch (e) {
+    return 0;
+  }
+  if (!logs.length) return 0;
+  const upd = {};
+  for (const t of ['gifts', 'danmaku', 'members']) {
+    upd[t] = d.prepare(`UPDATE ${t} SET user_sec_uid = ?, user_display_id = ? WHERE rowid = ?`);
+  }
+  let n = 0;
+  const run = d.transaction(() => {
+    for (const l of logs) {
+      if (!upd[l.tbl]) continue;
+      upd[l.tbl].run(l.old_sec_uid, l.old_display_id, l.row_id);
+      n++;
+    }
+    if (sessionId) d.prepare('DELETE FROM anon_bridge_log WHERE session_id = ?').run(sessionId);
+    else d.prepare('DELETE FROM anon_bridge_log').run();
+  });
+  run();
+  return n;
 }
 
 /**
@@ -1303,6 +1368,7 @@ async function close() {
 module.exports = { bridgeAnonymousIdentity,
   init, getPool, getDb,
   upsertStreamer, createSession, getCurrentSession, endSession, recomputeSessionAggregates, updateSessionStats,
+  bridgeAnonymousIdentity, rollbackAnonBridge,
   insertDanmaku, insertGifts, insertMembers,
   getDanmaku, getWordCloud,
   getStreamers, getSessions, getSession, close,
