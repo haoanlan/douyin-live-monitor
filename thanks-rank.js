@@ -6,7 +6,7 @@ const db = require('./db-sqlite.js');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { comboDedupGifts } = require('./lib/gift-utils.js');
+const { comboDedupGifts, sessionUserKey } = require('./lib/gift-utils.js');
 
 // 用法: node thanks-rank.js <session_id> [session_id2 ...] [--to "昵称"] [--avatar URL]
 const target = (() => {
@@ -147,7 +147,11 @@ async function getData(){
   for (const sid of Object.keys(bySession)) deduped.push(...comboDedupGifts(bySession[sid]));
   const userMap = {};
   for (const g of deduped) {
-    const k = g.user_display_id || g.nickname;
+    // 单场内用 secUid→webcastUid→昵称 归并（匿名用户 displayId 全是 111111，
+    // 用旧键会把不同的人合成一行，导出的榜单就和页面数字对不上）。
+    // 合并多场时再拼上场次，避免不同场次的匿名用户被合并。
+    const _base = sessionUserKey(g);
+    const k = _base.startsWith('s:') ? _base : _base + '@' + g.session_id;
     if (!userMap[k]) userMap[k] = { nickname: g.nickname, displayId: g.user_display_id || '', avatar: g.avatar || '', diamonds: 0, gifts: 0 };
     userMap[k].diamonds += g.total_diamonds;
     userMap[k].gifts = (userMap[k].gifts || 0) + 1;
