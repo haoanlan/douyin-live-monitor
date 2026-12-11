@@ -264,16 +264,16 @@ async function init() {
      * 不必再每次扫 41 万行明细（原来 5.5 秒 + 322MB）。
      */
     `CREATE TABLE IF NOT EXISTS session_user_gift_totals (
-      session_id INTEGER NOT NULL, user_sec_uid TEXT, nickname TEXT, avatar_url TEXT,
+      session_id INTEGER NOT NULL, user_sec_uid TEXT, webcast_uid TEXT, nickname TEXT, avatar_url TEXT,
       total_diamonds INTEGER DEFAULT 0, gift_count INTEGER DEFAULT 0,
-      PRIMARY KEY (session_id, user_sec_uid, nickname),
+      PRIMARY KEY (session_id, user_sec_uid, webcast_uid, nickname),
       FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
     )`,
     `CREATE INDEX IF NOT EXISTS idx_sugt_user ON session_user_gift_totals(user_sec_uid)`,
     `CREATE TABLE IF NOT EXISTS session_user_danmaku_totals (
-      session_id INTEGER NOT NULL, user_sec_uid TEXT, nickname TEXT, avatar TEXT,
+      session_id INTEGER NOT NULL, user_sec_uid TEXT, webcast_uid TEXT, nickname TEXT, avatar TEXT,
       msg_count INTEGER DEFAULT 0,
-      PRIMARY KEY (session_id, user_sec_uid, nickname),
+      PRIMARY KEY (session_id, user_sec_uid, webcast_uid, nickname),
       FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
     )`,
     `CREATE INDEX IF NOT EXISTS idx_sudt_user ON session_user_danmaku_totals(user_sec_uid)`,
@@ -389,6 +389,68 @@ async function init() {
     try { d.exec(`ALTER TABLE ${t} ADD COLUMN webcast_uid TEXT`); } catch (e) { /* 已存在 */ }
   }
   try { d.exec('ALTER TABLE user_id_map ADD COLUMN webcast_uid TEXT'); } catch (e) { /* 已存在 */ }
+
+  /*
+   * 旧库迁移：两张「按人全量统计表」的主键补 webcast_uid（2026-12-11）
+   *
+   * 原来主键是 (session_id, user_sec_uid, nickname)，而同场两个同名匿名用户
+   * （user_sec_uid 都为空、昵称都是「神秘人四阶」）这三列完全一样 → INSERT 报
+   * UNIQUE 冲突。后果不是少一行：下播聚合 buildOverviewTotals 是「先 DELETE 再逐行 INSERT」，
+   * 撞在主键上就整段中断 —— 实测场次 589 三张表被删空后只写进去 603 行，
+   * session_gift_type_totals / session_user_danmaku_totals 直接变 0 行。
+   *
+   * 补 webcast_uid（场次级 ID）进主键后，同类用户能存成两行；老数据没有 wid，
+   * 迁移时一律写 NULL —— (uid 空 + 同名) 依旧只有一行，行为和迁移前一致，不会丢行。
+   */
+  const hasCol = (t, col) => {
+    try {
+      return d.prepare(`PRAGMA table_info(${t})`).all().some((c) => c.name === col);
+    } catch (e) {
+      return true;
+    }
+  };
+  if (!hasCol('session_user_gift_totals', 'webcast_uid')) {
+    try {
+      d.exec(`CREATE TABLE session_user_gift_totals__new (
+        session_id INTEGER NOT NULL, user_sec_uid TEXT, webcast_uid TEXT, nickname TEXT, avatar_url TEXT,
+        total_diamonds INTEGER DEFAULT 0, gift_count INTEGER DEFAULT 0,
+        PRIMARY KEY (session_id, user_sec_uid, webcast_uid, nickname),
+        FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+      )`);
+      d.exec(`INSERT INTO session_user_gift_totals__new
+        (session_id, user_sec_uid, webcast_uid, nickname, avatar_url, total_diamonds, gift_count)
+        SELECT session_id, user_sec_uid, NULL, nickname, avatar_url, total_diamonds, gift_count
+          FROM session_user_gift_totals
+         WHERE session_id IN (SELECT id FROM sessions)`);
+      d.exec('DROP TABLE session_user_gift_totals');
+      d.exec('ALTER TABLE session_user_gift_totals__new RENAME TO session_user_gift_totals');
+      d.exec('CREATE INDEX IF NOT EXISTS idx_sugt_user ON session_user_gift_totals(user_sec_uid)');
+      console.log('[migrate] session_user_gift_totals 主键已补 webcast_uid');
+    } catch (e) {
+      console.error('[migrate] session_user_gift_totals 迁移失败（保留原表）:', e.message);
+    }
+  }
+  if (!hasCol('session_user_danmaku_totals', 'webcast_uid')) {
+    try {
+      d.exec(`CREATE TABLE session_user_danmaku_totals__new (
+        session_id INTEGER NOT NULL, user_sec_uid TEXT, webcast_uid TEXT, nickname TEXT, avatar TEXT,
+        msg_count INTEGER DEFAULT 0,
+        PRIMARY KEY (session_id, user_sec_uid, webcast_uid, nickname),
+        FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+      )`);
+      d.exec(`INSERT INTO session_user_danmaku_totals__new
+        (session_id, user_sec_uid, webcast_uid, nickname, avatar, msg_count)
+        SELECT session_id, user_sec_uid, NULL, nickname, avatar, msg_count
+          FROM session_user_danmaku_totals
+         WHERE session_id IN (SELECT id FROM sessions)`);
+      d.exec('DROP TABLE session_user_danmaku_totals');
+      d.exec('ALTER TABLE session_user_danmaku_totals__new RENAME TO session_user_danmaku_totals');
+      d.exec('CREATE INDEX IF NOT EXISTS idx_sudt_user ON session_user_danmaku_totals(user_sec_uid)');
+      console.log('[migrate] session_user_danmaku_totals 主键已补 webcast_uid');
+    } catch (e) {
+      console.error('[migrate] session_user_danmaku_totals 迁移失败（保留原表）:', e.message);
+    }
+  }
 
   /*
    * 启动自检：把"缺表/缺列"从静默失败升级为显式告警。
@@ -966,7 +1028,8 @@ function buildOverviewTotals(d, sessionId, dedupedGifts, aggDanmaku) {
     // 单场归并键：匿名用户靠 webcast_uid 区分，否则所有人共用 '111111' 被合并
     const key = sessionUserKey(g);
     const av = g.avatar_url || g.avatar || null;
-    if (!userMap[key]) userMap[key] = { user_sec_uid: uid, nickname: nick, avatar_url: av, total_diamonds: 0, gift_count: 0 };
+    if (!userMap[key]) userMap[key] = { user_sec_uid: uid, webcast_uid: g.webcast_uid || null, nickname: nick, avatar_url: av, total_diamonds: 0, gift_count: 0 };
+    if (!userMap[key].webcast_uid && g.webcast_uid) userMap[key].webcast_uid = g.webcast_uid;
     if (nick && !nick.startsWith('神秘人')) {
       userMap[key].nickname = nick;
       if (av) userMap[key].avatar_url = av;
@@ -979,8 +1042,8 @@ function buildOverviewTotals(d, sessionId, dedupedGifts, aggDanmaku) {
     giftTypeMap[gk].gift_count += g.repeat_count || 1;
     giftTypeMap[gk].diamonds += g.total_diamonds || 0;
   }
-  const insU = d.prepare('INSERT INTO session_user_gift_totals (session_id, user_sec_uid, nickname, avatar_url, total_diamonds, gift_count) VALUES (?,?,?,?,?,?)');
-  for (const u of Object.values(userMap)) insU.run(sessionId, u.user_sec_uid, u.nickname, u.avatar_url, u.total_diamonds, u.gift_count);
+  const insU = d.prepare('INSERT INTO session_user_gift_totals (session_id, user_sec_uid, webcast_uid, nickname, avatar_url, total_diamonds, gift_count) VALUES (?,?,?,?,?,?,?)');
+  for (const u of Object.values(userMap)) insU.run(sessionId, u.user_sec_uid, u.webcast_uid || null, u.nickname, u.avatar_url, u.total_diamonds, u.gift_count);
 
   const insT = d.prepare('INSERT INTO session_gift_type_totals (session_id, gift_name, gift_count, diamonds) VALUES (?,?,?,?)');
   for (const [name, v] of Object.entries(giftTypeMap)) if (name) insT.run(sessionId, name, v.gift_count, v.diamonds);
@@ -988,14 +1051,15 @@ function buildOverviewTotals(d, sessionId, dedupedGifts, aggDanmaku) {
   // ② 用户弹幕总计（全量，不截断；与 session_danmaku_ranking 的区别就是没有 LIMIT）
   const dmRows = d
     .prepare(
-      `SELECT COALESCE(user_sec_uid,'') user_sec_uid, COALESCE(nickname,'') nickname,
+      `SELECT COALESCE(user_sec_uid,'') user_sec_uid, COALESCE(NULLIF(webcast_uid,''),'') webcast_uid,
+              COALESCE(nickname,'') nickname,
               MAX(avatar) avatar, COUNT(*) msg_count
        FROM danmaku WHERE session_id = ?
        GROUP BY user_sec_uid, nickname, COALESCE(NULLIF(webcast_uid,''),'')`
     )
     .all(sessionId);
-  const insD = d.prepare('INSERT INTO session_user_danmaku_totals (session_id, user_sec_uid, nickname, avatar, msg_count) VALUES (?,?,?,?,?)');
-  for (const r of dmRows) insD.run(sessionId, r.user_sec_uid, r.nickname, r.avatar, r.msg_count);
+  const insD = d.prepare('INSERT INTO session_user_danmaku_totals (session_id, user_sec_uid, webcast_uid, nickname, avatar, msg_count) VALUES (?,?,?,?,?,?)');
+  for (const r of dmRows) insD.run(sessionId, r.user_sec_uid, r.webcast_uid || null, r.nickname, r.avatar, r.msg_count);
 
   return { users: Object.keys(userMap).length, giftTypes: Object.keys(giftTypeMap).length, danmakuUsers: dmRows.length, aggDanmaku };
 }
