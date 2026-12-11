@@ -560,37 +560,57 @@
           </div>
         </div>
       </template>
-      <div
-        v-loading="giftDialogLoading"
-        element-loading-text="正在加载全场礼物明细…"
-        class="flex min-h-[240px] flex-col gap-2.5 max-h-80 overflow-y-auto"
-      >
-        <div
-          v-for="(g, i) in giftDialogList"
-          :key="i"
-          class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
-        >
-          <el-image
-            v-if="g.gift_icon"
-            :src="g.gift_icon"
-            fit="contain"
-            class="!size-7 shrink-0"
-            :preview-src-list="[g.gift_icon]"
-            preview-teleported
-          />
-          <ArtSvgIcon v-else icon="ri:gift-2-line" class="text-base shrink-0 text-g-500" />
-          <div class="flex-1 min-w-0">
-            <div class="text-sm text-g-800 truncate">{{ g.gift_name }}</div>
-            <div v-if="g.to_nickname" class="text-xs text-g-500 truncate">
-              送给 {{ g.to_nickname }}
+      <div class="flex min-h-[240px] flex-col gap-2.5 max-h-80 overflow-y-auto">
+        <!-- 骨架：形状照真实行（图标 28 / 两行文字 / 右侧两行数字），
+             行高与 px-3 py-2 对齐，数据到达时不会整块下跳。
+             已有 quick 快速结果时直接显示它，不闪骨架。 -->
+        <template v-if="giftDialogLoading && !giftDialogList.length">
+          <div
+            v-for="i in 6"
+            :key="`sk-gift-${i}`"
+            class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+          >
+            <span class="!size-7 shrink-0 overflow-hidden rounded-md">
+              <el-skeleton-item variant="text" style="width: 100%; height: 100%" />
+            </span>
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <el-skeleton-item variant="text" style="width: 55%; height: 14px" />
+              <el-skeleton-item variant="text" style="width: 35%; height: 12px" />
+            </div>
+            <div class="flex shrink-0 flex-col items-end gap-1">
+              <el-skeleton-item variant="text" style="width: 56px; height: 14px" />
+              <el-skeleton-item variant="text" style="width: 32px; height: 12px" />
             </div>
           </div>
-          <div class="text-right shrink-0">
-            <div class="text-sm font-bold text-theme">{{ fmtFull(g.total_diamonds) }}</div>
-            <div class="text-xs text-g-500">{{ g.count }} 个</div>
+        </template>
+        <template v-else>
+          <div
+            v-for="(g, i) in giftDialogList"
+            :key="i"
+            class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+          >
+            <el-image
+              v-if="g.gift_icon"
+              :src="g.gift_icon"
+              fit="contain"
+              class="!size-7 shrink-0"
+              :preview-src-list="[g.gift_icon]"
+              preview-teleported
+            />
+            <ArtSvgIcon v-else icon="ri:gift-2-line" class="text-base shrink-0 text-g-500" />
+            <div class="flex-1 min-w-0">
+              <div class="text-sm text-g-800 truncate">{{ g.gift_name }}</div>
+              <div v-if="g.to_nickname" class="text-xs text-g-500 truncate">
+                送给 {{ g.to_nickname }}
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-bold text-theme">{{ fmtFull(g.total_diamonds) }}</div>
+              <div class="text-xs text-g-500">{{ g.count }} 个</div>
+            </div>
           </div>
-        </div>
-        <el-empty v-if="!giftDialogList.length" description="暂无明细" :image-size="60" />
+          <el-empty v-if="!giftDialogList.length" description="暂无明细" :image-size="60" />
+        </template>
       </div>
     </el-dialog>
 
@@ -899,23 +919,43 @@
       </div>
 
       <div v-else class="dy-people-panel flex flex-col gap-2.5 overflow-y-auto pr-1">
-        <div
-          v-for="(p, i) in peopleDialogList"
-          :key="i"
-          class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
-        >
-          <span
-            class="w-6 h-6 rounded-md flex-cc text-xs font-bold shrink-0"
-            :class="rankClass(i)"
-            >{{ i + 1 }}</span
+        <template v-if="peopleDialogLoading">
+          <div
+            v-for="i in 7"
+            :key="`sk-people-${i}`"
+            class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
           >
-          <el-avatar :size="28" :src="safeAvatar(p.avatar_url, p.nickname)" class="shrink-0">{{
-            p.nickname?.[0]
-          }}</el-avatar>
-          <span class="flex-1 min-w-0 truncate text-sm text-g-800">{{ p.nickname }}</span>
-          <span class="text-sm font-bold text-theme shrink-0">{{ fmtFull(p.total_diamonds) }}</span>
-        </div>
-        <el-empty v-if="!peopleDialogList.length" description="暂无数据" :image-size="60" />
+            <span class="w-6 h-6 shrink-0 overflow-hidden rounded-md">
+              <el-skeleton-item variant="text" style="width: 100%; height: 100%" />
+            </span>
+            <span class="shrink-0" style="width: 28px; height: 28px">
+              <el-skeleton-item variant="circle" style="width: 100%; height: 100%" />
+            </span>
+            <el-skeleton-item variant="text" style="flex: 1; height: 14px" />
+            <el-skeleton-item variant="text" style="width: 64px; height: 14px; flex: 0 0 auto" />
+          </div>
+        </template>
+        <template v-else>
+          <div
+            v-for="(p, i) in peopleDialogList"
+            :key="i"
+            class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+          >
+            <span
+              class="w-6 h-6 rounded-md flex-cc text-xs font-bold shrink-0"
+              :class="rankClass(i)"
+              >{{ i + 1 }}</span
+            >
+            <el-avatar :size="28" :src="safeAvatar(p.avatar_url, p.nickname)" class="shrink-0">{{
+              p.nickname?.[0]
+            }}</el-avatar>
+            <span class="flex-1 min-w-0 truncate text-sm text-g-800">{{ p.nickname }}</span>
+            <span class="text-sm font-bold text-theme shrink-0">{{
+              fmtFull(p.total_diamonds)
+            }}</span>
+          </div>
+          <el-empty v-if="!peopleDialogList.length" description="暂无数据" :image-size="60" />
+        </template>
       </div>
     </el-dialog>
   </div>
@@ -1258,6 +1298,8 @@
   const peopleDialogVisible = ref(false)
   const peopleAnchorName = ref('')
   const peopleAnchorAvatar = ref('')
+  /** 主播弹窗首屏骨架开关；silent 自动刷新不动它 */
+  const peopleDialogLoading = ref(false)
   const peopleDialogList = ref<{ nickname: string; avatar_url?: string; total_diamonds: number }[]>(
     []
   )
@@ -1311,7 +1353,8 @@
       nickname: gift.nickname || g.nickname,
       avatar_url: gift.avatar_url || g.avatar_url
     }))
-    if (!silent && quick.length) giftDialogList.value = quick
+    // 换人时即使 quick 为空也要覆盖：否则会沿用上一个人的明细（骨架也就出不来）
+    if (!silent) giftDialogList.value = quick
     if (!silent) {
       giftDialogVisible.value = true
       giftDialogLoading.value = true
@@ -1438,9 +1481,17 @@
       peopleAnchorName.value = anchor.anchor_name
       peopleAnchorAvatar.value = anchor.anchor_avatar || ''
       peopleDialogVisible.value = true
+      // 换人 = 换内容：先清空上一个人的名单，避免骨架下面露出别人的行
+      peopleDialogList.value = []
+      peopleDialogLoading.value = true
       void ensureRankThemes()
     }
-    await loadAnchorPeople(force)
+    try {
+      await loadAnchorPeople(force)
+    } finally {
+      // silent 自动刷新不动骨架，只有首屏打开才关
+      if (seq === peopleDialogSeq && !silent) peopleDialogLoading.value = false
+    }
     if (seq !== peopleDialogSeq) return
     if (!silent) peopleDialogVisible.value = true
   }
