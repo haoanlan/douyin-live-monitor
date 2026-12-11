@@ -47,7 +47,10 @@ export default [
         // 合并从 autoImportConfig 中读取的全局变量配置
         ...autoImportConfig.globals,
         // TypeScript 全局命名空间
-        Api: 'readonly'
+        Api: 'readonly',
+        // vite define 注入的编译期常量（见 vite.config.ts）
+        __APP_VERSION__: 'readonly',
+        __APP_BUILD__: 'readonly'
       }
     },
     rules: {
@@ -55,6 +58,11 @@ export default [
       semi: ['error', 'never'], // 语句末尾不加分号
       'no-var': 'error', // 要求使用 let 或 const 而不是 var
       '@typescript-eslint/no-explicit-any': 'off', // 禁用 any 检查
+      // _ 前缀表示故意不使用的形参/变量
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }
+      ],
       'vue/multi-word-component-names': 'off', // 禁用对 Vue 组件名称的多词要求检查
       'no-multiple-empty-lines': ['warn', { max: 1 }], // 不允许多个空行
       'no-unexpected-multiline': 'error' // 禁止空余的多行
