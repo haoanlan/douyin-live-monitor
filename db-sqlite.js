@@ -865,6 +865,35 @@ async function endSession(sessionId, durationSeconds, filePath) {
  */
 function bridgeAnonymousIdentity(sessionId) {
   const d = getDb();
+  const TABLES = ['gifts', 'danmaku', 'members'];
+
+  /*
+   * 第一步：先找出「需要补身份的行」，而不是「本场所有观众」。
+   *
+   * 原来的实现方向是反的：拿本场每个 webcast_uid（等于观众人数，实测一场 8 千人）
+   * 去三张表里反问「你有没有匿名行」。而三张表都没有 webcast_uid 索引，每问一次
+   * 都把本场几千行扫一遍 —— 一场 8 千人的直播，单次桥接 = 2.4 万次查询 / 33 秒，
+   * 每 60 秒跑一次，直接把采集进程的 CPU 占满（worker 与面板同进程）。
+   *
+   * 而真正需要补的行，实测只有一两百行（场次 594：183 行 / 71 个 uid）。
+   * 所以按业务语义来：需要补的就是「secUid 无效」的那些行，一次扫出来即可。
+   */
+  const anonRows = [];
+  try {
+    for (const t of TABLES) {
+      const rows = d.prepare(`SELECT rowid AS rid, webcast_uid, user_sec_uid, user_display_id
+        FROM ${t}
+        WHERE session_id = ?
+          AND (user_sec_uid IS NULL OR user_sec_uid = '' OR user_sec_uid = '111111')`).all(sessionId);
+      for (const r of rows) anonRows.push({ tbl: t, rid: r.rid, webcast_uid: r.webcast_uid, user_sec_uid: r.user_sec_uid, user_display_id: r.user_display_id });
+    }
+  } catch (e) {
+    return 0;
+  }
+  /* 没有匿名行 = 没有活要干，连映射表都不用建（原来这里照样要跑一次三表 UNION） */
+  if (!anonRows.length) return 0;
+
+  /* 第二步：只在本场已有的实名记录里建映射（webcast_uid → 真实身份），一次查询 */
   let map;
   try {
     map = d.prepare(`
@@ -886,12 +915,23 @@ function bridgeAnonymousIdentity(sessionId) {
   }
   if (!map.length) return 0;
 
-  const TABLES = ['gifts', 'danmaku', 'members'];
-  const sel = {}, upd = {};
+  const byUid = new Map();
+  for (const m of map) byUid.set(m.webcast_uid, m);
+
+  /*
+   * 第三步：只把「匿名行 + 有实名记录」这一小撮挑出来，再进事务。
+   * 写锁占用从 30 秒级降到毫秒级，采集那边不会再被堵住。
+   */
+  const todo = [];
+  for (const r of anonRows) {
+    const m = byUid.get(r.webcast_uid);
+    if (!m) continue; // 这个 uid 本场没有实名记录，补不了，跳过
+    todo.push({ r, m, did: m.did || r.user_display_id });
+  }
+  if (!todo.length) return 0;
+
+  const upd = {};
   for (const t of TABLES) {
-    sel[t] = d.prepare(`SELECT rowid AS rid, user_sec_uid, user_display_id FROM ${t}
-      WHERE session_id = ? AND webcast_uid = ?
-        AND (user_sec_uid IS NULL OR user_sec_uid = '' OR user_sec_uid = '111111')`);
     upd[t] = d.prepare(`UPDATE ${t} SET user_sec_uid = ?, user_display_id = ? WHERE rowid = ? AND session_id = ?`);
   }
   const insLog = d.prepare(`INSERT INTO anon_bridge_log
@@ -900,16 +940,10 @@ function bridgeAnonymousIdentity(sessionId) {
 
   let changed = 0;
   const run = d.transaction(() => {
-    for (const m of map) {
-      for (const t of TABLES) {
-        const rows = sel[t].all(sessionId, m.webcast_uid);
-        for (const r of rows) {
-          const did = m.did || r.user_display_id;
-          // 先记原值再改：有审计表就能精确回退
-          insLog.run(sessionId, t, r.rid, r.user_sec_uid, r.user_display_id, m.sec, did);
-          changed += upd[t].run(m.sec, did, r.rid, sessionId).changes || 0;
-        }
-      }
+    for (const { r, m, did } of todo) {
+      // 先记原值再改：有审计表就能精确回退
+      insLog.run(sessionId, r.tbl, r.rid, r.user_sec_uid, r.user_display_id, m.sec, did);
+      changed += upd[r.tbl].run(m.sec, did, r.rid, sessionId).changes || 0;
     }
   });
   try {
