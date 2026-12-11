@@ -871,7 +871,6 @@
     fetchManualGifts,
     anonymousLookup,
     fetchGiftPrices,
-    getRankImageUrl,
     getRankImageZipUrl,
     type SessionDetail,
     type GiftRankItem,
@@ -907,20 +906,6 @@
 
   const route = useRoute()
 
-  /**
-   * 头像兜底：只处理**矛盾情况** —— 昵称是真实名字，却配了神秘人/马赛克图。
-   * 这种情况下不渲染那张图，改由 el-avatar 显示昵称首字。
-   *
-   * 注意：昵称本身是匿名的（神秘人 / 匿名 / dou123 / user123…）时**必须保留神秘人头像**，
-   * 否则真正的匿名观众会变成"首字头像"，那是错的。
-   */
-  const isAnonNickname = (n?: string | null) => {
-    const s = String(n || '').trim()
-    if (!s) return true
-    if (/^(神秘人|匿名|游客)/.test(s)) return true
-    if (/^(dou|user|用户)\d{3,}$/i.test(s)) return true
-    return false
-  }
   /**
    * 头像：**有就用**。
    * 抖音每条消息都带着该用户的头像（没设头像的会带 mosaic 默认图，神秘人会带 webcast 占位图），
