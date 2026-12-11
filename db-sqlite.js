@@ -868,6 +868,24 @@ function bridgeAnonymousIdentity(sessionId) {
   const TABLES = ['gifts', 'danmaku', 'members'];
 
   /*
+   * 只在**已结束**的场次上跑。
+   *
+   * 场次进行中不查库的理由：
+   *   ① 直播中的同场统计已经由 sessionUserKey（secUid → webcastUid）在读取时归并，
+   *      不需要把历史行改名；
+   *   ② 这是同步 SQLite 调用，跑在采集进程的事件循环里，一动就会堵住写库和面板；
+   *   ③ 一场 8 千人时单次桥接要几十秒，而真正要补的行只有一两百行。
+   *
+   * 所有结束路径都会走 recomputeSessionAggregates()，桥接在那里跑一次就够。
+   */
+  try {
+    const st = d.prepare('SELECT end_time FROM sessions WHERE id = ?').get(sessionId);
+    if (!st || !st.end_time) return 0;
+  } catch (e) {
+    return 0;
+  }
+
+  /*
    * 第一步：先找出「需要补身份的行」，而不是「本场所有观众」。
    *
    * 原来的实现方向是反的：拿本场每个 webcast_uid（等于观众人数，实测一场 8 千人）
