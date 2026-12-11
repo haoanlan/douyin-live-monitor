@@ -39,7 +39,10 @@ export interface NotifyLog {
 }
 
 export function fetchNotifyMeta() {
-  return request.get<{ events: { key: string; label: string; group: string }[]; channelTypes: { key: string; label: string; hint: string }[] }>({
+  return request.get<{
+    events: { key: string; label: string; group: string }[]
+    channelTypes: { key: string; label: string; hint: string }[]
+  }>({
     url: '/api/notify/meta'
   })
 }
@@ -53,10 +56,17 @@ export function saveNotifyChannel(data: Partial<NotifyChannel>) {
 }
 
 export function deleteNotifyChannel(id: number) {
-  return request.post<{ items: NotifyChannel[] }>({ url: '/api/notify/channels/delete', data: { id } })
+  return request.post<{ items: NotifyChannel[] }>({
+    url: '/api/notify/channels/delete',
+    data: { id }
+  })
 }
 
-export function testNotifyChannel(data: { id?: number; type?: string; config?: Record<string, unknown> }) {
+export function testNotifyChannel(data: {
+  id?: number
+  type?: string
+  config?: Record<string, unknown>
+}) {
   return request.post<{ ok: boolean; error?: string }>({ url: '/api/notify/channels/test', data })
 }
 
@@ -70,7 +80,9 @@ export function saveNotifyRule(data: Partial<NotifyRule>) {
 
 /** 规则「发送测试」：按当前选中的渠道各发一条样例，返回每个渠道的结果 */
 export function testNotifyRule(data: { event?: string; channel_ids: number[] }) {
-  return request.post<{ results: { channel_id: number; name?: string; type?: string; ok: boolean; error?: string }[] }>({
+  return request.post<{
+    results: { channel_id: number; name?: string; type?: string; ok: boolean; error?: string }[]
+  }>({
     url: '/api/notify/rules/test',
     data
   })

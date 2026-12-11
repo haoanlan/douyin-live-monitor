@@ -58,12 +58,7 @@ export function apiErrorMessage(e: unknown, fallback = '请求失败'): string {
     return pickMessage(e.data) || e.message || fallback
   }
   const ax = e as AxiosErrorLike
-  return (
-    ax?.backendMessage ||
-    pickMessage(ax?.response?.data) ||
-    ax?.message ||
-    fallback
-  )
+  return ax?.backendMessage || pickMessage(ax?.response?.data) || ax?.message || fallback
 }
 
 /**
@@ -103,7 +98,8 @@ export function humanizeRequestError(e: unknown, fallback = '请求失败'): str
   const ax = e as AxiosErrorLike & { code?: string; status?: number }
   const status = ax?.response?.status ?? ax?.status ?? (e as HttpErrorLike)?.status
   // 后端自己给的原因通常最具体（例如「房间 X 已在监控」）
-  const backend = ax?.backendMessage || pickMessage(ax?.response?.data) || pickMessage((e as HttpErrorLike)?.data)
+  const backend =
+    ax?.backendMessage || pickMessage(ax?.response?.data) || pickMessage((e as HttpErrorLike)?.data)
 
   /*
    * 5xx 例外：服务端错误的后端 message 常常是 "internal error" 这类通用英文，
@@ -129,8 +125,9 @@ export function humanizeRequestError(e: unknown, fallback = '请求失败'): str
   }
 
   // 3) 没有响应：网络层/超时
-  if (ax?.code === 'ECONNABORTED' || /timeout/i.test(raw)) return '请求超时 —— 后端可能正在处理大数据量'
-  if (ax?.code === 'ERR_NETWORK' || /Network Error/i.test(raw)) return '无法连接后端服务 —— 请确认仪表盘进程还在运行'
+  if (ax?.code === 'ECONNABORTED' || /timeout/i.test(raw))
+    return '请求超时 —— 后端可能正在处理大数据量'
+  if (ax?.code === 'ERR_NETWORK' || /Network Error/i.test(raw))
+    return '无法连接后端服务 —— 请确认仪表盘进程还在运行'
   return raw || fallback
 }
-

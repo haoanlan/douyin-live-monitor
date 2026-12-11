@@ -193,7 +193,9 @@ export function fmtSessionRange(start: any, end: any, short = false): string {
   const e = toDate(end)
   if (!s || !e) return `${head} → ${short ? fmtShortDateTime(end) : fmtTime(end)}`
   const sameDay =
-    s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth() && s.getDate() === e.getDate()
+    s.getFullYear() === e.getFullYear() &&
+    s.getMonth() === e.getMonth() &&
+    s.getDate() === e.getDate()
   if (sameDay) return `${head} → ${fmtHm(end)}`
   return `${head} → ${short ? fmtShortDateTime(end) : fmtTime(end)}`
 }

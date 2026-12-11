@@ -205,7 +205,9 @@
       align: 'left',
       fixed: 'right', // 移动端横向滚动时操作列钉在右边
       formatter: (row: AppRouteRecord) => {
-        const buttonStyle = { style: 'display:flex;align-items:center;justify-content:flex-start;gap:4px;width:100%' }
+        const buttonStyle = {
+          style: 'display:flex;align-items:center;justify-content:flex-start;gap:4px;width:100%'
+        }
 
         if (row.meta?.isAuthButton) {
           return h('div', buttonStyle, [
@@ -482,11 +484,15 @@
       return
     }
     try {
-      await ElMessageBox.confirm(`确定删除菜单「${(row as any)?.meta?.title || key}」吗？删除后无法恢复`, '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      })
+      await ElMessageBox.confirm(
+        `确定删除菜单「${(row as any)?.meta?.title || key}」吗？删除后无法恢复`,
+        '提示',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }
+      )
     } catch {
       return
     }

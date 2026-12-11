@@ -58,7 +58,8 @@
       {{ navLog.join('\n') || '(no nav yet)' }}
     </div>
 
-    <!-- 全屏页面切换过渡遮罩（用于提升页面切换视觉体验） -->    <Teleport to="body">
+    <!-- 全屏页面切换过渡遮罩（用于提升页面切换视觉体验） -->
+    <Teleport to="body">
       <div
         v-show="showTransitionMask"
         class="fixed top-0 left-0 z-[2000] w-screen h-screen pointer-events-none bg-box"
@@ -110,7 +111,10 @@
    */
   /** Transition 钩子：记录进/出场（判断是真在过渡，还是没有过渡也在闪） */
   function onTransitionEnter(el: Element) {
-    pushNav(`ENTER y=${Math.round(window.scrollY)} ` + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
+    pushNav(
+      `ENTER y=${Math.round(window.scrollY)} ` +
+        (el instanceof HTMLElement ? el.className.split(' ')[0] : '')
+    )
 
     // before-enter：旧页已移除、新页未插入 —— 此刻归零用户看不到跳变。
     // 非 pop 导航的滚动归零统一在这里做（scrollBehavior 已返回 false）。
@@ -119,7 +123,10 @@
     document.getElementById('app-main')?.scrollTo?.({ top: 0, behavior: 'auto' })
   }
   function onTransitionLeave(el: Element) {
-    pushNav(`LEAVE y=${Math.round(window.scrollY)} ` + (el instanceof HTMLElement ? el.className.split(' ')[0] : ''))
+    pushNav(
+      `LEAVE y=${Math.round(window.scrollY)} ` +
+        (el instanceof HTMLElement ? el.className.split(' ')[0] : '')
+    )
   }
 
   const { containerMinHeight } = useAutoLayoutHeight()
@@ -171,28 +178,25 @@
     })
   })
 
-  const containerStyle = computed(
-    (): CSSProperties =>
-      isFullPage.value
-        ? {
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100vh',
-            zIndex: 2500,
-            background: 'var(--default-bg-color)'
-          }
-        : {
-            maxWidth: containerWidth.value
-          }
+  const containerStyle = computed((): CSSProperties =>
+    isFullPage.value
+      ? {
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100vh',
+          zIndex: 2500,
+          background: 'var(--default-bg-color)'
+        }
+      : {
+          maxWidth: containerWidth.value
+        }
   )
 
-  const contentStyle = computed(
-    (): CSSProperties => ({
-      minHeight: containerMinHeight.value
-    })
-  )
+  const contentStyle = computed((): CSSProperties => ({
+    minHeight: containerMinHeight.value
+  }))
 
   const reload = () => {
     isRefresh.value = false

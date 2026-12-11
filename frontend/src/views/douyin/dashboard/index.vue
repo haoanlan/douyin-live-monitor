@@ -91,13 +91,30 @@
             代理挂了（或者根本没启动）照样绿。现在用后端随 /api/status 给的代理探活结果。
           -->
           <el-tag
-            :type="statusError ? 'info' : proxyHealthy ? 'success' : proxyReachable ? 'warning' : 'danger'"
+            :type="
+              statusError
+                ? 'info'
+                : proxyHealthy
+                  ? 'success'
+                  : proxyReachable
+                    ? 'warning'
+                    : 'danger'
+            "
             size="small"
             effect="light"
-            style="max-width: 100%; white-space: normal; height: auto; line-height: 1.25; padding-top: 2px; padding-bottom: 2px"
+            style="
+              max-width: 100%;
+              white-space: normal;
+              height: auto;
+              line-height: 1.25;
+              padding-top: 2px;
+              padding-bottom: 2px;
+            "
           >
             <template v-if="statusError">状态未知</template>
-            <template v-else-if="!proxyHealthy">{{ proxyReachable ? '响应异常' : '未运行' }}</template>
+            <template v-else-if="!proxyHealthy">{{
+              proxyReachable ? '响应异常' : '未运行'
+            }}</template>
             <template v-else-if="proxyTag">
               <!-- 390px 手机上完整版本号会把标签顶成两行，窄屏只留补丁号 -->
               <span class="sm:hidden">正常 · {{ proxyTagShort }}</span>
@@ -155,7 +172,10 @@
               :key="i"
               class="dy-rank-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
             >
-              <el-skeleton-item variant="text" style="width: 24px; height: 24px; border-radius: 6px" />
+              <el-skeleton-item
+                variant="text"
+                style="width: 24px; height: 24px; border-radius: 6px"
+              />
               <el-skeleton-item variant="circle" style="width: 32px; height: 32px" />
               <!--
                 每行再包一层真实字体类：容器高度由 line-height 决定
@@ -179,7 +199,13 @@
               <el-skeleton-item variant="text" style="width: 56px; height: 14px" />
             </div>
           </div>
-          <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4 relative" appear>
+          <TransitionGroup
+            v-else
+            name="dy-list"
+            tag="div"
+            class="flex flex-col gap-2.5 mt-4 relative"
+            appear
+          >
             <div
               v-for="(p, i) in overview?.peakSessions || []"
               :key="p.id"
@@ -227,13 +253,25 @@
               :key="i"
               class="dy-rank-row flex items-center gap-2.5 rounded-xl bg-g-100/50 px-3 py-2 min-h-[52px]"
             >
-              <el-skeleton-item variant="text" style="width: 24px; height: 24px; border-radius: 6px" />
-              <el-skeleton-item variant="text" style="width: 28px; height: 28px; border-radius: 6px" />
+              <el-skeleton-item
+                variant="text"
+                style="width: 24px; height: 24px; border-radius: 6px"
+              />
+              <el-skeleton-item
+                variant="text"
+                style="width: 28px; height: 28px; border-radius: 6px"
+              />
               <el-skeleton-item variant="text" style="flex: 1; height: 14px" />
               <el-skeleton-item variant="text" style="width: 64px; height: 14px" />
             </div>
           </div>
-          <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4 relative" appear>
+          <TransitionGroup
+            v-else
+            name="dy-list"
+            tag="div"
+            class="flex flex-col gap-2.5 mt-4 relative"
+            appear
+          >
             <div
               v-for="(g, i) in (overview?.topGifts || []).slice(0, 5)"
               :key="g.name"
@@ -282,14 +320,27 @@
           -->
           <!-- 同形骨架：与真实 .dy-rank-row 一致（24 名次 + 32 头像 + 名字 + 数值），5 行 = Top 5 -->
           <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4 relative">
-            <div v-for="i in 5" :key="i" class="dy-rank-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2">
-              <el-skeleton-item variant="text" style="width: 24px; height: 24px; border-radius: 6px" />
+            <div
+              v-for="i in 5"
+              :key="i"
+              class="dy-rank-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+            >
+              <el-skeleton-item
+                variant="text"
+                style="width: 24px; height: 24px; border-radius: 6px"
+              />
               <el-skeleton-item variant="circle" style="width: 32px; height: 32px" />
               <el-skeleton-item variant="text" style="flex: 1; height: 14px" />
               <el-skeleton-item variant="text" style="width: 64px; height: 14px" />
             </div>
           </div>
-          <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4 relative" appear>
+          <TransitionGroup
+            v-else
+            name="dy-list"
+            tag="div"
+            class="flex flex-col gap-2.5 mt-4 relative"
+            appear
+          >
             <div
               v-for="(u, i) in overview?.topUsers || []"
               :key="u.sec_uid || u.nickname"
@@ -303,11 +354,17 @@
                 :class="rankClass(i)"
                 >{{ i + 1 }}</span
               >
-              <el-avatar :size="32" :src="u.avatar" class="shrink-0">{{ u.nickname?.[0] }}</el-avatar>
+              <el-avatar :size="32" :src="u.avatar" class="shrink-0">{{
+                u.nickname?.[0]
+              }}</el-avatar>
               <span class="flex-1 min-w-0 text-sm truncate">{{ u.nickname }}</span>
               <span class="text-sm font-bold text-theme shrink-0">{{ fmtFull(u.diamonds) }}钻</span>
             </div>
-            <el-empty v-if="loadFailed || !overview?.topUsers?.length" :description="loadFailed ? EMPTY_LOAD_FAILED : '暂无数据'" :image-size="60" />
+            <el-empty
+              v-if="loadFailed || !overview?.topUsers?.length"
+              :description="loadFailed ? EMPTY_LOAD_FAILED : '暂无数据'"
+              :image-size="60"
+            />
           </TransitionGroup>
         </div>
       </el-col>
@@ -321,14 +378,27 @@
           </div>
           <!-- 同形骨架：与真实 .dy-rank-row 一致（24 名次 + 32 头像 + 名字 + 数值），5 行 = Top 5 -->
           <div v-if="!overview && !overviewError" class="flex flex-col gap-2.5 mt-4 relative">
-            <div v-for="i in 5" :key="i" class="dy-rank-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2">
-              <el-skeleton-item variant="text" style="width: 24px; height: 24px; border-radius: 6px" />
+            <div
+              v-for="i in 5"
+              :key="i"
+              class="dy-rank-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+            >
+              <el-skeleton-item
+                variant="text"
+                style="width: 24px; height: 24px; border-radius: 6px"
+              />
               <el-skeleton-item variant="circle" style="width: 32px; height: 32px" />
               <el-skeleton-item variant="text" style="flex: 1; height: 14px" />
               <el-skeleton-item variant="text" style="width: 64px; height: 14px" />
             </div>
           </div>
-          <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4 relative" appear>
+          <TransitionGroup
+            v-else
+            name="dy-list"
+            tag="div"
+            class="flex flex-col gap-2.5 mt-4 relative"
+            appear
+          >
             <div
               v-for="(d, i) in overview?.topDanmaku || []"
               :key="d.sec_uid || d.nickname"
@@ -342,7 +412,9 @@
                 :class="rankClass(i)"
                 >{{ i + 1 }}</span
               >
-              <el-avatar :size="32" :src="d.avatar" class="shrink-0">{{ d.nickname?.[0] }}</el-avatar>
+              <el-avatar :size="32" :src="d.avatar" class="shrink-0">{{
+                d.nickname?.[0]
+              }}</el-avatar>
               <span class="flex-1 min-w-0 text-sm truncate">{{ d.nickname }}</span>
               <span class="text-sm font-bold text-g-800 shrink-0" :title="fmtTitle(d.count)"
                 >{{ fmtFull(d.count) }}条</span
@@ -395,14 +467,22 @@
             <el-skeleton-item variant="text" style="width: 56px; height: 16px" />
             <ArtSvgIcon icon="ri:arrow-right-s-line" class="text-base text-g-400 shrink-0" />
           </div>
-          <div class="flex items-center gap-4 mt-2 pt-2 border-t border-g-100/80 text-xs text-g-600 flex-wrap">
+          <div
+            class="flex items-center gap-4 mt-2 pt-2 border-t border-g-100/80 text-xs text-g-600 flex-wrap"
+          >
             <el-skeleton-item variant="text" style="width: 72px; height: 16px" />
             <el-skeleton-item variant="text" style="width: 56px; height: 16px" />
             <el-skeleton-item variant="text" style="width: 64px; height: 16px" />
           </div>
         </div>
       </div>
-      <TransitionGroup v-else name="dy-list" tag="div" class="flex flex-col gap-2.5 mt-4 relative" appear>
+      <TransitionGroup
+        v-else
+        name="dy-list"
+        tag="div"
+        class="flex flex-col gap-2.5 mt-4 relative"
+        appear
+      >
         <div
           v-for="s in overview?.recentSessions || []"
           :key="s.id"
@@ -463,10 +543,6 @@
 </template>
 
 <script setup lang="ts">
-
-  /** 「最近场次」这条是否还没结算（直播中 / 三项全 0）→ 显示 — 而不是 0 */
-  const sessionEmpty = (s: any) =>
-    !!s?.is_live || (!s?.diamonds && !s?.danmaku && !s?.users)
   import { computed, h, onActivated, onDeactivated, onMounted, onUnmounted, ref, watch } from 'vue'
   import { useRouter } from 'vue-router'
   import { useTransition } from '@vueuse/core'
@@ -474,7 +550,7 @@
   import { fetchOverview, fetchStatus, type OverviewData, type DaemonStatus } from '@/api/douyin'
   import { fmtNum, fmtFull, fmtTitle, fmtTime, fmtAgo, rankClass } from '@/utils/format'
   import { humanizeRequestError } from '@/utils/douyin-error'
-import { consumeDataDirty } from '@/utils/data-freshness'
+  import { consumeDataDirty } from '@/utils/data-freshness'
 
   defineOptions({ name: 'DouyinDashboard' })
 
@@ -540,28 +616,32 @@ import { consumeDataDirty } from '@/utils/data-freshness'
    * 两个都失败 → 一条，标题说明"整体不可达"，正文分别列出原因与数据停在哪；
    * 只有一个失败 → 仍然单独显示，便于判断是哪个子系统的问题。
    */
-  const connAlert = computed<{ type: 'error' | 'warning'; title: string; lines: string[] } | null>(() => {
-    const both = Boolean(statusError.value && overviewError.value)
-    if (both) {
-      const lines = [`监控状态：${statusError.value}`, `历史总览：${overviewError.value}`]
-      if (lastOverviewAt.value) {
-        lines.push(`页面上的数据是 ${fmtAgo(lastOverviewAt.value)}（${fmtTime(lastOverviewAt.value)}）的，可能已经不准`)
-      } else {
-        lines.push('尚未成功获取过数据')
+  const connAlert = computed<{ type: 'error' | 'warning'; title: string; lines: string[] } | null>(
+    () => {
+      const both = Boolean(statusError.value && overviewError.value)
+      if (both) {
+        const lines = [`监控状态：${statusError.value}`, `历史总览：${overviewError.value}`]
+        if (lastOverviewAt.value) {
+          lines.push(
+            `页面上的数据是 ${fmtAgo(lastOverviewAt.value)}（${fmtTime(lastOverviewAt.value)}）的，可能已经不准`
+          )
+        } else {
+          lines.push('尚未成功获取过数据')
+        }
+        return { type: 'error', title: '无法连接后端服务 —— 页面显示的是旧数据', lines }
       }
-      return { type: 'error', title: '无法连接后端服务 —— 页面显示的是旧数据', lines }
+      if (statusError.value) {
+        const lines = [statusError.value]
+        if (lastStatusAt.value) lines.push(`状态数据停留在 ${fmtAgo(lastStatusAt.value)}`)
+        lines.push('下面四张状态卡显示的可能不是当前真实情况')
+        return { type: 'error', title: '监控状态获取失败', lines }
+      }
+      if (overviewError.value) {
+        return { type: 'error', title: '历史总览数据加载失败', lines: [overviewError.value] }
+      }
+      return null
     }
-    if (statusError.value) {
-      const lines = [statusError.value]
-      if (lastStatusAt.value) lines.push(`状态数据停留在 ${fmtAgo(lastStatusAt.value)}`)
-      lines.push('下面四张状态卡显示的可能不是当前真实情况')
-      return { type: 'error', title: '监控状态获取失败', lines }
-    }
-    if (overviewError.value) {
-      return { type: 'error', title: '历史总览数据加载失败', lines: [overviewError.value] }
-    }
-    return null
-  })
+  )
 
   /**
    * "取数失败且从来没有成功过" —— 此时各榜单卡要显示"数据未加载"而不是"暂无数据"。
@@ -640,7 +720,9 @@ import { consumeDataDirty } from '@/utils/data-freshness'
         position: 'bottom-right',
         message: () =>
           h('div', { class: 'flex flex-col gap-2' }, [
-            ...v.lines.map((line) => h('div', { class: 'text-xs leading-relaxed break-all' }, line)),
+            ...v.lines.map((line) =>
+              h('div', { class: 'text-xs leading-relaxed break-all' }, line)
+            ),
             h(
               ElButton,
               { size: 'small', type: 'primary', plain: true, onClick: () => retryAll() },
@@ -1009,4 +1091,5 @@ import { consumeDataDirty } from '@/utils/data-freshness'
   .dy-rank-row.dy-rank-clickable:focus-visible {
     outline: 2px solid var(--theme-color);
     outline-offset: 2px;
-  }</style>
+  }
+</style>

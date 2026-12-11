@@ -19,7 +19,9 @@ const modules = import.meta.glob('../../views/**/*.vue')
 function resolveLoader(componentPath: string): (() => Promise<any>) | null {
   if (!componentPath) return null
   return (
-    modules[`../../views${componentPath}.vue`] || modules[`../../views${componentPath}/index.vue`] || null
+    modules[`../../views${componentPath}.vue`] ||
+    modules[`../../views${componentPath}/index.vue`] ||
+    null
   )
 }
 

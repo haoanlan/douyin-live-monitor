@@ -25,7 +25,12 @@ export const douyinRoutes: AppRouteRecord = {
       path: 'rooms',
       name: 'DouyinRooms',
       component: '/douyin/rooms',
-      meta: { title: 'menus.douyin.rooms', icon: 'ri:live-line', keepAlive: true, roles: ['R_SUPER', 'R_GUEST'] }
+      meta: {
+        title: 'menus.douyin.rooms',
+        icon: 'ri:live-line',
+        keepAlive: true,
+        roles: ['R_SUPER', 'R_GUEST']
+      }
     },
     {
       path: 'sessions',

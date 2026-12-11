@@ -5,7 +5,9 @@
        不再靠 100dvh - 220px 硬算（估小了溢出一点、估大了留白）。 -->
   <div class="douyin-page dy-stagger art-full-height">
     <!-- 顶部工具条 -->
-    <div class="art-card dy-toolbar mb-5 shrink-0 flex items-center justify-between gap-4 flex-wrap">
+    <div
+      class="art-card dy-toolbar mb-5 shrink-0 flex items-center justify-between gap-4 flex-wrap"
+    >
       <!--
         左侧标题块：标题 + 结果汇总（「N 个匹配用户」+ ⓘ）同一行。
         汇总原来有「匹配用户 / 参与场次 / 累计钻石」三段、且独占一整行（basis-full）——
@@ -33,7 +35,8 @@
             <span v-else-if="queryError" class="text-danger">查询失败</span>
             <template v-else>
               <span class="inline-flex items-baseline gap-1 shrink-0">
-                <b class="dy-count text-g-900">{{ searched ? resultTotal : 0 }}</b>个匹配用户
+                <b class="dy-count text-g-900">{{ searched ? resultTotal : 0 }}</b
+                >个匹配用户
               </span>
               <!-- 原来口径挂在 title 上、明细在结果区另一个 ⓘ，现在合到这一个 -->
               <el-tooltip placement="top" :show-after="100">
@@ -205,14 +208,14 @@
       <ElRow v-if="loading && !sortedUsers.length" :gutter="20">
         <ElCol v-for="i in 4" :key="i" :sm="24" :md="12" :lg="12" class="mb-5">
           <div class="art-card px-5 py-5 min-h-[300px]">
-          <div class="flex items-center gap-4">
-            <el-skeleton-item variant="circle" style="width: 56px; height: 56px" />
-            <div class="flex-1 min-w-0">
-              <el-skeleton-item variant="h3" style="width: 40%" />
-              <el-skeleton-item variant="text" style="width: 70%; margin-top: 8px" />
+            <div class="flex items-center gap-4">
+              <el-skeleton-item variant="circle" style="width: 56px; height: 56px" />
+              <div class="flex-1 min-w-0">
+                <el-skeleton-item variant="h3" style="width: 40%" />
+                <el-skeleton-item variant="text" style="width: 70%; margin-top: 8px" />
+              </div>
             </div>
-          </div>
-          <el-skeleton :rows="3" animated class="mt-4" />
+            <el-skeleton :rows="3" animated class="mt-4" />
           </div>
         </ElCol>
       </ElRow>
@@ -257,7 +260,11 @@
           :key="`${lastQuery}|${lastScope}|${resultTotal}|${returnedCount}`"
           :gutter="20"
           class="dy-fade-in"
-          :class="loading ? 'opacity-60 transition-opacity duration-200' : 'transition-opacity duration-200'"
+          :class="
+            loading
+              ? 'opacity-60 transition-opacity duration-200'
+              : 'transition-opacity duration-200'
+          "
         >
           <ElCol
             v-for="u in sortedUsers"
@@ -311,41 +318,74 @@
               </div>
 
               <!-- 卡片级整行：左「归属地」，右「曾用名」入口 -->
-              <div class="flex items-center justify-between gap-2 mt-2 w-full text-xs text-g-500 leading-5">
-                <span class="flex items-center gap-1 min-w-0 px-2 py-[3px] overflow-hidden bg-g-100" style="border-radius: calc(var(--custom-radius) / 2 + 2px)">
+              <div
+                class="flex items-center justify-between gap-2 mt-2 w-full text-xs text-g-500 leading-5"
+              >
+                <span
+                  class="flex items-center gap-1 min-w-0 px-2 py-[3px] overflow-hidden bg-g-100"
+                  style="border-radius: calc(var(--custom-radius) / 2 + 2px)"
+                >
                   <ArtSvgIcon icon="ri:map-pin-line" class="text-g-400 shrink-0" />
                   <span class="truncate">{{ u.ip_location || '--' }}</span>
-                  <span v-if="u.user_gender" class="shrink-0">· {{ u.user_gender === 1 ? '男' : '女' }}</span>
+                  <span v-if="u.user_gender" class="shrink-0"
+                    >· {{ u.user_gender === 1 ? '男' : '女' }}</span
+                  >
                   <span v-if="u.session_count" class="shrink-0">· {{ u.session_count }} 场</span>
-                  <span v-if="u.matched_last_time" class="shrink-0">· {{ fmtDate(u.matched_last_time) }}</span>
+                  <span v-if="u.matched_last_time" class="shrink-0"
+                    >· {{ fmtDate(u.matched_last_time) }}</span
+                  >
                   <span v-if="u.is_private" class="text-warning shrink-0">· 私密</span>
                   <span v-if="!u.sec_uid" class="text-g-400 shrink-0">无标识</span>
                 </span>
-          <div class="flex items-center justify-end px-2 py-[3px] min-w-0 bg-g-100 shrink-0" style="border-radius: calc(var(--custom-radius) / 2 + 2px)">
-          <el-popover placement="top" :width="280" trigger="click" popper-class="dy-alias-pop">
-          <template #reference>
-          <button class="inline-flex items-center gap-0.5 text-[11px] leading-5 text-theme">
-          <ArtSvgIcon icon="ri:history-line" class="text-[12px]" />
-          曾用名 {{ aliasNames(u).length }} 个
-          <ArtSvgIcon icon="ri:arrow-right-s-line" class="text-[12px]" />
-          </button>
-          </template>
-          <div class="text-xs text-g-500 mb-2">库内出现过的名字（不含游客/匿名名）：</div>
-          <div class="max-h-[240px] overflow-auto flex flex-wrap gap-1.5">
-          <el-tag v-for="n in aliasNames(u)" :key="n" size="small" effect="plain" type="info" style="white-space: nowrap">
-          {{ n }}
-          </el-tag>
-          </div>
-          <template v-if="tempAliases(u).length">
-          <div class="text-xs text-g-500 mt-3 mb-2">另有 {{ tempAliases(u).length }} 个游客/匿名名：</div>
-          <div class="max-h-[160px] overflow-auto flex flex-wrap gap-1.5">
-          <el-tag v-for="a in tempAliases(u)" :key="a.nickname" size="small" effect="plain">
-          {{ a.nickname }}
-          </el-tag>
-          </div>
-          </template>
-          </el-popover>
-          </div>
+                <div
+                  class="flex items-center justify-end px-2 py-[3px] min-w-0 bg-g-100 shrink-0"
+                  style="border-radius: calc(var(--custom-radius) / 2 + 2px)"
+                >
+                  <el-popover
+                    placement="top"
+                    :width="280"
+                    trigger="click"
+                    popper-class="dy-alias-pop"
+                  >
+                    <template #reference>
+                      <button
+                        class="inline-flex items-center gap-0.5 text-[11px] leading-5 text-theme"
+                      >
+                        <ArtSvgIcon icon="ri:history-line" class="text-[12px]" />
+                        曾用名 {{ aliasNames(u).length }} 个
+                        <ArtSvgIcon icon="ri:arrow-right-s-line" class="text-[12px]" />
+                      </button>
+                    </template>
+                    <div class="text-xs text-g-500 mb-2">库内出现过的名字（不含游客/匿名名）：</div>
+                    <div class="max-h-[240px] overflow-auto flex flex-wrap gap-1.5">
+                      <el-tag
+                        v-for="n in aliasNames(u)"
+                        :key="n"
+                        size="small"
+                        effect="plain"
+                        type="info"
+                        style="white-space: nowrap"
+                      >
+                        {{ n }}
+                      </el-tag>
+                    </div>
+                    <template v-if="tempAliases(u).length">
+                      <div class="text-xs text-g-500 mt-3 mb-2"
+                        >另有 {{ tempAliases(u).length }} 个游客/匿名名：</div
+                      >
+                      <div class="max-h-[160px] overflow-auto flex flex-wrap gap-1.5">
+                        <el-tag
+                          v-for="a in tempAliases(u)"
+                          :key="a.nickname"
+                          size="small"
+                          effect="plain"
+                        >
+                          {{ a.nickname }}
+                        </el-tag>
+                      </div>
+                    </template>
+                  </el-popover>
+                </div>
               </div>
 
               <!-- 仅进场用户：三个空格子降噪成一行（占结果的大多数，满屏虚线格最扎眼） -->
@@ -405,7 +445,9 @@
                       {{ u.total_diamonds ? fmtNum(u.total_diamonds) : '—' }}
                     </div>
                   </div>
-                  <div class="dy-stat-tile relative px-4 py-3.5 border border-g-300/85 rounded-xl max-md:col-span-2">
+                  <div
+                    class="dy-stat-tile relative px-4 py-3.5 border border-g-300/85 rounded-xl max-md:col-span-2"
+                  >
                     <div class="flex items-center justify-between gap-2">
                       <span class="min-w-0 truncate text-xs text-g-500">弹幕数</span>
                       <span class="size-7 shrink-0 rounded-md flex-cc bg-theme/10">
@@ -436,20 +478,28 @@
               -->
               <div class="flex flex-col gap-2.5 mt-5 pt-4 border-t border-g-100/80">
                 <div v-if="latestOf(u, 'danmaku')" class="flex items-center gap-2 text-xs">
-                  <span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-500 shrink-0">弹幕</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-500 shrink-0"
+                    >弹幕</span
+                  >
                   <span
                     class="flex-1 min-w-0 truncate text-g-700"
                     v-html="emojiHtml(latestOf(u, 'danmaku').detail)"
                   ></span>
-                  <span class="text-g-400 shrink-0">{{ fmtTime(latestOf(u, 'danmaku').time) }}</span>
+                  <span class="text-g-400 shrink-0">{{
+                    fmtTime(latestOf(u, 'danmaku').time)
+                  }}</span>
                 </div>
                 <div v-else class="flex items-center gap-2 text-xs">
-                  <span class="px-1.5 py-0.5 rounded-md bg-blue-50/60 text-blue-400 shrink-0">弹幕</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-blue-50/60 text-blue-400 shrink-0"
+                    >弹幕</span
+                  >
                   <span class="flex-1 min-w-0 text-g-400">无记录</span>
                 </div>
 
                 <div v-if="latestOf(u, 'gift')" class="flex items-center gap-2 text-xs">
-                  <span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-600 shrink-0">礼物</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-600 shrink-0"
+                    >礼物</span
+                  >
                   <span
                     class="flex-1 min-w-0 truncate text-g-600"
                     v-html="emojiHtml(latestOf(u, 'gift').detail)"
@@ -457,7 +507,9 @@
                   <span class="text-g-400 shrink-0">{{ fmtTime(latestOf(u, 'gift').time) }}</span>
                 </div>
                 <div v-else class="flex items-center gap-2 text-xs">
-                  <span class="px-1.5 py-0.5 rounded-md bg-amber-50/60 text-amber-500 shrink-0">礼物</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-amber-50/60 text-amber-500 shrink-0"
+                    >礼物</span
+                  >
                   <span class="flex-1 min-w-0 text-g-400">无记录</span>
                 </div>
               </div>
@@ -744,7 +796,7 @@
         scoped ? String(scopeId.value) : undefined,
         sess || undefined,
         undefined,
-        false,
+        false
       )
       if (my !== searchSeq) return // 已经有更新的查询发出，丢弃这次的结果
       results.value = res?.users || (Array.isArray(res) ? res : [])
@@ -920,16 +972,13 @@
      * 不撑高的办法不在这里，而在容器：单行 + 横向滚动（见模板里的 dy-alias-scroll）。
      * 排序：最近用过的在前 —— 看的人通常关心"他最近叫什么"。
      */
-    return [...list]
-      .sort((a, b) => (b.last || 0) - (a.last || 0))
-      .map((a) => a.nickname)
+    return [...list].sort((a, b) => (b.last || 0) - (a.last || 0)).map((a) => a.nickname)
   }
 
   /** 自动生成的游客名，收进 popover 里"点开看全部" */
   function tempAliases(u: any): AliasStat[] {
     return aliasList(u).filter((a) => isGeneratedAlias(a))
   }
-
 </script>
 
 <style scoped lang="scss">

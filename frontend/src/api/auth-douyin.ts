@@ -63,7 +63,10 @@ export function changePassword(params: { oldPassword: string; newPassword: strin
  * 后端按前缀 + 解码体积（≤300KB）+ 文件头校验后原串存库，返回入库的那一份。
  */
 export function updateAvatar(avatar: string) {
-  return request.post<{ ok: boolean; avatar: string }>({ url: '/api/user/avatar', data: { avatar } })
+  return request.post<{ ok: boolean; avatar: string }>({
+    url: '/api/user/avatar',
+    data: { avatar }
+  })
 }
 
 /* ---------- 用户管理（仅管理员；后端会再校验一次角色与"最后一个管理员"保护） ---------- */

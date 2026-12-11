@@ -101,7 +101,7 @@ export function renderWordCloud(words: any[], canvasEl?: HTMLCanvasElement | nul
 
   finalWords.forEach(([word, freq], idx) => {
     const ratio = maxFreq > minFreq ? (freq - minFreq) / (maxFreq - minFreq) : 0.5
-    let fontSize = FONT_MIN + ratio * (FONT_MAX - FONT_MIN)
+    const fontSize = FONT_MIN + ratio * (FONT_MAX - FONT_MIN)
     // 放置失败就缩一档重试（最多缩 3 次），别直接丢掉留白
     for (let shrink = 0; shrink <= 3; shrink++) {
       const fs = fontSize * Math.pow(0.82, shrink)

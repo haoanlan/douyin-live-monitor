@@ -1157,7 +1157,15 @@ export interface QrLoginState {
   id?: string
   /** starting/loading=开窗口，waiting=等扫码，scanned=已扫码待确认，saved=已写入，其余为终止态 */
   state?:
-    'starting' | 'loading' | 'waiting' | 'scanned' | 'mfa' | 'saved' | 'error' | 'cancelled' | 'timeout'
+    | 'starting'
+    | 'loading'
+    | 'waiting'
+    | 'scanned'
+    | 'mfa'
+    | 'saved'
+    | 'error'
+    | 'cancelled'
+    | 'timeout'
   message?: string
   /** 二维码（data:image/png;base64,…），等待扫码期间由后端截图给出 */
   qr?: string | null
@@ -1175,7 +1183,10 @@ export function startQrLogin() {
    * "timeout of 20000ms exceeded"（用户反馈）。
    */
   return request.post<QrLoginState>({
-    timeout: 150000, url: '/api/douyin/qrlogin/start', data: {} })
+    timeout: 150000,
+    url: '/api/douyin/qrlogin/start',
+    data: {}
+  })
 }
 
 export function fetchQrLoginStatus(id: string) {
@@ -1272,7 +1283,12 @@ export function fetchGiftPrices(
 
 /** 只保存覆盖价：影响之后的采集，不动历史 */
 export function saveGiftPrice(data: { giftName: string; diamondPerUnit: number; note?: string }) {
-  return request.post<{ ok: boolean; gift_name: string; diamond_per_unit: number; message?: string }>({
+  return request.post<{
+    ok: boolean
+    gift_name: string
+    diamond_per_unit: number
+    message?: string
+  }>({
     url: '/api/gift-prices',
     data
   })
@@ -1301,7 +1317,12 @@ export function previewGiftPriceRepair(gift: string, price: number) {
  * 重算历史：把该礼物的历史行改成新价，并重建受影响场次的全部预聚合。
  * 耗时和受影响场次数成正比（单礼物一般 10~60 秒），前端要放长超时并显示进度提示。
  */
-export function repairGiftPrice(data: { giftName: string; diamondPerUnit: number; note?: string; saveOverride?: boolean }) {
+export function repairGiftPrice(data: {
+  giftName: string
+  diamondPerUnit: number
+  note?: string
+  saveOverride?: boolean
+}) {
   return request.post<{
     ok: boolean
     gift_name: string
@@ -1319,7 +1340,6 @@ export function repairGiftPrice(data: { giftName: string; diamondPerUnit: number
   })
 }
 
-
 // ===== 单价字段同步（只改 gifts.diamond_count，不动任何金额）=====
 
 /** 预览：有多少行 diamond_count 与 total_diamonds/repeat_count 不一致 */
@@ -1327,7 +1347,13 @@ export function previewGiftPriceUnitSync() {
   return request.get<{
     total_rows: number
     gifts: number
-    items: { gift_name: string; rows: number; from_min: number; from_max: number; to_unit: number }[]
+    items: {
+      gift_name: string
+      rows: number
+      from_min: number
+      from_max: number
+      to_unit: number
+    }[]
   }>({ url: '/api/gift-prices/unit-sync/preview', showErrorMessage: false })
 }
 
@@ -1340,7 +1366,6 @@ export function syncGiftPriceUnitFields() {
     showErrorMessage: false
   })
 }
-
 
 // ===== 榜单图片打包下载（多页 → 一个 zip，手机才能存下来）=====
 
@@ -1383,7 +1408,13 @@ export interface ManualGiftPayload {
 
 /** 补录一条礼物（金额 = 单价 × 次数，由后端算） */
 export function addManualGift(sessionId: string | number, payload: ManualGiftPayload) {
-  return request.post<{ ok: boolean; id: number; user_sec_uid: string; virtual: boolean; total_diamonds: number }>({
+  return request.post<{
+    ok: boolean
+    id: number
+    user_sec_uid: string
+    virtual: boolean
+    total_diamonds: number
+  }>({
     // 写完会重算整场聚合，可能要一两秒
     timeout: 60000,
     url: `/api/sessions/${sessionId}/gifts/manual`,
@@ -1414,7 +1445,12 @@ export interface ManualGiftRow {
 
 /** 某场次的补录记录（source='manual'） */
 export function fetchManualGifts(sessionId: string | number) {
-  return request.get<{ session_id: number; count: number; total_diamonds: number; items: ManualGiftRow[] }>({
+  return request.get<{
+    session_id: number
+    count: number
+    total_diamonds: number
+    items: ManualGiftRow[]
+  }>({
     timeout: 30000,
     url: `/api/sessions/${sessionId}/gifts/manual`,
     showErrorMessage: false
@@ -1450,7 +1486,10 @@ export interface AdminRole {
 
 /** 菜单清单 */
 export function adminMenus() {
-  return request.get<{ items: AdminMenuItem[]; count: number }>({ url: "/api/admin/menus", showErrorMessage: false })
+  return request.get<{ items: AdminMenuItem[]; count: number }>({
+    url: '/api/admin/menus',
+    showErrorMessage: false
+  })
 }
 
 /** 角色清单（含菜单数/操作数） */
@@ -1461,28 +1500,43 @@ export function adminRoleMenus(roleKey: string) {
     menus: (AdminMenuItem & { canView: boolean })[]
     grantedCount: number
     actions: string[]
-  }>({ url: "/api/admin/roles/" + encodeURIComponent(roleKey) + "/menus", showErrorMessage: false })
+  }>({ url: '/api/admin/roles/' + encodeURIComponent(roleKey) + '/menus', showErrorMessage: false })
 }
 
 /** 新增菜单 */
 export function adminMenuCreate(body: Partial<AdminMenuItem> & { key: string; title: string }) {
-  return request.post<{ ok: boolean; key: string }>({ url: "/api/admin/menus", data: body, showErrorMessage: false })
+  return request.post<{ ok: boolean; key: string }>({
+    url: '/api/admin/menus',
+    data: body,
+    showErrorMessage: false
+  })
 }
 
 /** 修改菜单（只传要改的字段） */
 export function adminMenuUpdate(key: string, body: Partial<AdminMenuItem>) {
-  return request.put<{ ok: boolean }>({ url: "/api/admin/menus/" + encodeURIComponent(key), data: body, showErrorMessage: false })
+  return request.put<{ ok: boolean }>({
+    url: '/api/admin/menus/' + encodeURIComponent(key),
+    data: body,
+    showErrorMessage: false
+  })
 }
 
 /** 删除菜单（只删表记录，不删代码路由） */
 export function adminMenuDelete(key: string) {
-  return request.del<{ ok: boolean }>({ url: "/api/admin/menus/" + encodeURIComponent(key), showErrorMessage: false })
+  return request.del<{ ok: boolean }>({
+    url: '/api/admin/menus/' + encodeURIComponent(key),
+    showErrorMessage: false
+  })
 }
 
 /** 批量重排序（按数组顺序写 sort = (i+1)*10） */
 /** 整份替换某角色的菜单权限（超管会被后端拒绝） */
 export function adminRoleMenusSave(roleKey: string, keys: string[]) {
-  return request.put<{ ok: boolean; count: number }>({ url: "/api/admin/roles/" + encodeURIComponent(roleKey) + "/menus", data: { keys }, showErrorMessage: false })
+  return request.put<{ ok: boolean; count: number }>({
+    url: '/api/admin/roles/' + encodeURIComponent(roleKey) + '/menus',
+    data: { keys },
+    showErrorMessage: false
+  })
 }
 
 /** 整份替换某角色的操作权限 */
@@ -1494,20 +1548,35 @@ export function getAdminActions() {
 }
 
 export function adminRoleActionsSave(roleKey: string, keys: string[]) {
-  return request.put<{ ok: boolean; count: number }>({ url: "/api/admin/roles/" + encodeURIComponent(roleKey) + "/actions", data: { keys }, showErrorMessage: false })
+  return request.put<{ ok: boolean; count: number }>({
+    url: '/api/admin/roles/' + encodeURIComponent(roleKey) + '/actions',
+    data: { keys },
+    showErrorMessage: false
+  })
 }
 
 /** 新建角色 */
 export function adminRoleCreate(body: { key: string; name: string; note?: string }) {
-  return request.post<{ ok: boolean; key: string }>({ url: "/api/admin/roles", data: body, showErrorMessage: false })
+  return request.post<{ ok: boolean; key: string }>({
+    url: '/api/admin/roles',
+    data: body,
+    showErrorMessage: false
+  })
 }
 
 /** 修改角色（只能改名称 / 备注，key 不可改） */
 export function adminRoleUpdate(key: string, body: { name?: string; note?: string }) {
-  return request.put<{ ok: boolean }>({ url: "/api/admin/roles/" + encodeURIComponent(key), data: body, showErrorMessage: false })
+  return request.put<{ ok: boolean }>({
+    url: '/api/admin/roles/' + encodeURIComponent(key),
+    data: body,
+    showErrorMessage: false
+  })
 }
 
 /** 删除角色（超管、内置访客、以及还有账号在用的角色，后端会拒绝） */
 export function adminRoleDelete(key: string) {
-  return request.del<{ ok: boolean }>({ url: "/api/admin/roles/" + encodeURIComponent(key), showErrorMessage: false })
+  return request.del<{ ok: boolean }>({
+    url: '/api/admin/roles/' + encodeURIComponent(key),
+    showErrorMessage: false
+  })
 }

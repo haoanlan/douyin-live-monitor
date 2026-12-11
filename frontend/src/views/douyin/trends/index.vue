@@ -20,10 +20,10 @@
       空态时才把页面变成确定高度（.dy-trend-fill）：有数据时根节点保持原来的内容高，
       图表区一行都不动。空态下这里只有「页头 + 一张空卡」，卡不撑满就只剩上半屏。
     -->
-    <div
-      class="douyin-page dy-stagger p-4"
-      :class="{ 'dy-trend-fill': !loading && !hasData && !queryError }"
-    >
+  <div
+    class="douyin-page dy-stagger p-4"
+    :class="{ 'dy-trend-fill': !loading && !hasData && !queryError }"
+  >
     <!-- 面包屑统一由顶栏渲染（原来这里那份与顶栏内容一字不差地重复） -->
 
     <!--
@@ -55,10 +55,16 @@
           <div class="min-w-0">
             <div class="flex min-w-0 items-center gap-1.5">
               <h4 class="m-0 min-w-0 flex-1 truncate text-base font-semibold text-g-900">
-                {{ currentHosts.length === 1 ? currentHosts[0]?.name : '已选 ' + currentHosts.length + ' 个直播间' }}
+                {{
+                  currentHosts.length === 1
+                    ? currentHosts[0]?.name
+                    : '已选 ' + currentHosts.length + ' 个直播间'
+                }}
               </h4>
               <!-- 手机上"近 30 天 · 按日 · 33 场"已由下方「数据统计范围」说明，这里只在 ≥sm 显示 -->
-              <span class="hidden shrink-0 rounded bg-g-100 px-1.5 py-0.5 text-[10px] text-g-500 sm:inline-block">
+              <span
+                class="hidden shrink-0 rounded bg-g-100 px-1.5 py-0.5 text-[10px] text-g-500 sm:inline-block"
+              >
                 {{ rangeLabel }} · {{ modeLabel }} · {{ totalSessions }} 场
               </span>
             </div>
@@ -66,9 +72,7 @@
               <template v-if="currentHosts.length > 1">
                 {{ currentHosts.map((h) => h.name).join(' / ') }}
               </template>
-              <template v-else>
-                与上一个等长周期对比 · 改价 / 补录后自动重建
-              </template>
+              <template v-else> 与上一个等长周期对比 · 改价 / 补录后自动重建 </template>
             </p>
           </div>
         </div>
@@ -82,7 +86,12 @@
               type="button"
               class="dy-seg__item"
               :class="{ 'is-active': range === r.value }"
-              @click="range = r.value; refresh()"
+              @click="
+                () => {
+                  range = r.value
+                  refresh()
+                }
+              "
             >
               {{ r.label }}
             </button>
@@ -94,7 +103,12 @@
               type="button"
               class="dy-seg__item"
               :class="{ 'is-active': xMode === m.value }"
-              @click="xMode = m.value; redraw()"
+              @click="
+                () => {
+                  xMode = m.value
+                  redraw()
+                }
+              "
             >
               {{ m.label }}
             </button>
@@ -103,12 +117,19 @@
 
         <!-- 操作：选择直播间 / 粒度（仅手机）/ 刷新 -->
         <div class="order-2 flex shrink-0 items-center gap-2">
-          <el-popover placement="bottom-end" :width="280" trigger="click" popper-class="dy-host-pop">
+          <el-popover
+            placement="bottom-end"
+            :width="280"
+            trigger="click"
+            popper-class="dy-host-pop"
+          >
             <template #reference>
               <button type="button" class="dy-picker-btn">
                 <ArtSvgIcon icon="ri:live-line" />
                 <span class="hidden sm:inline">选择直播间</span>
-                <span v-if="selectedHosts.length" class="dy-picker-btn__count">{{ selectedHosts.length }}</span>
+                <span v-if="selectedHosts.length" class="dy-picker-btn__count">{{
+                  selectedHosts.length
+                }}</span>
                 <ArtSvgIcon icon="ri:arrow-down-s-line" class="dy-picker-btn__caret" />
               </button>
             </template>
@@ -118,16 +139,24 @@
                 v-for="h in hosts"
                 :key="h.hostId"
                 class="dy-host-row"
-                :class="{ 'is-disabled': h.sessionCount === 0, 'is-checked': selectedHosts.includes(h.hostId) }"
+                :class="{
+                  'is-disabled': h.sessionCount === 0,
+                  'is-checked': selectedHosts.includes(h.hostId)
+                }"
                 @click.prevent="toggleHost(h)"
               >
                 <el-checkbox
                   :model-value="selectedHosts.includes(h.hostId)"
-                  :disabled="h.sessionCount === 0 || (!selectedHosts.includes(h.hostId) && selectedHosts.length >= 4)"
+                  :disabled="
+                    h.sessionCount === 0 ||
+                    (!selectedHosts.includes(h.hostId) && selectedHosts.length >= 4)
+                  "
                   @click.stop
                   @change="toggleHost(h)"
                 />
-                <el-avatar :size="20" :src="h.avatar || undefined" class="shrink-0">{{ h.name?.[0] }}</el-avatar>
+                <el-avatar :size="20" :src="h.avatar || undefined" class="shrink-0">{{
+                  h.name?.[0]
+                }}</el-avatar>
                 <span class="min-w-0 flex-1 truncate text-sm text-g-800">{{ h.name }}</span>
                 <span class="shrink-0 text-[11px] text-g-400">{{ h.sessionCount }} 场</span>
               </label>
@@ -136,22 +165,27 @@
 
           <!-- 手机：粒度收成一个下拉，省掉一整行（用 div 包住：el-dropdown 自身的 display 会盖掉 Tailwind 的 sm:hidden） -->
           <div class="sm:hidden">
-          <el-dropdown
-            trigger="click"
-            @command="(v: string) => { xMode = v as typeof xMode.value; redraw() }"
-          >
-            <button type="button" class="dy-picker-btn">
-              <span>{{ modeLabel }}</span>
-              <ArtSvgIcon icon="ri:arrow-down-s-line" class="dy-picker-btn__caret" />
-            </button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item v-for="m in MODE_OPTIONS" :key="m.value" :command="m.value">
-                  {{ m.label }}
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
+            <el-dropdown
+              trigger="click"
+              @command="
+                (v: string) => {
+                  xMode = v as typeof xMode.value
+                  redraw()
+                }
+              "
+            >
+              <button type="button" class="dy-picker-btn">
+                <span>{{ modeLabel }}</span>
+                <ArtSvgIcon icon="ri:arrow-down-s-line" class="dy-picker-btn__caret" />
+              </button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item v-for="m in MODE_OPTIONS" :key="m.value" :command="m.value">
+                    {{ m.label }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
           </div>
 
           <el-button class="dy-refresh-btn" :loading="loading" @click="refresh">
@@ -169,7 +203,12 @@
               type="button"
               class="dy-seg__item"
               :class="{ 'is-active': range === r.value }"
-              @click="range = r.value; refresh()"
+              @click="
+                () => {
+                  range = r.value
+                  refresh()
+                }
+              "
             >
               {{ r.label }}
             </button>
@@ -191,7 +230,14 @@
     >
       <div class="flex items-center gap-3 flex-wrap">
         <span class="text-xs break-all">{{ queryError }}</span>
-        <el-button size="small" type="primary" plain class="!min-w-[88px]" :loading="loading" @click="refresh">
+        <el-button
+          size="small"
+          type="primary"
+          plain
+          class="!min-w-[88px]"
+          :loading="loading"
+          @click="refresh"
+        >
           重试
         </el-button>
       </div>
@@ -302,7 +348,9 @@
     -->
     <div v-else-if="!selectedHosts.length" class="art-card dy-trends-empty p-10">
       <div class="mx-auto flex max-w-[560px] flex-col items-center justify-center text-center">
-        <div class="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-theme/10 text-theme">
+        <div
+          class="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-theme/10 text-theme"
+        >
           <ArtSvgIcon icon="ri:line-chart-line" class="text-xl" />
         </div>
         <h4 class="m-0 text-base font-semibold text-g-900">先选一个直播间</h4>
@@ -317,12 +365,16 @@
             class="dy-quick-host"
             @click="pickQuickHost(h)"
           >
-            <el-avatar :size="18" :src="h.avatar || undefined" class="shrink-0">{{ h.name?.[0] }}</el-avatar>
+            <el-avatar :size="18" :src="h.avatar || undefined" class="shrink-0">{{
+              h.name?.[0]
+            }}</el-avatar>
             <span class="max-w-[120px] truncate">{{ h.name }}</span>
             <span class="text-[11px] text-g-400">{{ h.sessionCount }} 场</span>
           </button>
         </div>
-        <p v-else class="m-0 mt-4 text-xs text-g-400">还没有采集到场次数据，先去「房间管理」添加直播间。</p>
+        <p v-else class="m-0 mt-4 text-xs text-g-400"
+          >还没有采集到场次数据，先去「房间管理」添加直播间。</p
+        >
       </div>
     </div>
 
@@ -348,7 +400,9 @@
           <ArtSvgIcon icon="ri:information-line" class="shrink-0 cursor-help" />
         </el-tooltip>
         <span class="shrink-0">{{ rangeLabel }} · {{ modeLabel }} · {{ totalSessions }} 场</span>
-        <span class="min-w-0 truncate text-g-500">{{ currentHosts.length > 1 ? `（${currentHosts.length} 个直播间）` : '' }}</span>
+        <span class="min-w-0 truncate text-g-500">{{
+          currentHosts.length > 1 ? `（${currentHosts.length} 个直播间）` : ''
+        }}</span>
       </div>
       <div class="dy-kpi-row mb-5 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         <div v-for="k in kpiCards" :key="k.key" class="art-card p-4">
@@ -369,11 +423,15 @@
             </span>
             <span v-else class="shrink-0 text-[11px] leading-none text-g-400">环比 —</span>
           </div>
-          <div class="mt-2 whitespace-nowrap text-xl font-semibold leading-none text-g-900 tabular-nums">{{ k.value }}</div>
-          <div class="mt-2 min-h-[11px] text-[11px] leading-none text-g-400">{{ k.hint || '' }}</div>
+          <div
+            class="mt-2 whitespace-nowrap text-xl font-semibold leading-none text-g-900 tabular-nums"
+            >{{ k.value }}</div
+          >
+          <div class="mt-2 min-h-[11px] text-[11px] leading-none text-g-400">{{
+            k.hint || ''
+          }}</div>
         </div>
       </div>
-
 
       <!--
         ③ 开播时段表现：24 小时 × 周几 的「场均钻石」热力图
@@ -384,7 +442,11 @@
           <div class="title">
             <h4>开播时段表现</h4>
             <p>
-              <b class="text-g-700">{{ scopeLabel }}</b> · 横轴 0–23 点、纵轴周几，颜色是该时段的场均钻石<template v-if="bestSlot"> · 最佳 {{ bestSlot.weekday }} {{ bestSlot.hour }} 点，场均 {{ fmtNum(bestSlot.avg) }} 钻（{{ bestSlot.count }} 场）</template>
+              <b class="text-g-700">{{ scopeLabel }}</b> · 横轴 0–23
+              点、纵轴周几，颜色是该时段的场均钻石<template v-if="bestSlot">
+                · 最佳 {{ bestSlot.weekday }} {{ bestSlot.hour }} 点，场均
+                {{ fmtNum(bestSlot.avg) }} 钻（{{ bestSlot.count }} 场）</template
+              >
             </p>
           </div>
         </div>
@@ -396,13 +458,20 @@
         <div class="dy-heat-wrap mt-2 flex gap-2 overflow-x-auto">
           <!-- 周几标签 -->
           <div class="flex shrink-0 flex-col gap-[3px] pt-[14px]">
-            <div v-for="w in WEEK_LABELS" :key="w" class="flex h-4 items-center text-[10px] text-g-400">
+            <div
+              v-for="w in WEEK_LABELS"
+              :key="w"
+              class="flex h-4 items-center text-[10px] text-g-400"
+            >
               {{ w }}
             </div>
           </div>
           <div class="dy-heat-inner min-w-0 flex-1">
             <!-- 小时刻度 -->
-            <div class="mb-1 grid gap-[3px]" style="grid-template-columns: repeat(24, minmax(0, 1fr))">
+            <div
+              class="mb-1 grid gap-[3px]"
+              style="grid-template-columns: repeat(24, minmax(0, 1fr))"
+            >
               <div
                 v-for="h in 24"
                 :key="'h' + h"
@@ -412,7 +481,12 @@
               </div>
             </div>
             <div class="flex flex-col gap-[3px]">
-              <div v-for="w in WEEK_LABELS" :key="w" class="grid gap-[3px]" style="grid-template-columns: repeat(24, minmax(0, 1fr))">
+              <div
+                v-for="w in WEEK_LABELS"
+                :key="w"
+                class="grid gap-[3px]"
+                style="grid-template-columns: repeat(24, minmax(0, 1fr))"
+              >
                 <div
                   v-for="c in heatCellsFor(w)"
                   :key="w + c.hour"
@@ -425,7 +499,6 @@
           </div>
         </div>
       </div>
-
 
       <!-- 指标开关：自己选要看哪些 -->
       <div class="art-card p-4 mb-5">
@@ -462,26 +535,26 @@
       -->
       <!-- 指标图：宽屏两列并排（原来一列竖排 4 张、每张 288px，一屏放不下又不精致） -->
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 mb-5">
-      <div
-        v-for="m in allMetrics"
-        v-show="activeMetrics.includes(m.key)"
-        :key="m.key"
-        :data-metric="m.key"
-        class="art-card p-5"
-      >
-        <!-- 卡片标题改成一行：图标 + 标题 +（灰字）说明，X 轴提示靠右 -->
-        <div class="mb-3 flex items-center gap-2 min-w-0">
-          <ArtSvgIcon :icon="m.icon" class="text-theme shrink-0" />
-          <h4 class="m-0 shrink-0 text-sm font-medium text-g-900">{{ m.label }}</h4>
-          <span class="truncate text-[11px] text-g-400">{{ m.hint }}</span>
-          <span class="ml-auto hidden shrink-0 text-[11px] text-g-400 md:inline">{{ xAxisLabel }}</span>
+        <div
+          v-for="m in allMetrics"
+          v-show="activeMetrics.includes(m.key)"
+          :key="m.key"
+          :data-metric="m.key"
+          class="art-card p-5"
+        >
+          <!-- 卡片标题改成一行：图标 + 标题 +（灰字）说明，X 轴提示靠右 -->
+          <div class="mb-3 flex items-center gap-2 min-w-0">
+            <ArtSvgIcon :icon="m.icon" class="text-theme shrink-0" />
+            <h4 class="m-0 shrink-0 text-sm font-medium text-g-900">{{ m.label }}</h4>
+            <span class="truncate text-[11px] text-g-400">{{ m.hint }}</span>
+            <span class="ml-auto hidden shrink-0 text-[11px] text-g-400 md:inline">{{
+              xAxisLabel
+            }}</span>
+          </div>
+          <!-- ref 用静态 key，配合下面的 chartRefs 记录 -->
+          <div :ref="recordChart(m.key)" class="h-56"></div>
         </div>
-        <!-- ref 用静态 key，配合下面的 chartRefs 记录 -->
-        <div :ref="recordChart(m.key)" class="h-56"></div>
       </div>
-
-      </div>
-
     </template>
 
     <div v-else-if="!queryError" class="art-card dy-trend-empty p-10">
@@ -498,12 +571,12 @@
   import { computed, nextTick, onActivated, onMounted, onUnmounted, ref, watch } from 'vue'
   import { storeToRefs } from 'pinia'
   import { useChartOps } from '@/hooks/core/useChart'
-  import { useSettingStore } from '@/store/modules/setting'  import { ElMessage } from 'element-plus'
+  import { useSettingStore } from '@/store/modules/setting'
+  import { ElMessage } from 'element-plus'
   import { echarts } from '@/plugins/echarts'
   import {
     fetchHostTrends,
     fetchStreamers,
-    type HostTrendSummary,
     type HostTrendSeries,
     type TrendMetricKey
   } from '@/api/douyin'
@@ -516,28 +589,33 @@
 
   const loading = ref(true)
   const queryError = ref('')
-  const hosts = ref<{ hostId: number; name: string; avatar: string | null; sessionCount: number }[]>([])
+  const hosts = ref<
+    { hostId: number; name: string; avatar: string | null; sessionCount: number }[]
+  >([])
   const selectedHosts = ref<number[]>([])
   const series = ref<HostTrendSeries[]>([])
   const range = ref('30d')
   /** X 轴粒度：场次（默认）/ 日 / 周 / 月 */
   const xMode = ref<'session' | 'day' | 'week' | 'month'>('day')
 
-
   const hasData = computed(() => series.value.some((s) => s.points.length > 0))
 
   /** KPI 卡上展示的四项（平均每场） */
-  const kpiKeys = [
-    { key: 'avgPeakOnline', label: '平均峰值在线', fmt: (v: number) => fmtNum(v) },
-    { key: 'avgDiamonds', label: '平均钻石/场', fmt: (v: number) => fmtNum(v) },
-    { key: 'avgDanmaku', label: '平均弹幕/场', fmt: (v: number) => fmtNum(v) },
-    { key: 'avgDurationMinutes', label: '平均时长', fmt: (v: number) => `${v}分` }
-  ]
 
   /** 全部可选指标 */
   const allMetrics: { key: TrendMetricKey; label: string; icon: string; hint: string }[] = [
-    { key: 'peakOnline', label: '峰值在线', icon: 'ri:signal-wifi-line', hint: '每场最高同时在线人数' },
-    { key: 'diamonds', label: '钻石', icon: 'ri:diamond-line', hint: '礼物收入（按日/周/月时取合计）' },
+    {
+      key: 'peakOnline',
+      label: '峰值在线',
+      icon: 'ri:signal-wifi-line',
+      hint: '每场最高同时在线人数'
+    },
+    {
+      key: 'diamonds',
+      label: '钻石',
+      icon: 'ri:diamond-line',
+      hint: '礼物收入（按日/周/月时取合计）'
+    },
     { key: 'danmaku', label: '弹幕', icon: 'ri:chat-3-line', hint: '每场弹幕条数' },
     { key: 'gifts', label: '礼物数', icon: 'ri:gift-2-line', hint: '每场礼物件数' },
     { key: 'users', label: '参与用户', icon: 'ri:group-line', hint: '每场发过弹幕或送礼的人数' },
@@ -596,16 +674,6 @@ ext`，不能再按当前状态取反一次 ——
   }
 
   /** 与上一周期比：只在有 prevSummary 时给 */
-  function delta(s: HostTrendSeries, key: string) {
-    const prev = s.prevSummary as Record<string, number> | null
-    if (!prev) return null
-    const cur = s.summary[key as keyof HostTrendSummary] as number
-    const old = prev[key]
-    if (!old || old <= 0 || cur === undefined) return null
-    const pct = Math.round(((cur - old) / old) * 100)
-    if (!Number.isFinite(pct) || pct === 0) return null
-    return { up: pct > 0, pct: Math.abs(pct) }
-  }
 
   /**
    * 按 X 轴粒度把「每场」的点聚合。
@@ -889,7 +957,7 @@ ext`，不能再按当前状态取反一次 ——
           hostId: Number(h.id),
           name: h.name,
           // 后端返回的是 avatar（不是 avatar_url）—— 读错字段会让这排头像永远空白（审计 P1-15）
-        avatar: h.avatar ?? h.avatar_url ?? null,
+          avatar: h.avatar ?? h.avatar_url ?? null,
           sessionCount: h.session_count ?? 0
         }))
         .filter((h) => Number.isFinite(h.hostId))
@@ -929,7 +997,11 @@ ext`，不能再按当前状态取反一次 ——
   /* ===== ③ 开播时段表现：24×7 热力图 ===== */
 
   /** 当前选中的直播间（头部展示用） */
-  const currentHosts = computed(() => (series.value.length ? series.value : hosts.value.filter((h) => selectedHosts.value.includes(h.hostId))))
+  const currentHosts = computed(() =>
+    series.value.length
+      ? series.value
+      : hosts.value.filter((h) => selectedHosts.value.includes(h.hostId))
+  )
   const rangeLabel = computed(() => RANGE_OPTIONS.find((r) => r.value === range.value)?.label || '')
   const modeLabel = computed(() => MODE_OPTIONS.find((m) => m.value === xMode.value)?.label || '')
   /** 当前统计范围（直播间名字），给各区块标注"这批数据是谁的" */
@@ -937,7 +1009,9 @@ ext`，不能再按当前状态取反一次 ——
     currentHosts.value.length ? currentHosts.value.map((h) => h.name).join(' / ') : '未选择直播间'
   )
 
-  const totalSessions = computed(() => series.value.reduce((a, s) => a + (s.summary.sessions || 0), 0))
+  const totalSessions = computed(() =>
+    series.value.reduce((a, s) => a + (s.summary.sessions || 0), 0)
+  )
 
   /** 选择/取消一个直播间（最多 4 个） */
   function toggleHost(h: { hostId: number; sessionCount: number }) {
@@ -951,7 +1025,10 @@ ext`，不能再按当前状态取反一次 ——
 
   /** 空状态里"直接点一个"用：只显示有场次的，按场次排序取前 8 个 */
   const quickHosts = computed(() =>
-    hosts.value.filter((h) => h.sessionCount > 0).sort((a, b) => b.sessionCount - a.sessionCount).slice(0, 8)
+    hosts.value
+      .filter((h) => h.sessionCount > 0)
+      .sort((a, b) => b.sessionCount - a.sessionCount)
+      .slice(0, 8)
   )
 
   function pickQuickHost(h: { hostId: number }) {
@@ -966,17 +1043,20 @@ ext`，不能再按当前状态取反一次 ——
     { value: 'all', label: '全部' }
   ]
 
+  // as const：value 收窄成字面量联合，模板里 xMode = m.value 才不会报 TS2322
   const MODE_OPTIONS = [
     { value: 'session', label: '按场次' },
     { value: 'day', label: '按日' },
     { value: 'week', label: '按周' },
     { value: 'month', label: '按月' }
-  ]
+  ] as const
   const WEEK_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
 
   /** 每格累计：钻石之和 / 场次数（点里没有直播时长的，用场次做分母就是"场均"） */
   const heatBuckets = computed(() => {
-    const grid = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => ({ sum: 0, n: 0 })))
+    const grid = Array.from({ length: 7 }, () =>
+      Array.from({ length: 24 }, () => ({ sum: 0, n: 0 }))
+    )
     for (const s of series.value) {
       for (const p of s.points) {
         if (!p.hasData || !p.startAt) continue
@@ -1040,7 +1120,9 @@ ext`，不能再按当前状态取反一次 ——
         hour: hh,
         avg,
         bg: b.n ? `rgba(99, 102, 241, ${(0.12 + ratio * 0.78).toFixed(3)})` : 'transparent',
-        title: b.n ? `${weekday} ${hh}:00 · 场均 ${fmtNum(Math.round(avg))} 钻（${b.n} 场）` : `${weekday} ${hh}:00 · 没有场次`
+        title: b.n
+          ? `${weekday} ${hh}:00 · 场均 ${fmtNum(Math.round(avg))} 钻（${b.n} 场）`
+          : `${weekday} ${hh}:00 · 没有场次`
       }
     })
   }
@@ -1051,8 +1133,12 @@ ext`，不能再按当前状态取反一次 ——
     if (!ss.length) return []
     const nf = (n: number) => new Intl.NumberFormat('zh-CN').format(Math.round(n))
     const pts = ss.flatMap((s) => s.points.filter((p) => p.hasData))
-    const sum = (k: 'diamonds' | 'users' | 'danmaku' | 'durationMinutes') => pts.reduce((a, p) => a + (Number(p[k]) || 0), 0)
-    const diamonds = sum('diamonds'), users = sum('users'), danmaku = sum('danmaku'), minutes = sum('durationMinutes')
+    const sum = (k: 'diamonds' | 'users' | 'danmaku' | 'durationMinutes') =>
+      pts.reduce((a, p) => a + (Number(p[k]) || 0), 0)
+    const diamonds = sum('diamonds'),
+      users = sum('users'),
+      danmaku = sum('danmaku'),
+      minutes = sum('durationMinutes')
     const hours = minutes / 60
     const days = new Set(pts.map((p) => (p.startAt || '').slice(0, 10)).filter(Boolean)).size
     const prevs = ss.map((s) => s.prevSummary).filter((x): x is NonNullable<typeof x> => !!x)
@@ -1063,17 +1149,56 @@ ext`，不能再按当前状态取反一次 ——
       const a = prevAvg(k)
       return a != null && prevSessions ? a * prevSessions : null
     }
-    const pct = (cur: number, prev: number | null) => (prev && prev > 0 ? ((cur - prev) / prev) * 100 : null)
+    const pct = (cur: number, prev: number | null) =>
+      prev && prev > 0 ? ((cur - prev) / prev) * 100 : null
     const withTop10 = ss.filter((s) => typeof s.summary.top10Share === 'number')
-    const top10 = withTop10.length ? withTop10.reduce((a, s) => a + (s.summary.top10Share || 0), 0) / withTop10.length : null
+    const top10 = withTop10.length
+      ? withTop10.reduce((a, s) => a + (s.summary.top10Share || 0), 0) / withTop10.length
+      : null
     const per = (v: number, n: number) => (n > 0 ? nf(v / n) : '—')
     return [
-      { key: 'diamonds', label: '总钻石', value: nf(diamonds), delta: pct(diamonds, prevTotal('avgDiamonds')), hint: '场均 ' + per(diamonds, pts.length) },
-      { key: 'users', label: '送礼用户（人次）', value: nf(users), delta: null, hint: '场均 ' + per(users, pts.length) },
-      { key: 'danmaku', label: '弹幕数', value: nf(danmaku), delta: pct(danmaku, prevTotal('avgDanmaku')), hint: '场均 ' + per(danmaku, pts.length) },
-      { key: 'duration', label: '总时长', value: Math.round(hours) + ' 小时', delta: pct(minutes, prevTotal('avgDurationMinutes')), hint: '开播 ' + days + ' 天 · 场均 ' + per(minutes, pts.length) + ' 分钟' },
-      { key: 'dph', label: '钻 / 时', value: hours > 0 ? nf(diamonds / hours) : '—', delta: null, hint: '按总时长折算' },
-      { key: 'top10', label: 'Top10 占比', value: top10 == null ? '—' : top10.toFixed(1) + '%', delta: null, hint: '前 10 名用户贡献的钻石占比' }
+      {
+        key: 'diamonds',
+        label: '总钻石',
+        value: nf(diamonds),
+        delta: pct(diamonds, prevTotal('avgDiamonds')),
+        hint: '场均 ' + per(diamonds, pts.length)
+      },
+      {
+        key: 'users',
+        label: '送礼用户（人次）',
+        value: nf(users),
+        delta: null,
+        hint: '场均 ' + per(users, pts.length)
+      },
+      {
+        key: 'danmaku',
+        label: '弹幕数',
+        value: nf(danmaku),
+        delta: pct(danmaku, prevTotal('avgDanmaku')),
+        hint: '场均 ' + per(danmaku, pts.length)
+      },
+      {
+        key: 'duration',
+        label: '总时长',
+        value: Math.round(hours) + ' 小时',
+        delta: pct(minutes, prevTotal('avgDurationMinutes')),
+        hint: '开播 ' + days + ' 天 · 场均 ' + per(minutes, pts.length) + ' 分钟'
+      },
+      {
+        key: 'dph',
+        label: '钻 / 时',
+        value: hours > 0 ? nf(diamonds / hours) : '—',
+        delta: null,
+        hint: '按总时长折算'
+      },
+      {
+        key: 'top10',
+        label: 'Top10 占比',
+        value: top10 == null ? '—' : top10.toFixed(1) + '%',
+        delta: null,
+        hint: '前 10 名用户贡献的钻石占比'
+      }
     ]
   })
 

@@ -40,9 +40,7 @@
    */
   const colorMappings = computed<Record<string, string>>(() => ({
     '#C7DEFF': 'var(--el-color-primary-light-6)',
-    '#071F4D': isDark.value
-      ? 'var(--el-color-primary-light-3)'
-      : 'var(--el-color-primary-dark-2)',
+    '#071F4D': isDark.value ? 'var(--el-color-primary-light-3)' : 'var(--el-color-primary-dark-2)',
     '#00E4E5': 'var(--el-color-primary-light-1)',
     '#006EFF': 'var(--el-color-primary)',
     '#fff': 'var(--default-box-color)',

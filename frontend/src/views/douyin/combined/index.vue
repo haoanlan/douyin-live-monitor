@@ -1,72 +1,72 @@
 <template>
   <div class="douyin-page dy-stagger art-full-height flex flex-col">
     <!-- 顶栏（筛选行）：**始终渲染**，不放在数据分支里 —— 否则加载中它不存在、数据回来才整块出现（"闪现"）。 -->
-      <div class="art-card combined-filters mb-5 shrink-0">
-        <div class="combined-filter-row">
-          <div class="combined-filter-item combined-filter-item--select">
-            <el-select
-              v-model="filterStreamerIds"
-              class="combined-filter-select"
-              multiple
-              filterable
-              clearable
-              collapse-tags
-              collapse-tags-tooltip
-              :max-collapse-tags="1"
-              placeholder=""
-              aria-label="筛选主播"
-            >
-              <!--
+    <div class="art-card combined-filters mb-5 shrink-0">
+      <div class="combined-filter-row">
+        <div class="combined-filter-item combined-filter-item--select">
+          <el-select
+            v-model="filterStreamerIds"
+            class="combined-filter-select"
+            multiple
+            filterable
+            clearable
+            collapse-tags
+            collapse-tags-tooltip
+            :max-collapse-tags="1"
+            placeholder=""
+            aria-label="筛选主播"
+          >
+            <!--
                 label 只放主播名：el-select 的已选标签显示的是 label，
                 把「（147 场）」写进 label 会让标签变宽、两个就换行，把整块筛选条撑高。
                 场次数改在选项内部显示，不影响标签。
               -->
-              <!--
+            <!--
                 未选主播时显示「全部主播」：走 prefix 插槽，渲染在 wrapper 内部的正常文档流里
                 （Element 自带的多选占位层是 absolute + z-index:-1，会被底色盖住）。
               -->
-              <template #prefix>
-                <span v-if="!filterStreamerIds.length" class="combined-select-ph">全部主播</span>
-              </template>
-              <el-option
-                v-for="o in streamerOptions"
-                :key="String(o.id)"
-                :label="o.name"
-                :value="o.id"
-              >
-                <span class="combined-option">
-                  <span class="combined-option__name">{{ o.name }}</span>
-                  <span class="combined-option__count">{{ o.count }} 场</span>
-                </span>
-              </el-option>
-            </el-select>
-          </div>
+            <template #prefix>
+              <span v-if="!filterStreamerIds.length" class="combined-select-ph">全部主播</span>
+            </template>
+            <el-option
+              v-for="o in streamerOptions"
+              :key="String(o.id)"
+              :label="o.name"
+              :value="o.id"
+            >
+              <span class="combined-option">
+                <span class="combined-option__name">{{ o.name }}</span>
+                <span class="combined-option__count">{{ o.count }} 场</span>
+              </span>
+            </el-option>
+          </el-select>
+        </div>
 
-          <!-- 时间：日期范围（桌面手机同一套，不再挂快捷项） -->
-          <div class="combined-filter-item">
-            <el-date-picker
-              v-model="dateRange"
-              class="combined-filter-date"
-              type="daterange"
-              unlink-panels
-              range-separator="至"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
-            />
-          </div>
+        <!-- 时间：日期范围（桌面手机同一套，不再挂快捷项） -->
+        <div class="combined-filter-item">
+          <el-date-picker
+            v-model="dateRange"
+            class="combined-filter-date"
+            type="daterange"
+            unlink-panels
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          />
+        </div>
 
-          <!--
+        <!--
             选中情况 + 操作。三个按钮**位置固定**（清空改成常驻 + 未选时禁用），
             否则「清空」随选择出现/消失，右边几个按钮会左右跳一下。
             未满 2 场时「查看合并」禁用 —— Chrome 不给 disabled 按钮派发 click，
             所以提示挂在外层 span 上（锁定态给按钮 pointer-events: none）。
           -->
-          <!--
+        <!--
             已选场次 / 全选 / 查看合并 已移到视口底部浮条（.combined-floatbar）：
             场次有 467 场，翻到第 300 行还要滚回顶才能合并，实际用不了。
           -->
-        </div>
       </div>
+    </div>
     <!-- 失败：与「没有数据」区分开，并给重试入口（与其它抖音页一致） -->
     <QueryErrorState
       v-if="queryError && !loading"
@@ -79,7 +79,11 @@
     <!--
       首屏骨架：与真实列表**同形**（一条条卡片、同样的网格列数），数据到达时不跳高度。
     -->
-    <div v-else-if="loading && !items.length" ref="listEl" class="combined-list-zone flex-1 min-h-0 overflow-hidden">
+    <div
+      v-else-if="loading && !items.length"
+      ref="listEl"
+      class="combined-list-zone flex-1 min-h-0 overflow-hidden"
+    >
       <div class="combined-list">
         <div v-for="i in pageSize" :key="i" class="combined-item combined-item--ghost">
           <el-skeleton-item variant="text" style="width: 14px; height: 14px" />
@@ -122,7 +126,6 @@
         主播不用平铺标签 —— 直播间会越来越多，标签铺不下；
         下拉自带搜索与折叠，几十个直播间也只占一行。
       -->
-
 
       <!--
         场次列表：不要卡片外壳，也不要排序行 —— 永远按开始时间倒序（最近的播在最上面）。
@@ -200,7 +203,6 @@
             <el-button v-if="hasFilter" text bg @click="resetFilters">清空筛选条件</el-button>
           </div>
         </div>
-
       </div>
     </template>
 
@@ -262,7 +264,7 @@
       </el-button>
       <span class="combined-selection__cta combined-floatbar__merge" @click="onMergeClick">
         <el-button
-            type="primary"
+          type="primary"
           class="combined-merge-btn"
           :class="{ 'is-locked': selectedIds.size < 2 }"
           :disabled="selectedIds.size < 2 || merging"
@@ -616,7 +618,16 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref, watch } from 'vue'
+  import {
+    computed,
+    nextTick,
+    onActivated,
+    onDeactivated,
+    onMounted,
+    onUnmounted,
+    ref,
+    watch
+  } from 'vue'
   import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
   import {
@@ -624,9 +635,7 @@
     fetchCombinedSessionPage,
     fetchCombinedSessions,
     fetchRankThemes,
-    fetchSessions,
     fetchStreamers,
-    getCombinedRankImageUrl,
     getCombinedRankImageZipUrl,
     getCombinedReportUrl,
     type CombinedAnchorItem,
@@ -649,10 +658,6 @@
   defineOptions({ name: 'DouyinCombined' })
 
   /** 一个主播 + 它的场次（组内已按开始时间倒序） */
-  interface StreamerGroup {
-    streamer: Streamer
-    sessions: Session[]
-  }
 
   /**
    * 一条场次 = 一场直播（把 groups 里的场次摊平，带上主播名）。
@@ -964,9 +969,6 @@
   }
 
   /** 场次开始时间 → 毫秒；解析不出来给 0（排在最后，不炸排序） */
-  function startMs(s: Session) {
-    return toDate(s.started_at)?.getTime() ?? 0
-  }
 
   /** 主播下拉的选项：主播名 + 该主播总场次数（后端 /api/streamers 自带 session_count） */
   const streamerOptions = computed(() =>
@@ -978,15 +980,6 @@
   )
 
   /** 该行是否落在当前的时间范围内（按**开始时间**算；用户选"9/3 到 9/5"时指的就是这几天开的播） */
-  function inRange(ms: number) {
-    const r = dateRange.value
-    if (!r || !r[0] || !r[1]) return true
-    const start = new Date(r[0])
-    start.setHours(0, 0, 0, 0)
-    const end = new Date(r[1])
-    end.setHours(23, 59, 59, 999)
-    return ms >= start.getTime() && ms <= end.getTime()
-  }
 
   function resetFilters() {
     filterStreamerIds.value = []
@@ -2100,12 +2093,9 @@
     }
   }
 
-
-
   .combined-pager {
     display: flex;
     justify-content: flex-end;
     padding: 4px 0 8px;
   }
-
 </style>

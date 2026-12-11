@@ -13,14 +13,6 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import request from '@/api/douyin-http'
 
-interface PermPayload {
-  role: string
-  isSuper: boolean
-  actions: string[]
-  menuPaths: string[]
-  menuKeys: string[]
-}
-
 export const usePermissionStore = defineStore('permissionStore', () => {
   const loaded = ref(false)
   const loading = ref(false)

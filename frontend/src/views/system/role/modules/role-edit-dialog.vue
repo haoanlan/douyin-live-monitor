@@ -12,7 +12,11 @@
       </ElFormItem>
       <ElFormItem label="角色编码" prop="roleCode">
         <!-- 编码是主键（dashboard_users.role / role_menus.role_key 都引它），编辑时不允许改 -->
-        <ElInput v-model="form.roleCode" :disabled="dialogType === 'edit'" placeholder="请输入角色编码" />
+        <ElInput
+          v-model="form.roleCode"
+          :disabled="dialogType === 'edit'"
+          placeholder="请输入角色编码"
+        />
       </ElFormItem>
       <ElFormItem label="描述" prop="description">
         <ElInput

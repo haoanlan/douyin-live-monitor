@@ -21,40 +21,40 @@
             共 {{ filteredSessions.length }} 场<template v-if="dateRange">（已筛选）</template>
           </span>
         </div>
-      <div class="dy-toolbar-actions">
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="~"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          value-format="YYYY-MM-DD"
-          style="width: 260px"
-          @change="onDateChange"
-        />
-        <el-button v-if="dateRange" @click="clearDate">清除</el-button>
-        <el-dropdown
-          v-if="canDelete && selectedIds.length"
-          trigger="click"
-          @command="onBatchCommand"
-        >
-          <!-- 定宽：:loading 会在图标前再插一个转圈，不定宽按钮会被撑宽（点了变长） -->
-          <el-button type="primary" class="!min-w-[132px]" :loading="batchDownloading">
-            <ArtSvgIcon icon="ri:check-double-line" class="mr-1" />
-            批量 ({{ selectedIds.length }})
-            <ArtSvgIcon icon="ri:arrow-down-s-line" class="ml-1" />
-          </el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="download">
-                <ArtSvgIcon icon="ri:download-line" class="mr-1.5" />下载报告
-              </el-dropdown-item>
-              <el-dropdown-item command="delete" class="text-danger">
-                <ArtSvgIcon icon="ri:delete-bin-7-line" class="mr-1.5" />删除
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+        <div class="dy-toolbar-actions">
+          <el-date-picker
+            v-model="dateRange"
+            type="daterange"
+            range-separator="~"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            value-format="YYYY-MM-DD"
+            style="width: 260px"
+            @change="onDateChange"
+          />
+          <el-button v-if="dateRange" @click="clearDate">清除</el-button>
+          <el-dropdown
+            v-if="canDelete && selectedIds.length"
+            trigger="click"
+            @command="onBatchCommand"
+          >
+            <!-- 定宽：:loading 会在图标前再插一个转圈，不定宽按钮会被撑宽（点了变长） -->
+            <el-button type="primary" class="!min-w-[132px]" :loading="batchDownloading">
+              <ArtSvgIcon icon="ri:check-double-line" class="mr-1" />
+              批量 ({{ selectedIds.length }})
+              <ArtSvgIcon icon="ri:arrow-down-s-line" class="ml-1" />
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="download">
+                  <ArtSvgIcon icon="ri:download-line" class="mr-1.5" />下载报告
+                </el-dropdown-item>
+                <el-dropdown-item command="delete" class="text-danger">
+                  <ArtSvgIcon icon="ri:delete-bin-7-line" class="mr-1.5" />删除
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </div>
       </div>
 
@@ -109,9 +109,9 @@
 
     <!-- 场次列表 -->
     <div
-        class="art-card p-5 mb-5"
-        :class="{ 'dy-empty-card': hostId && !filteredSessions.length && !loading }"
-      >
+      class="art-card p-5 mb-5"
+      :class="{ 'dy-empty-card': hostId && !filteredSessions.length && !loading }"
+    >
       <!--
         首屏骨架：与真实行同形（36px 头像 + 标题 + 次行 + 右侧数值），只在首次加载时出现。
         原来这里是 v-loading 全屏遮罩 —— 卡片里一片白板转圈，数据回来后整块高度一次性撑开。
@@ -153,7 +153,10 @@
 
       <div
         v-else
-        :class="[loading ? 'opacity-60' : '', { 'dy-empty-body': hostId && !filteredSessions.length && !loading }]"
+        :class="[
+          loading ? 'opacity-60' : '',
+          { 'dy-empty-body': hostId && !filteredSessions.length && !loading }
+        ]"
         style="transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1)"
       >
         <TransitionGroup name="dy-list" tag="div" class="flex flex-col gap-2.5 relative" appear>
@@ -193,9 +196,13 @@
                 <div class="text-xs text-g-500 truncate mt-0.5">
                   <span class="session-row__time-full">
                     {{ fmtSessionRange(row.started_at, row.ended_at) }}
-                    <template v-if="row.duration_min"> · {{ formatDuration(row.duration_min) }}</template>
+                    <template v-if="row.duration_min">
+                      · {{ formatDuration(row.duration_min) }}</template
+                    >
                   </span>
-                  <span class="session-row__time-start">{{ fmtSessionRange(row.started_at, null) }}</span>
+                  <span class="session-row__time-start">{{
+                    fmtSessionRange(row.started_at, null)
+                  }}</span>
                 </div>
               </div>
               <el-tag
@@ -235,7 +242,10 @@
                 图标正好跨在虚线分隔线上，既不属于标题行也不属于统计行（用户："按钮被挤的错位了"）。
                 放进统计行后天然对齐，统计行也不必再留 74px 内边距。
               -->
-              <div class="session-row__actions flex items-center gap-1.5 shrink-0 ml-auto" @click.stop>
+              <div
+                class="session-row__actions flex items-center gap-1.5 shrink-0 ml-auto"
+                @click.stop
+              >
                 <el-tooltip content="下载报告" placement="top" :hide-after="0">
                   <button
                     class="dy-pressable size-8 rounded-lg flex-cc bg-g-100/70 text-g-500 hover:bg-theme/10 hover:text-theme disabled:opacity-50 disabled:cursor-not-allowed"
@@ -309,7 +319,7 @@
   import { usePermissionStore } from '@/store/modules/permission'
   import { fmtNum, fmtFull, fmtSessionRange, formatDuration } from '@/utils/format'
   import { apiErrorMessage } from '@/utils/douyin-error'
-import { markDataDirty } from '@/utils/data-freshness'
+  import { markDataDirty } from '@/utils/data-freshness'
   import { downloadWithAuth } from '@/utils/download'
 
   defineOptions({ name: 'DouyinSessions' })
@@ -332,7 +342,7 @@ import { markDataDirty } from '@/utils/data-freshness'
   const queryError = ref('')
   const selectedIds = ref<number[]>([])
   const dateRange = ref<[string, string] | null>(null)
-  const page = ref(1)  /** 正在生成/下载的报告 id，用于禁用重复点击 */
+  const page = ref(1) /** 正在生成/下载的报告 id，用于禁用重复点击 */
   const downloadingId = ref<number | null>(null)
   const batchDownloading = ref(false)
   const pageSize = 10
@@ -350,7 +360,8 @@ import { markDataDirty } from '@/utils/data-freshness'
    * 两个变量名与函数里的临时变量撞名，"7069" + "7069.62" 拼成了 "70697069.62"，
    * 手机上显示成 "706970…"（用户截图里的那个）。写法保守一点，压缩后也不会变味。
    */
-  const trimZeros = (s: string) => s.replace(/(\.\d*?)0+(?=[万亿])/, '$1').replace(/\.(?=[万亿])/, '')
+  const trimZeros = (s: string) =>
+    s.replace(/(\.\d*?)0+(?=[万亿])/, '$1').replace(/\.(?=[万亿])/, '')
   const sumOf = (key: string) => sessions.value.reduce((s, x) => s + ((x as any)[key] || 0), 0)
   const fmtStat = (n: number) => {
     const shown = fmtNum(n)
@@ -366,12 +377,42 @@ import { markDataDirty } from '@/utils/data-freshness'
     return String(Math.round(scaled * 10) / 10) + unitChar
   }
   const summaryCards = computed(() => [
-    { label: '场次', unit: '场', value: fmtNum(sessions.value.length), title: `${sessions.value.length} 场` },
-    { label: '总钻石', unit: '钻', value: fmtStat(sumOf('total_diamonds')), title: fmtFull(sumOf('total_diamonds')) },
-    { label: '总礼物', unit: '件', value: fmtStat(sumOf('gift_count')), title: fmtFull(sumOf('gift_count')) },
-    { label: '总弹幕', unit: '条', value: fmtStat(sumOf('danmaku_count')), title: fmtFull(sumOf('danmaku_count')) },
-    { label: '总用户', unit: '人', value: fmtStat(sumOf('user_count')), title: fmtFull(sumOf('user_count')) },
-    { label: '总点赞', unit: '次', value: fmtStat(sumOf('stats_like')), title: fmtFull(sumOf('stats_like')) }
+    {
+      label: '场次',
+      unit: '场',
+      value: fmtNum(sessions.value.length),
+      title: `${sessions.value.length} 场`
+    },
+    {
+      label: '总钻石',
+      unit: '钻',
+      value: fmtStat(sumOf('total_diamonds')),
+      title: fmtFull(sumOf('total_diamonds'))
+    },
+    {
+      label: '总礼物',
+      unit: '件',
+      value: fmtStat(sumOf('gift_count')),
+      title: fmtFull(sumOf('gift_count'))
+    },
+    {
+      label: '总弹幕',
+      unit: '条',
+      value: fmtStat(sumOf('danmaku_count')),
+      title: fmtFull(sumOf('danmaku_count'))
+    },
+    {
+      label: '总用户',
+      unit: '人',
+      value: fmtStat(sumOf('user_count')),
+      title: fmtFull(sumOf('user_count'))
+    },
+    {
+      label: '总点赞',
+      unit: '次',
+      value: fmtStat(sumOf('stats_like')),
+      title: fmtFull(sumOf('stats_like'))
+    }
   ])
 
   const filteredSessions = computed(() => {
@@ -388,7 +429,9 @@ import { markDataDirty } from '@/utils/data-freshness'
   })
 
   /** 总页数（窄屏的「当前页 / 总页数」指示器用，桌面仍看 Element 的页码） */
-  const totalPages = computed(() => Math.max(1, Math.ceil(filteredSessions.value.length / pageSize)))
+  const totalPages = computed(() =>
+    Math.max(1, Math.ceil(filteredSessions.value.length / pageSize))
+  )
 
   const pageSessions = computed(() => {
     const start = (page.value - 1) * pageSize
@@ -473,10 +516,7 @@ import { markDataDirty } from '@/utils/data-freshness'
     downloadingId.value = id
     try {
       // 报告可能由后端现生成（要渲染截图），耗时较长，加载态给足提示
-      const name = await downloadWithAuth(
-        getReportUrl(String(id)),
-        `report_${id}.jpg`
-      )
+      const name = await downloadWithAuth(getReportUrl(String(id)), `report_${id}.jpg`)
       ElMessage.success(`已保存 ${name}`)
     } catch (e) {
       ElMessage.error(apiErrorMessage(e, '报告下载失败'))
@@ -526,7 +566,9 @@ import { markDataDirty } from '@/utils/data-freshness'
          * 收起工具栏 / 滚动条消失，视口尺寸随之变化，弹窗背后内容就会左右抖一下。
          * 遮罩本身仍挡住点击，移动端锁滚动没有收益，关掉即可。
          */
-        lockScroll: !(typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches)
+        lockScroll: !(
+          typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
+        )
       })
     } catch {
       return
@@ -556,7 +598,9 @@ import { markDataDirty } from '@/utils/data-freshness'
          * 收起工具栏 / 滚动条消失，视口尺寸随之变化，弹窗背后内容就会左右抖一下。
          * 遮罩本身仍挡住点击，移动端锁滚动没有收益，关掉即可。
          */
-        lockScroll: !(typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches)
+        lockScroll: !(
+          typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
+        )
       })
     } catch {
       return
@@ -811,36 +855,36 @@ import { markDataDirty } from '@/utils/data-freshness'
     }
   }
 
-/* MOBILE-STATS-NOWRAP -------------------------------------------------------
+  /* MOBILE-STATS-NOWRAP -------------------------------------------------------
  * 手机端（<=640px）把「三项指标 + 两个操作按钮」压在同一行。
  * 原来在 370px 宽度下：指标区 + 两个 32px 按钮放不下 → flex-wrap 把按钮挤到第二行
  * （截图：2026/10/01 那张卡片）。这里用 :has() 选中"含操作按钮的那一行"，
  * 禁止换行 + 缩字号/间距 + 按钮压到 28px，保证单行放下。
  */
-@media (max-width: 640px) {
-  div:has(> .session-row__actions) {
-    flex-wrap: nowrap;
-    gap: 6px;
-    font-size: 12px;
-    line-height: 1.3;
+  @media (max-width: 640px) {
+    div:has(> .session-row__actions) {
+      flex-wrap: nowrap;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    div:has(> .session-row__actions) > span {
+      white-space: nowrap;
+      min-width: 0;
+    }
+    div:has(> .session-row__actions) > span .ArtSvgIcon,
+    div:has(> .session-row__actions) > span svg {
+      flex-shrink: 0;
+    }
+    .session-row__actions {
+      gap: 4px;
+      margin-left: auto;
+    }
+    .session-row__actions > button {
+      width: 28px;
+      height: 28px;
+    }
   }
-  div:has(> .session-row__actions) > span {
-    white-space: nowrap;
-    min-width: 0;
-  }
-  div:has(> .session-row__actions) > span .ArtSvgIcon,
-  div:has(> .session-row__actions) > span svg {
-    flex-shrink: 0;
-  }
-  .session-row__actions {
-    gap: 4px;
-    margin-left: auto;
-  }
-  .session-row__actions > button {
-    width: 28px;
-    height: 28px;
-  }
-}
 
   /*
    * 空态撑满（与趋势页 1a9b04b 同一套做法）。

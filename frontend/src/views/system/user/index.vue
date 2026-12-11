@@ -45,7 +45,7 @@
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
   import { fetchGetUserList, fetchGetRoleList } from '@/api/system-manage'
-  import { deleteUser as apiDeleteUser, resetUserPassword, updateUser } from '@/api/auth-douyin'
+  import { deleteUser as apiDeleteUser, resetUserPassword } from '@/api/auth-douyin'
   import { useUserStore } from '@/store/modules/user'
   import UserSearch from './modules/user-search.vue'
   import UserDialog from './modules/user-dialog.vue'
@@ -94,8 +94,6 @@
     userName: undefined
   })
 
-
-
   const {
     columns,
     columnChecks,
@@ -143,10 +141,14 @@
                   class:
                     'inline-flex size-7 items-center justify-center rounded-md bg-theme/10 text-theme text-xs font-medium'
                 },
-                String(row.userName || '?').slice(0, 1).toUpperCase()
+                String(row.userName || '?')
+                  .slice(0, 1)
+                  .toUpperCase()
               ),
               h('span', { class: 'font-medium text-g-900' }, row.userName),
-              row.id === myId ? h(ElTag, { size: 'small', effect: 'plain' }, () => '当前登录') : null
+              row.id === myId
+                ? h(ElTag, { size: 'small', effect: 'plain' }, () => '当前登录')
+                : null
             ])
         },
         {
@@ -167,10 +169,8 @@
           label: '状态',
           width: 100,
           formatter: (row) =>
-            h(
-              ElTag,
-              { type: row.status === '1' ? 'success' : 'danger', effect: 'light' },
-              () => (row.status === '1' ? '启用' : '停用')
+            h(ElTag, { type: row.status === '1' ? 'success' : 'danger', effect: 'light' }, () =>
+              row.status === '1' ? '启用' : '停用'
             )
         },
         {
@@ -192,18 +192,25 @@
           align: 'left',
           fixed: 'right', // 固定列
           formatter: (row) =>
-            h('div', { style: 'display:flex;align-items:center;justify-content:flex-start;gap:4px;width:100%' }, [
-              h(ArtButtonTable, { type: 'edit', onClick: () => showDialog('edit', row) }),
-              h(ArtButtonTable, {
-                icon: 'ri:lock-password-line',
-                iconClass: 'bg-warning/12 text-warning',
-                onClick: () => resetPassword(row)
-              }),
-              h(ArtButtonTable, {
-                type: 'delete',
-                onClick: () => deleteUser(row)
-              })
-            ])
+            h(
+              'div',
+              {
+                style:
+                  'display:flex;align-items:center;justify-content:flex-start;gap:4px;width:100%'
+              },
+              [
+                h(ArtButtonTable, { type: 'edit', onClick: () => showDialog('edit', row) }),
+                h(ArtButtonTable, {
+                  icon: 'ri:lock-password-line',
+                  iconClass: 'bg-warning/12 text-warning',
+                  onClick: () => resetPassword(row)
+                }),
+                h(ArtButtonTable, {
+                  type: 'delete',
+                  onClick: () => deleteUser(row)
+                })
+              ]
+            )
         }
       ]
     }
@@ -235,11 +242,15 @@
    */
   const deleteUser = async (row: UserListItem): Promise<void> => {
     try {
-      await ElMessageBox.confirm(`确定删除账号「${row.userName}」吗？该操作不可恢复。`, '删除账号', {
-        confirmButtonText: '删除',
-        cancelButtonText: '取消',
-        type: 'error'
-      })
+      await ElMessageBox.confirm(
+        `确定删除账号「${row.userName}」吗？该操作不可恢复。`,
+        '删除账号',
+        {
+          confirmButtonText: '删除',
+          cancelButtonText: '取消',
+          type: 'error'
+        }
+      )
     } catch {
       return
     }
@@ -256,13 +267,17 @@
   const resetPassword = async (row: UserListItem): Promise<void> => {
     let pwd = ''
     try {
-      const r = await ElMessageBox.prompt(`给「${row.userName}」设置新密码（至少 6 位）`, '重置密码', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        inputType: 'password',
-        inputPattern: /^.{6,}$/,
-        inputErrorMessage: '至少 6 位'
-      })
+      const r = await ElMessageBox.prompt(
+        `给「${row.userName}」设置新密码（至少 6 位）`,
+        '重置密码',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          inputType: 'password',
+          inputPattern: /^.{6,}$/,
+          inputErrorMessage: '至少 6 位'
+        }
+      )
       pwd = r.value
     } catch {
       return

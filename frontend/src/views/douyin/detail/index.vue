@@ -96,7 +96,9 @@
           aria-label="回到该主播的场次列表"
           @click="router.push({ path: '/douyin/sessions', query: { hostId: streamerId } })"
         >
-          <ArtSvgIcon icon="ri:arrow-left-line" /><span class="dy-session-head__btn-label">场次列表</span>
+          <ArtSvgIcon icon="ri:arrow-left-line" /><span class="dy-session-head__btn-label"
+            >场次列表</span
+          >
         </el-button>
         <el-button
           class="dy-session-head__btn"
@@ -107,14 +109,13 @@
         >
           <!-- 同状态监控页：不用 el-button 的 :loading（会在图标前再插一个转圈把按钮撑宽），
                改成图标原地旋转，宽度恒定 -->
-          <ArtSvgIcon
-            icon="ri:refresh-line"
-            :class="loading ? 'dy-spin' : ''"
-          /><span class="dy-session-head__btn-label">刷新</span>
+          <ArtSvgIcon icon="ri:refresh-line" :class="loading ? 'dy-spin' : ''" /><span
+            class="dy-session-head__btn-label"
+            >刷新</span
+          >
         </el-button>
       </div>
     </div>
-
 
     <!-- 统计卡片 -->
     <ElRow :gutter="20">
@@ -157,184 +158,178 @@
       改成单行 grid 后，行内卡片等高，底部由布局保证齐平。
     -->
     <div class="dy-detail-grid dy-detail-grid--3 mb-5">
-          <div class="art-card p-5 flex flex-col" :class="paneClass('gifts')">
-            <div class="art-card-header">
-              <div class="title">
-                <h4>礼物排行</h4>
-                <p>钻石 Top</p>
-              </div>
-            </div>
-            <div class="dy-scroll flex-1 min-h-0 flex flex-col gap-2.5 mt-4">
-              <div
-                v-for="(u, i) in detail?.gifts || []"
-                :key="u.nickname"
-                class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2 c-p"
-                role="button"
-                tabindex="0"
-                :aria-label="`查看 ${u.nickname} 的送礼明细`"
-                @click="openGiftDetail(u)"
-                @keydown.enter.prevent="openGiftDetail(u)"
-                @keydown.space.prevent="openGiftDetail(u)"
-              >
-                <span
-                  class="w-6 h-6 rounded-md flex-cc text-xs font-bold shrink-0"
-                  :class="rankClass(i)"
-                  >{{ i + 1 }}</span
-                >
-                <el-avatar :size="32" :src="safeAvatar(u.avatar_url, u.nickname)" class="shrink-0">{{
-                  u.nickname?.[0]
-                }}</el-avatar>
-                <span class="flex-1 min-w-0 truncate text-sm text-g-800">{{ u.nickname }}</span>
-                <span class="text-sm font-bold text-theme shrink-0">{{
-                  fmtFull(u.total_diamonds)
-                }}</span>
-              </div>
-              <!-- 数据没到时先说"在加载"，而不是"暂无礼物"（后者会被读成这场直播真的没礼物） -->
-              <div v-if="!detail" class="flex flex-col gap-2.5 flex-1 min-h-0 overflow-hidden">
-                <!--
+      <div class="art-card p-5 flex flex-col" :class="paneClass('gifts')">
+        <div class="art-card-header">
+          <div class="title">
+            <h4>礼物排行</h4>
+            <p>钻石 Top</p>
+          </div>
+        </div>
+        <div class="dy-scroll flex-1 min-h-0 flex flex-col gap-2.5 mt-4">
+          <div
+            v-for="(u, i) in detail?.gifts || []"
+            :key="u.nickname"
+            class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2 c-p"
+            role="button"
+            tabindex="0"
+            :aria-label="`查看 ${u.nickname} 的送礼明细`"
+            @click="openGiftDetail(u)"
+            @keydown.enter.prevent="openGiftDetail(u)"
+            @keydown.space.prevent="openGiftDetail(u)"
+          >
+            <span
+              class="w-6 h-6 rounded-md flex-cc text-xs font-bold shrink-0"
+              :class="rankClass(i)"
+              >{{ i + 1 }}</span
+            >
+            <el-avatar :size="32" :src="safeAvatar(u.avatar_url, u.nickname)" class="shrink-0">{{
+              u.nickname?.[0]
+            }}</el-avatar>
+            <span class="flex-1 min-w-0 truncate text-sm text-g-800">{{ u.nickname }}</span>
+            <span class="text-sm font-bold text-theme shrink-0">{{
+              fmtFull(u.total_diamonds)
+            }}</span>
+          </div>
+          <!-- 数据没到时先说"在加载"，而不是"暂无礼物"（后者会被读成这场直播真的没礼物） -->
+          <div v-if="!detail" class="flex flex-col gap-2.5 flex-1 min-h-0 overflow-hidden">
+            <!--
                   骨架行套用真实行的类名与内边距（.dy-rank-row + px-3 py-2）：
                   真实行高 48px（32px 头像 + 上下各 8px），骨架若只有 32px，
                   数据到达时整块内容会往下跳（用户反馈的"跳动感"）。
                 -->
-                <div
-                  v-for="i in 20"
-                  :key="i"
-                  class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
-                >
-                  <span class="w-6 h-6 rounded-md shrink-0 overflow-hidden">
-                    <el-skeleton-item variant="text" style="width: 100%; height: 100%" />
-                  </span>
-                  <el-avatar :size="32" class="shrink-0">
-                    <el-skeleton-item variant="circle" style="width: 100%; height: 100%" />
-                  </el-avatar>
-                  <el-skeleton-item variant="text" style="flex: 1; height: 16px" />
-                  <el-skeleton-item variant="text" style="width: 64px; height: 16px; flex: 0 0 auto" />
-                </div>
-              </div>
-              <el-empty
-                v-else-if="!detail?.gifts?.length"
-                description="暂无礼物"
-                :image-size="60"
-              />
+            <div
+              v-for="i in 20"
+              :key="i"
+              class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+            >
+              <span class="w-6 h-6 rounded-md shrink-0 overflow-hidden">
+                <el-skeleton-item variant="text" style="width: 100%; height: 100%" />
+              </span>
+              <el-avatar :size="32" class="shrink-0">
+                <el-skeleton-item variant="circle" style="width: 100%; height: 100%" />
+              </el-avatar>
+              <el-skeleton-item variant="text" style="flex: 1; height: 16px" />
+              <el-skeleton-item variant="text" style="width: 64px; height: 16px; flex: 0 0 auto" />
             </div>
           </div>
-          <div class="art-card p-5 flex flex-col" :class="paneClass('anchors')">
-            <div class="art-card-header">
-              <div class="title">
-                <h4>团播主播排名</h4>
-                <p>累计钻石</p>
-              </div>
-            </div>
-            <div class="dy-scroll flex-1 min-h-0 flex flex-col gap-2.5 mt-4">
-              <div
-                v-for="(a, i) in detail?.anchorRanking || []"
-                :key="a.anchor_name"
-                class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2 c-p"
-                role="button"
-                tabindex="0"
-                :aria-label="`查看 ${a.anchor_name} 的送礼人员`"
-                @click="openAnchorPeopleList(a)"
-                @keydown.enter.prevent="openAnchorPeopleList(a)"
-                @keydown.space.prevent="openAnchorPeopleList(a)"
-              >
-                <span
-                  class="w-6 h-6 rounded-md flex-cc text-xs font-bold shrink-0"
-                  :class="rankClass(i)"
-                  >{{ i + 1 }}</span
-                >
-                <el-avatar :size="32" :src="a.anchor_avatar" class="shrink-0">{{
-                  a.anchor_name?.[0]
-                }}</el-avatar>
-                <span class="flex-1 min-w-0 truncate text-sm text-g-800">{{ a.anchor_name }}</span>
-                <span class="text-sm font-bold text-theme shrink-0">{{
-                  fmtFull(a.total_diamonds)
-                }}</span>
-              </div>
-              <div v-if="!detail" class="flex flex-col gap-2.5 flex-1 min-h-0 overflow-hidden">
-                <!--
+          <el-empty v-else-if="!detail?.gifts?.length" description="暂无礼物" :image-size="60" />
+        </div>
+      </div>
+      <div class="art-card p-5 flex flex-col" :class="paneClass('anchors')">
+        <div class="art-card-header">
+          <div class="title">
+            <h4>团播主播排名</h4>
+            <p>累计钻石</p>
+          </div>
+        </div>
+        <div class="dy-scroll flex-1 min-h-0 flex flex-col gap-2.5 mt-4">
+          <div
+            v-for="(a, i) in detail?.anchorRanking || []"
+            :key="a.anchor_name"
+            class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2 c-p"
+            role="button"
+            tabindex="0"
+            :aria-label="`查看 ${a.anchor_name} 的送礼人员`"
+            @click="openAnchorPeopleList(a)"
+            @keydown.enter.prevent="openAnchorPeopleList(a)"
+            @keydown.space.prevent="openAnchorPeopleList(a)"
+          >
+            <span
+              class="w-6 h-6 rounded-md flex-cc text-xs font-bold shrink-0"
+              :class="rankClass(i)"
+              >{{ i + 1 }}</span
+            >
+            <el-avatar :size="32" :src="a.anchor_avatar" class="shrink-0">{{
+              a.anchor_name?.[0]
+            }}</el-avatar>
+            <span class="flex-1 min-w-0 truncate text-sm text-g-800">{{ a.anchor_name }}</span>
+            <span class="text-sm font-bold text-theme shrink-0">{{
+              fmtFull(a.total_diamonds)
+            }}</span>
+          </div>
+          <div v-if="!detail" class="flex flex-col gap-2.5 flex-1 min-h-0 overflow-hidden">
+            <!--
                   骨架行套用真实行的类名与内边距（.dy-rank-row + px-3 py-2）：
                   真实行高 48px（32px 头像 + 上下各 8px），骨架若只有 32px，
                   数据到达时整块内容会往下跳（用户反馈的"跳动感"）。
                 -->
-                <div
-                  v-for="i in 20"
-                  :key="i"
-                  class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
-                >
-                  <span class="w-6 h-6 rounded-md shrink-0 overflow-hidden">
-                    <el-skeleton-item variant="text" style="width: 100%; height: 100%" />
-                  </span>
-                  <el-avatar :size="32" class="shrink-0">
-                    <el-skeleton-item variant="circle" style="width: 100%; height: 100%" />
-                  </el-avatar>
-                  <el-skeleton-item variant="text" style="flex: 1; height: 16px" />
-                  <el-skeleton-item variant="text" style="width: 64px; height: 16px; flex: 0 0 auto" />
-                </div>
-              </div>
-              <el-empty
-                v-else-if="!detail?.anchorRanking?.length"
-                description="暂无主播数据"
-                :image-size="60"
-              />
+            <div
+              v-for="i in 20"
+              :key="i"
+              class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+            >
+              <span class="w-6 h-6 rounded-md shrink-0 overflow-hidden">
+                <el-skeleton-item variant="text" style="width: 100%; height: 100%" />
+              </span>
+              <el-avatar :size="32" class="shrink-0">
+                <el-skeleton-item variant="circle" style="width: 100%; height: 100%" />
+              </el-avatar>
+              <el-skeleton-item variant="text" style="flex: 1; height: 16px" />
+              <el-skeleton-item variant="text" style="width: 64px; height: 16px; flex: 0 0 auto" />
             </div>
           </div>
-          <div class="art-card p-5 flex flex-col" :class="paneClass('danmaku')">
-            <div class="art-card-header">
-              <div class="title">
-                <h4>弹幕排行</h4>
-                <p>发言次数 Top 20</p>
-              </div>
-            </div>
-            <div class="dy-scroll flex-1 min-h-0 flex flex-col gap-2.5 mt-4">
-              <!--
+          <el-empty
+            v-else-if="!detail?.anchorRanking?.length"
+            description="暂无主播数据"
+            :image-size="60"
+          />
+        </div>
+      </div>
+      <div class="art-card p-5 flex flex-col" :class="paneClass('danmaku')">
+        <div class="art-card-header">
+          <div class="title">
+            <h4>弹幕排行</h4>
+            <p>发言次数 Top 20</p>
+          </div>
+        </div>
+        <div class="dy-scroll flex-1 min-h-0 flex flex-col gap-2.5 mt-4">
+          <!--
                 行结构与另两个榜单保持一致：
                 头像同样是 32px（原来是 26px，整行比另两列矮 6px，
                 于是同样高度下这里能多显示一行 —— 视觉上"三个榜不一样高"）。
               -->
-              <div
-                v-for="(d, i) in (detail?.danmakuRanking || []).slice(0, 20)"
-                :key="d.nickname"
-                class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
-              >
-                <span
-                  class="w-6 h-6 rounded-md flex-cc text-xs font-bold shrink-0"
-                  :class="rankClass(i)"
-                  >{{ i + 1 }}</span
-                >
-                <el-avatar :size="32" :src="d.avatar" class="shrink-0">{{
-                  d.nickname?.[0]
-                }}</el-avatar>
-                <span class="flex-1 min-w-0 truncate text-sm text-g-800">{{ d.nickname }}</span>
-                <span class="text-sm font-bold text-g-800 shrink-0">{{ d.msg_count }}条</span>
-              </div>
-              <div v-if="!detail" class="flex flex-col gap-2.5 flex-1 min-h-0 overflow-hidden">
-                <!--
+          <div
+            v-for="(d, i) in (detail?.danmakuRanking || []).slice(0, 20)"
+            :key="d.nickname"
+            class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+          >
+            <span
+              class="w-6 h-6 rounded-md flex-cc text-xs font-bold shrink-0"
+              :class="rankClass(i)"
+              >{{ i + 1 }}</span
+            >
+            <el-avatar :size="32" :src="d.avatar" class="shrink-0">{{ d.nickname?.[0] }}</el-avatar>
+            <span class="flex-1 min-w-0 truncate text-sm text-g-800">{{ d.nickname }}</span>
+            <span class="text-sm font-bold text-g-800 shrink-0">{{ d.msg_count }}条</span>
+          </div>
+          <div v-if="!detail" class="flex flex-col gap-2.5 flex-1 min-h-0 overflow-hidden">
+            <!--
                   骨架行套用真实行的类名与内边距（.dy-rank-row + px-3 py-2）：
                   真实行高 48px（32px 头像 + 上下各 8px），骨架若只有 32px，
                   数据到达时整块内容会往下跳（用户反馈的"跳动感"）。
                 -->
-                <div
-                  v-for="i in 20"
-                  :key="i"
-                  class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
-                >
-                  <span class="w-6 h-6 rounded-md shrink-0 overflow-hidden">
-                    <el-skeleton-item variant="text" style="width: 100%; height: 100%" />
-                  </span>
-                  <el-avatar :size="32" class="shrink-0">
-                    <el-skeleton-item variant="circle" style="width: 100%; height: 100%" />
-                  </el-avatar>
-                  <el-skeleton-item variant="text" style="flex: 1; height: 16px" />
-                  <el-skeleton-item variant="text" style="width: 56px; height: 16px; flex: 0 0 auto" />
-                </div>
-              </div>
-              <el-empty
-                v-else-if="!detail?.danmakuRanking?.length"
-                description="暂无弹幕"
-                :image-size="60"
-              />
+            <div
+              v-for="i in 20"
+              :key="i"
+              class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+            >
+              <span class="w-6 h-6 rounded-md shrink-0 overflow-hidden">
+                <el-skeleton-item variant="text" style="width: 100%; height: 100%" />
+              </span>
+              <el-avatar :size="32" class="shrink-0">
+                <el-skeleton-item variant="circle" style="width: 100%; height: 100%" />
+              </el-avatar>
+              <el-skeleton-item variant="text" style="flex: 1; height: 16px" />
+              <el-skeleton-item variant="text" style="width: 56px; height: 16px; flex: 0 0 auto" />
             </div>
           </div>
+          <el-empty
+            v-else-if="!detail?.danmakuRanking?.length"
+            description="暂无弹幕"
+            :image-size="60"
+          />
+        </div>
+      </div>
     </div>
 
     <!--
@@ -380,12 +375,15 @@
               弹幕 + 礼物
               <!-- 说明清楚"为什么只有这些"，避免被误认为数据缺失 -->
               <template v-if="!activeQuery && feedTotal > FEED_FETCH_LIMIT">
-                · 已载入最新 {{ fmtNum(FEED_FETCH_LIMIT) }} / 共 {{ fmtNum(feedTotal) }} 条，更早的请搜索
+                · 已载入最新 {{ fmtNum(FEED_FETCH_LIMIT) }} / 共
+                {{ fmtNum(feedTotal) }} 条，更早的请搜索
               </template>
               <template v-else-if="activeQuery">
                 · 全量命中 {{ fmtNum(feedSearchTotal) }} 条
                 <!-- 检索失败时原来只把计数置 0，界面读起来像"确实没有"；这里明确区分 -->
-                <span v-if="feedSearchError" class="text-danger">（检索失败，显示的不是搜索结果）</span>
+                <span v-if="feedSearchError" class="text-danger"
+                  >（检索失败，显示的不是搜索结果）</span
+                >
               </template>
             </p>
           </div>
@@ -507,7 +505,10 @@
               </el-avatar>
               <div class="flex-1 min-w-0">
                 <el-skeleton-item variant="text" style="width: 38%; height: 12px" />
-                <el-skeleton-item variant="text" style="width: 78%; height: 12px; margin-top: 8px" />
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 78%; height: 12px; margin-top: 8px"
+                />
               </div>
               <el-skeleton-item variant="text" style="width: 40px; height: 12px; flex: 0 0 auto" />
             </div>
@@ -515,9 +516,7 @@
           <el-empty
             v-else-if="!displayedFeed.length"
             class="dy-feed-empty"
-            :description="
-              activeQuery ? `没有匹配「${activeQuery}」的动态` : '暂无动态'
-            "
+            :description="activeQuery ? `没有匹配「${activeQuery}」的动态` : '暂无动态'"
             :image-size="60"
           />
         </div>
@@ -533,7 +532,6 @@
       这里原来用 :show-header="false" + 自绘 X，已改回标准写法（顺便去掉了
       .detail-dialog 那两条为自绘布局服务的 padding 覆盖，交给 Element 默认内边距）。
     -->
-    
 
     <el-dialog
       v-model="giftDialogVisible"
@@ -544,9 +542,12 @@
     >
       <template #header>
         <div class="flex items-center gap-3">
-          <el-avatar :size="40" :src="safeAvatar(giftDialogAvatar, lastGiftDialogRow?.nickname)" class="shrink-0">{{
-            giftDialogUser?.[0]
-          }}</el-avatar>
+          <el-avatar
+            :size="40"
+            :src="safeAvatar(giftDialogAvatar, lastGiftDialogRow?.nickname)"
+            class="shrink-0"
+            >{{ giftDialogUser?.[0] }}</el-avatar
+          >
           <div class="min-w-0 flex-1">
             <div class="text-base font-medium text-g-900 truncate">{{ giftDialogUser }}</div>
             <div class="text-xs text-g-500 flex items-center gap-2 mt-0.5">
@@ -556,7 +557,6 @@
                 {{ fmtNum(giftDialogTotal) }}
               </span>
             </div>
-            
           </div>
         </div>
       </template>
@@ -565,32 +565,32 @@
         element-loading-text="正在加载全场礼物明细…"
         class="flex min-h-[240px] flex-col gap-2.5 max-h-80 overflow-y-auto"
       >
-          <div
-            v-for="(g, i) in giftDialogList"
-            :key="i"
-            class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
-          >
-            <el-image
-              v-if="g.gift_icon"
-              :src="g.gift_icon"
-              fit="contain"
-              class="!size-7 shrink-0"
-              :preview-src-list="[g.gift_icon]"
-              preview-teleported
-            />
-            <ArtSvgIcon v-else icon="ri:gift-2-line" class="text-base shrink-0 text-g-500" />
-            <div class="flex-1 min-w-0">
-              <div class="text-sm text-g-800 truncate">{{ g.gift_name }}</div>
-              <div v-if="g.to_nickname" class="text-xs text-g-500 truncate">
-                送给 {{ g.to_nickname }}
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-sm font-bold text-theme">{{ fmtFull(g.total_diamonds) }}</div>
-              <div class="text-xs text-g-500">{{ g.count }} 个</div>
+        <div
+          v-for="(g, i) in giftDialogList"
+          :key="i"
+          class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+        >
+          <el-image
+            v-if="g.gift_icon"
+            :src="g.gift_icon"
+            fit="contain"
+            class="!size-7 shrink-0"
+            :preview-src-list="[g.gift_icon]"
+            preview-teleported
+          />
+          <ArtSvgIcon v-else icon="ri:gift-2-line" class="text-base shrink-0 text-g-500" />
+          <div class="flex-1 min-w-0">
+            <div class="text-sm text-g-800 truncate">{{ g.gift_name }}</div>
+            <div v-if="g.to_nickname" class="text-xs text-g-500 truncate">
+              送给 {{ g.to_nickname }}
             </div>
           </div>
-          <el-empty v-if="!giftDialogList.length" description="暂无明细" :image-size="60" />
+          <div class="text-right shrink-0">
+            <div class="text-sm font-bold text-theme">{{ fmtFull(g.total_diamonds) }}</div>
+            <div class="text-xs text-g-500">{{ g.count }} 个</div>
+          </div>
+        </div>
+        <el-empty v-if="!giftDialogList.length" description="暂无明细" :image-size="60" />
       </div>
     </el-dialog>
 
@@ -605,9 +605,12 @@
     >
       <template #header>
         <div class="flex items-center gap-2 sm:gap-3">
-          <el-avatar :size="40" :src="safeAvatar(peopleAnchorAvatar, peopleAnchorName)" class="shrink-0">{{
-            peopleAnchorName?.[0]
-          }}</el-avatar>
+          <el-avatar
+            :size="40"
+            :src="safeAvatar(peopleAnchorAvatar, peopleAnchorName)"
+            class="shrink-0"
+            >{{ peopleAnchorName?.[0] }}</el-avatar
+          >
           <div class="min-w-0 flex-1">
             <div class="text-base font-medium text-g-900 truncate">{{ peopleAnchorName }}</div>
             <div class="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-g-500">
@@ -628,43 +631,46 @@
           -->
           <!-- 三个操作按钮：手机端间距收紧（原来 gap-3 太散），桌面端保持舒展 -->
           <div class="dy-people-actions flex shrink-0 items-center gap-0.5 sm:gap-2">
-          <button
-            v-if="manualGiftOpen || can('manual_gift.add')"
-            class="dy-pressable size-8 flex-cc rounded-lg text-g-600 hover:bg-g-100 hover:text-theme shrink-0"
-            :title="manualGiftOpen ? '返回榜单' : '补录礼物'"
-            :aria-label="manualGiftOpen ? '返回榜单' : '补录礼物'"
-            @click="toggleManualGift"
-          >
-            <ArtSvgIcon :icon="manualGiftOpen ? 'ri:arrow-left-line' : 'ri:add-line'" class="text-base" />
-          </button>
-          <button
-            class="dy-pressable size-8 flex-cc rounded-lg text-g-600 hover:bg-g-100 hover:text-theme disabled:opacity-50 shrink-0"
-            :disabled="rankDownloading || !rankThemes.length"
-            :title="rankPickerOpen ? '返回榜单' : '下载榜单图片'"
-            :aria-label="rankPickerOpen ? '返回榜单' : '下载榜单图片'"
-            @click="toggleRankPicker"
-          >
-            <ArtSvgIcon
-              :icon="
-                rankDownloading
-                  ? 'ri:loader-4-line'
-                  : rankPickerOpen
-                    ? 'ri:arrow-left-line'
-                    : 'ri:download-line'
-              "
-              class="text-base"
-              :class="rankDownloading ? 'animate-spin' : ''"
-            />
-          </button>
-          <!-- 关闭键放进同一行 flex：三个按钮由布局保证中心线一致（不再靠绝对定位对齐） -->
-          <button
-            class="dy-pressable size-8 flex-cc shrink-0 rounded-lg text-g-600 hover:bg-g-100 hover:text-theme"
-            title="关闭"
-            aria-label="关闭"
-            @click="peopleDialogVisible = false"
-          >
-            <ArtSvgIcon icon="ri:close-line" class="text-base" />
-          </button>
+            <button
+              v-if="manualGiftOpen || can('manual_gift.add')"
+              class="dy-pressable size-8 flex-cc rounded-lg text-g-600 hover:bg-g-100 hover:text-theme shrink-0"
+              :title="manualGiftOpen ? '返回榜单' : '补录礼物'"
+              :aria-label="manualGiftOpen ? '返回榜单' : '补录礼物'"
+              @click="toggleManualGift"
+            >
+              <ArtSvgIcon
+                :icon="manualGiftOpen ? 'ri:arrow-left-line' : 'ri:add-line'"
+                class="text-base"
+              />
+            </button>
+            <button
+              class="dy-pressable size-8 flex-cc rounded-lg text-g-600 hover:bg-g-100 hover:text-theme disabled:opacity-50 shrink-0"
+              :disabled="rankDownloading || !rankThemes.length"
+              :title="rankPickerOpen ? '返回榜单' : '下载榜单图片'"
+              :aria-label="rankPickerOpen ? '返回榜单' : '下载榜单图片'"
+              @click="toggleRankPicker"
+            >
+              <ArtSvgIcon
+                :icon="
+                  rankDownloading
+                    ? 'ri:loader-4-line'
+                    : rankPickerOpen
+                      ? 'ri:arrow-left-line'
+                      : 'ri:download-line'
+                "
+                class="text-base"
+                :class="rankDownloading ? 'animate-spin' : ''"
+              />
+            </button>
+            <!-- 关闭键放进同一行 flex：三个按钮由布局保证中心线一致（不再靠绝对定位对齐） -->
+            <button
+              class="dy-pressable size-8 flex-cc shrink-0 rounded-lg text-g-600 hover:bg-g-100 hover:text-theme"
+              title="关闭"
+              aria-label="关闭"
+              @click="peopleDialogVisible = false"
+            >
+              <ArtSvgIcon icon="ri:close-line" class="text-base" />
+            </button>
           </div>
         </div>
       </template>
@@ -675,7 +681,8 @@
           <!-- ① 这个人是谁 -->
           <div>
             <div class="text-xs font-medium text-g-600 mb-1 flex items-center gap-1">
-              <span class="size-4 rounded bg-theme/10 text-theme flex-cc text-[10px]">1</span>这个人是谁
+              <span class="size-4 rounded bg-theme/10 text-theme flex-cc text-[10px]">1</span
+              >这个人是谁
             </div>
             <el-input
               v-model="manualGiftQuery"
@@ -697,10 +704,16 @@
               v-if="manualGiftQuery.trim().length >= 1 && !manualGiftUser.sec_uid"
               class="mt-1 max-h-[120px] overflow-y-auto overflow-x-hidden rounded border border-g-200"
             >
-              <div v-if="manualGiftSearching" class="py-2 flex items-center justify-center gap-1.5 text-xs text-g-500">
+              <div
+                v-if="manualGiftSearching"
+                class="py-2 flex items-center justify-center gap-1.5 text-xs text-g-500"
+              >
                 <ArtSvgIcon icon="ri:loader-4-line" class="animate-spin" />正在搜索全库…
               </div>
-              <div v-else-if="!manualGiftCandidates.length" class="py-2 text-center text-xs text-g-400">
+              <div
+                v-else-if="!manualGiftCandidates.length"
+                class="py-2 text-center text-xs text-g-400"
+              >
                 没有匹配到人，确认后按「新观众」记
               </div>
               <button
@@ -711,18 +724,30 @@
                 @click="pickManualUser(c)"
               >
                 <span class="truncate">{{ c.nickname }}</span>
-                <span class="text-g-400 shrink-0">{{ c.unique_id || c.user_display_id || '' }}</span>
+                <span class="text-g-400 shrink-0">{{
+                  c.unique_id || c.user_display_id || ''
+                }}</span>
               </button>
             </div>
-            <div class="mt-0.5 text-[11px] truncate" :class="manualGiftUser.sec_uid ? 'text-success' : 'text-g-400'">
-              {{ manualGiftUser.sec_uid ? '已选中：' + manualGiftUser.nickname : (manualGiftQuery ? '将作为新观众（manual:' + manualGiftQuery + '）' : '未选人') }}
+            <div
+              class="mt-0.5 text-[11px] truncate"
+              :class="manualGiftUser.sec_uid ? 'text-success' : 'text-g-400'"
+            >
+              {{
+                manualGiftUser.sec_uid
+                  ? '已选中：' + manualGiftUser.nickname
+                  : manualGiftQuery
+                    ? '将作为新观众（manual:' + manualGiftQuery + '）'
+                    : '未选人'
+              }}
             </div>
           </div>
 
           <!-- ② 礼物 + 单价 + 次数 + 时间（一行放完） -->
           <div>
             <div class="text-xs font-medium text-g-600 mb-1 flex items-center gap-1">
-              <span class="size-4 rounded bg-theme/10 text-theme flex-cc text-[10px]">2</span>礼物与数量
+              <span class="size-4 rounded bg-theme/10 text-theme flex-cc text-[10px]">2</span
+              >礼物与数量
             </div>
             <!--
               一行放完：礼物名吃剩余宽度，单价/次数/时间固定宽度。
@@ -747,7 +772,12 @@
                   :filter-method="onGiftFilter"
                   @change="fillManualGiftPrice"
                 >
-                  <el-option v-for="g in filteredGiftOptions" :key="g.name" :label="g.name" :value="g.name">
+                  <el-option
+                    v-for="g in filteredGiftOptions"
+                    :key="g.name"
+                    :label="g.name"
+                    :value="g.name"
+                  >
                     <span class="flex items-center justify-between gap-3">
                       <span class="truncate">{{ g.name }}</span>
                       <span class="text-g-400 text-xs tabular-nums shrink-0">{{ g.price }} 钻</span>
@@ -758,11 +788,21 @@
               <div class="grid grid-cols-[88px_80px_1fr] gap-2">
                 <div>
                   <div class="mb-1 text-[11px] leading-none text-g-500">单价（钻）</div>
-                  <el-input-number v-model="manualGiftPrice" :min="1" :controls="false" class="!w-full" />
+                  <el-input-number
+                    v-model="manualGiftPrice"
+                    :min="1"
+                    :controls="false"
+                    class="!w-full"
+                  />
                 </div>
                 <div>
                   <div class="mb-1 text-[11px] leading-none text-g-500">次数</div>
-                  <el-input-number v-model="manualGiftCount" :min="1" :controls="false" class="!w-full" />
+                  <el-input-number
+                    v-model="manualGiftCount"
+                    :min="1"
+                    :controls="false"
+                    class="!w-full"
+                  />
                 </div>
                 <div>
                   <div class="mb-1 text-[11px] leading-none text-g-500">时间</div>
@@ -777,9 +817,12 @@
               </div>
             </div>
             <div class="mt-1 text-[11px] text-g-500">
-              单价 <b class="text-g-700">{{ fmtNum(manualGiftPrice || 0) }}</b> ×
-              次数 <b class="text-g-700">{{ manualGiftCount || 0 }}</b> =
-              <b class="text-theme tabular-nums">{{ fmtNum((manualGiftPrice || 0) * (manualGiftCount || 0)) }}</b> 钻
+              单价 <b class="text-g-700">{{ fmtNum(manualGiftPrice || 0) }}</b> × 次数
+              <b class="text-g-700">{{ manualGiftCount || 0 }}</b> =
+              <b class="text-theme tabular-nums">{{
+                fmtNum((manualGiftPrice || 0) * (manualGiftCount || 0))
+              }}</b>
+              钻
               <span class="text-g-400">（金额自动算，不可手填）</span>
             </div>
           </div>
@@ -788,18 +831,34 @@
           <div>
             <div class="text-xs font-medium text-g-600 mb-1">
               本场补录记录
-              <span class="text-g-400 font-normal">（{{ manualGiftList.length }} 条 · 合计 {{ fmtNum(manualGiftTotal) }} 钻）</span>
+              <span class="text-g-400 font-normal"
+                >（{{ manualGiftList.length }} 条 · 合计 {{ fmtNum(manualGiftTotal) }} 钻）</span
+              >
             </div>
-            <div v-if="!manualGiftList.length" class="text-[11px] text-g-400 py-1">还没有补录记录</div>
+            <div v-if="!manualGiftList.length" class="text-[11px] text-g-400 py-1"
+              >还没有补录记录</div
+            >
             <div v-else class="flex flex-col gap-1">
               <div
                 v-for="r in manualGiftList"
                 :key="r.id"
                 class="flex items-center gap-2 text-xs px-2 py-1 rounded-md bg-g-50 border border-g-300 min-w-0"
               >
-                <span class="truncate flex-1 min-w-0">{{ r.gift_name }} ×{{ r.repeat_count }} · {{ r.nickname }}</span>
-                <span class="tabular-nums text-theme shrink-0 w-[64px] text-right">{{ fmtNum(r.total_diamonds) }} 钻</span>
-                <el-button v-if="can('manual_gift.delete')" size="small" text type="danger" class="shrink-0 !px-1.5" @click="removeManualGift(r)">撤销</el-button>
+                <span class="truncate flex-1 min-w-0"
+                  >{{ r.gift_name }} ×{{ r.repeat_count }} · {{ r.nickname }}</span
+                >
+                <span class="tabular-nums text-theme shrink-0 w-[64px] text-right"
+                  >{{ fmtNum(r.total_diamonds) }} 钻</span
+                >
+                <el-button
+                  v-if="can('manual_gift.delete')"
+                  size="small"
+                  text
+                  type="danger"
+                  class="shrink-0 !px-1.5"
+                  @click="removeManualGift(r)"
+                  >撤销</el-button
+                >
               </div>
             </div>
           </div>
@@ -808,7 +867,13 @@
         <!-- 底部固定：不随内容滚动 -->
         <div class="shrink-0 mt-2 pt-2 border-t border-g-100 flex items-center justify-end gap-3">
           <el-button @click="manualGiftOpen = false">取消</el-button>
-          <el-button type="primary" class="!min-w-[88px]" :loading="manualGiftSaving" @click="submitManualGiftAndClose">补录</el-button>
+          <el-button
+            type="primary"
+            class="!min-w-[88px]"
+            :loading="manualGiftSaving"
+            @click="submitManualGiftAndClose"
+            >补录</el-button
+          >
         </div>
       </div>
 
@@ -834,25 +899,23 @@
       </div>
 
       <div v-else class="dy-people-panel flex flex-col gap-2.5 overflow-y-auto pr-1">
-          <div
-            v-for="(p, i) in peopleDialogList"
-            :key="i"
-            class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+        <div
+          v-for="(p, i) in peopleDialogList"
+          :key="i"
+          class="dy-detail-row flex items-center gap-3 rounded-xl bg-g-100/50 px-3 py-2"
+        >
+          <span
+            class="w-6 h-6 rounded-md flex-cc text-xs font-bold shrink-0"
+            :class="rankClass(i)"
+            >{{ i + 1 }}</span
           >
-            <span
-              class="w-6 h-6 rounded-md flex-cc text-xs font-bold shrink-0"
-              :class="rankClass(i)"
-              >{{ i + 1 }}</span
-            >
-            <el-avatar :size="28" :src="safeAvatar(p.avatar_url, p.nickname)" class="shrink-0">{{
-              p.nickname?.[0]
-            }}</el-avatar>
-            <span class="flex-1 min-w-0 truncate text-sm text-g-800">{{ p.nickname }}</span>
-            <span class="text-sm font-bold text-theme shrink-0">{{
-              fmtFull(p.total_diamonds)
-            }}</span>
-          </div>
-          <el-empty v-if="!peopleDialogList.length" description="暂无数据" :image-size="60" />
+          <el-avatar :size="28" :src="safeAvatar(p.avatar_url, p.nickname)" class="shrink-0">{{
+            p.nickname?.[0]
+          }}</el-avatar>
+          <span class="flex-1 min-w-0 truncate text-sm text-g-800">{{ p.nickname }}</span>
+          <span class="text-sm font-bold text-theme shrink-0">{{ fmtFull(p.total_diamonds) }}</span>
+        </div>
+        <el-empty v-if="!peopleDialogList.length" description="暂无数据" :image-size="60" />
       </div>
     </el-dialog>
   </div>
@@ -880,7 +943,15 @@
   import { downloadWithAuth } from '@/utils/download'
   import { renderWordCloud } from '@/utils/wordcloud'
   import { replaceDouyinEmoji, esc } from '@/utils/douyin-emoji'
-  import { fmtTime, formatDuration, fmtNum, fmtFull, fmtTitle, fmtSessionRange, rankClass } from '@/utils/format'
+  import {
+    fmtTime,
+    formatDuration,
+    fmtNum,
+    fmtFull,
+    fmtTitle,
+    fmtSessionRange,
+    rankClass
+  } from '@/utils/format'
   import { apiErrorMessage } from '@/utils/douyin-error'
   import { rankThemeLabel } from '@/utils/rank-themes'
   import { useIsMobile } from '@/hooks/core/useIsMobile'
@@ -1128,7 +1199,6 @@
   const rankThemes = ref<string[]>([])
   const rankDefaultTheme = ref('depth-glass')
   const rankDownloading = ref(false)
-
 
   /** 弹窗内容是否切到"选模板"视图（点标题栏那颗下载图标切换） */
   const rankPickerOpen = ref(false)
@@ -1461,7 +1531,7 @@
       const dmTotal = dmData.total ?? dmList.length
 
       const gifts = q ? giftData?.giftDetails || [] : detail.value?.giftFeed || []
-      const giftTotal = q ? giftData?.total ?? gifts.length : 0
+      const giftTotal = q ? (giftData?.total ?? gifts.length) : 0
 
       feedSearchTotal.value = dmTotal + giftTotal
       feedSearchError.value = ''
@@ -1636,7 +1706,10 @@
         const r = await fetchGiftPrices({})
         const items = (r as any)?.items || []
         manualGiftOptions.value = items
-          .map((g: any) => ({ name: g.gift_name || g.name, price: Number(g.latest_price || g.eff_max_unit || 0) }))
+          .map((g: any) => ({
+            name: g.gift_name || g.name,
+            price: Number(g.latest_price || g.eff_max_unit || 0)
+          }))
           .filter((g: any) => g.name && g.price > 0)
       } catch (e) {
         console.warn('[manual-gift] 礼物候选拉取失败:', e)
@@ -1660,11 +1733,15 @@
   /** 撤销一条补录 */
   async function removeManualGift(r: { id: number; gift_name?: string }) {
     try {
-      await ElMessageBox.confirm('撤销这条补录：' + (r.gift_name || '') + '？该场次的统计会一起回滚。', '确认撤销', {
-        type: 'warning',
-        confirmButtonText: '撤销',
-        cancelButtonText: '取消'
-      })
+      await ElMessageBox.confirm(
+        '撤销这条补录：' + (r.gift_name || '') + '？该场次的统计会一起回滚。',
+        '确认撤销',
+        {
+          type: 'warning',
+          confirmButtonText: '撤销',
+          cancelButtonText: '取消'
+        }
+      )
     } catch {
       return
     }
@@ -1685,7 +1762,15 @@
 
   /** 是否切到"补录礼物"视图（和 rankPickerOpen 同一套思路：弹窗内切换，不拉长） */
   const manualGiftOpen = ref(false)
-  const manualGiftList = ref<{ id: number; gift_name: string; repeat_count: number; nickname: string; total_diamonds: number }[]>([])
+  const manualGiftList = ref<
+    {
+      id: number
+      gift_name: string
+      repeat_count: number
+      nickname: string
+      total_diamonds: number
+    }[]
+  >([])
   const manualGiftTotal = ref(0)
   const manualGiftQuery = ref('')
   const manualGiftCandidates = ref<any[]>([])
@@ -1730,7 +1815,10 @@
       const r = await fetchGiftPrices({})
       const items = (r as any)?.items || []
       manualGiftOptions.value = items
-        .map((g: any) => ({ name: g.gift_name || g.name, price: Number(g.latest_price || g.eff_max_unit || 0) }))
+        .map((g: any) => ({
+          name: g.gift_name || g.name,
+          price: Number(g.latest_price || g.eff_max_unit || 0)
+        }))
         .filter((g: any) => g.name && g.price > 0)
     } catch (e) {
       console.warn('[manual-gift] 礼物候选拉取失败:', e)
@@ -1776,7 +1864,11 @@
   }
 
   function pickManualUser(c: any) {
-    manualGiftUser.value = { sec_uid: c.sec_uid, nickname: c.nickname, user_display_id: c.unique_id || '' }
+    manualGiftUser.value = {
+      sec_uid: c.sec_uid,
+      nickname: c.nickname,
+      user_display_id: c.unique_id || ''
+    }
     manualGiftQuery.value = c.nickname
     manualGiftCandidates.value = []
   }
@@ -1805,11 +1897,23 @@
   async function submitManualGift(): Promise<boolean> {
     const sid = String(route.params.sessionId || '')
     if (!sid) return false
-    if (!manualGiftName.value) { ElMessage.warning('请选择或输入礼物名'); return false }
-    if (!manualGiftPrice.value || manualGiftPrice.value <= 0) { ElMessage.warning('单价必须大于 0'); return false }
-    if (!manualGiftCount.value || manualGiftCount.value < 1) { ElMessage.warning('次数必须 ≥ 1'); return false }
+    if (!manualGiftName.value) {
+      ElMessage.warning('请选择或输入礼物名')
+      return false
+    }
+    if (!manualGiftPrice.value || manualGiftPrice.value <= 0) {
+      ElMessage.warning('单价必须大于 0')
+      return false
+    }
+    if (!manualGiftCount.value || manualGiftCount.value < 1) {
+      ElMessage.warning('次数必须 ≥ 1')
+      return false
+    }
     const nickname = manualGiftUser.value.nickname || manualGiftQuery.value.trim()
-    if (!nickname) { ElMessage.warning('请选择或输入昵称'); return false }
+    if (!nickname) {
+      ElMessage.warning('请选择或输入昵称')
+      return false
+    }
 
     manualGiftSaving.value = true
     try {
@@ -1823,7 +1927,15 @@
         create_time: manualGiftTime.value ? manualGiftTime.value.getTime() : Date.now(),
         to_nickname: manualGiftTo.value || peopleAnchorName.value || ''
       })
-      ElMessage.success('已补录 ' + manualGiftName.value + ' × ' + manualGiftCount.value + '，合计 ' + fmtNum((r as any).total_diamonds || 0) + ' 钻')
+      ElMessage.success(
+        '已补录 ' +
+          manualGiftName.value +
+          ' × ' +
+          manualGiftCount.value +
+          '，合计 ' +
+          fmtNum((r as any).total_diamonds || 0) +
+          ' 钻'
+      )
       // 表单复位要放在 return 之前：调用方 submitManualGiftAndClose 只关视图+刷新列表，不复位表单
       // （原先这几行写在 return true 之后，永远不执行，导致下次打开补录弹窗仍是上一次的礼物/昵称）
       manualGiftName.value = ''
@@ -1838,7 +1950,6 @@
       manualGiftSaving.value = false
     }
   }
-
 </script>
 
 <style>
@@ -1884,25 +1995,25 @@
    * 浏览器不认识 :deep() 于是整条规则被丢弃（实测样式完全没生效）。
    * 而全局块里又不能写裸的 `.el-input__wrapper`，那会泄漏到全站所有输入框。
    */
-/* ---------- 手机端 tab：只显示当前那一组区块（榜单 / 数据 / 动态） ---------- */
-@media (max-width: 767px) {
-  .dy-mobile-pane--off {
-    display: none !important;
+  /* ---------- 手机端 tab：只显示当前那一组区块（榜单 / 数据 / 动态） ---------- */
+  @media (max-width: 767px) {
+    .dy-mobile-pane--off {
+      display: none !important;
+    }
   }
-}
 
-/* 主播送礼人员弹窗：三个视图（榜单 / 下载模板 / 补录礼物）共用固定高度，
+  /* 主播送礼人员弹窗：三个视图（榜单 / 下载模板 / 补录礼物）共用固定高度，
    切换时弹窗不再忽高忽低（用户反馈"两个弹窗都会让弹窗高度变化"）。
    420px 是「补录」那一屏刚好放完（选中提示 + 礼物表单 + 合计 + 记录列表）的值。 */
-.dy-people-panel {
-  height: 420px;
-}
-
-@media (max-width: 767px) {
   .dy-people-panel {
     height: 420px;
   }
-}
+
+  @media (max-width: 767px) {
+    .dy-people-panel {
+      height: 420px;
+    }
+  }
   /*
    * 页头加载过渡：原来头像和主播名是"数据一到就硬替换"，
    * 从占位文字/空白突然变成真名+头像，观感很生硬（用户反馈）。
@@ -1922,7 +2033,7 @@
   }
   .dy-avatar-fade.is-hidden {
     opacity: 0;
-  }  /*
+  } /*
    * 弹窗三个操作按钮：手机端收紧间距后，再保证关闭键"始终可见"。
    * 之前出现过「关闭键透明但有占位、点一下才显示并关闭」——那是图标按钮
    * 在极端窄宽下被挤压/覆盖导致，这里给固定尺寸和显式层级兜底。
@@ -1937,4 +2048,5 @@
     z-index: 1;
     opacity: 1 !important;
     visibility: visible !important;
-  }</style>
+  }
+</style>

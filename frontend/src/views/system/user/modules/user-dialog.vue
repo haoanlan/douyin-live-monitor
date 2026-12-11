@@ -9,10 +9,19 @@
     <ElForm ref="formRef" :model="formData" :rules="rules" label-width="90px">
       <!-- 字段按 dashboard_users 来：username / password / role / enabled -->
       <ElFormItem label="用户名" prop="username">
-        <ElInput v-model="formData.username" :disabled="dialogType === 'edit'" placeholder="2~32 位，字母数字与 _ . @ -" />
+        <ElInput
+          v-model="formData.username"
+          :disabled="dialogType === 'edit'"
+          placeholder="2~32 位，字母数字与 _ . @ -"
+        />
       </ElFormItem>
       <ElFormItem v-if="dialogType === 'add'" label="密码" prop="password">
-        <ElInput v-model="formData.password" type="password" show-password placeholder="至少 6 位" />
+        <ElInput
+          v-model="formData.password"
+          type="password"
+          show-password
+          placeholder="至少 6 位"
+        />
       </ElFormItem>
       <ElFormItem label="角色" prop="role">
         <ElSelect v-model="formData.role" class="w-full">
@@ -72,9 +81,7 @@
   async function loadRoles() {
     try {
       const list = await fetchGetRoleList()
-      const picked = (list?.records || []).filter((r) =>
-        ASSIGNABLE_ROLES.includes(r.roleCode)
-      )
+      const picked = (list?.records || []).filter((r) => ASSIGNABLE_ROLES.includes(r.roleCode))
       if (picked.length) {
         roleList.value = picked.map((r) => ({
           roleCode: r.roleCode,

@@ -31,8 +31,7 @@ douyinRequest.interceptors.response.use(
     // 后端 web-dashboard.js 的失败响应体里带着真正的原因
     // （例如 {"ok":false,"error":"房间 65209552987 已在监控"}）。
     // 原来只按状态码提示「请求失败：HTTP 409」，把最有用的信息丢掉了。
-    const backendMsg =
-      error.response?.data?.error || error.response?.data?.message || ''
+    const backendMsg = error.response?.data?.error || error.response?.data?.message || ''
     if (backendMsg) (error as { backendMessage?: string }).backendMessage = backendMsg
 
     /*

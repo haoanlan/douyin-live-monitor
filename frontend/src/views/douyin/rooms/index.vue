@@ -15,8 +15,7 @@
           <div class="dy-toolbar-title">房间管理</div>
           <div class="flex items-center gap-2.5 mt-1.5 text-xs text-g-500">
             <span class="flex items-baseline gap-1">
-              <b class="dy-count text-g-900">{{ rooms.length }}</b
-              > 个房间
+              <b class="dy-count text-g-900">{{ rooms.length }}</b> 个房间
             </span>
             <span class="w-px h-3 bg-g-300" />
             <span class="flex items-baseline gap-1">
@@ -91,7 +90,9 @@
             mt-4 pt-3.5 border-t-dashed + 20px 主数值 = 51px。
             之前骨架漏了这一段，每张卡矮 51px × 3 行 = 153px。
           -->
-          <div class="flex items-center justify-between mt-4 pt-3.5 border-t border-dashed border-t-d">
+          <div
+            class="flex items-center justify-between mt-4 pt-3.5 border-t border-dashed border-t-d"
+          >
             <div class="flex items-center gap-1 h-5">
               <el-skeleton-item variant="text" style="width: 28px; height: 20px" />
               <div class="text-xs">
@@ -157,7 +158,9 @@
                 <div
                   class="text-base font-medium truncate leading-snug"
                   :class="isNamePending(row) ? 'text-g-400' : 'text-g-900'"
-                  :title="isNamePending(row) ? '主播名解析中（开播或解析成功后会更新）' : displayName(row)"
+                  :title="
+                    isNamePending(row) ? '主播名解析中（开播或解析成功后会更新）' : displayName(row)
+                  "
                 >
                   {{ displayName(row) }}
                 </div>
@@ -169,7 +172,9 @@
 
               <!-- 操作 -->
               <div class="flex items-center gap-1.5 shrink-0" @click.stop>
-                <template v-if="can(row.enabled ? 'room.pause' : 'room.resume') || can('room.remove')">
+                <template
+                  v-if="can(row.enabled ? 'room.pause' : 'room.resume') || can('room.remove')"
+                >
                   <el-tooltip
                     :content="row.enabled ? '暂停监控' : '恢复监控'"
                     placement="top"
@@ -186,7 +191,12 @@
                       />
                     </button>
                   </el-tooltip>
-                  <el-tooltip v-if="can('room.remove')" content="移除房间" placement="top" :hide-after="0">
+                  <el-tooltip
+                    v-if="can('room.remove')"
+                    content="移除房间"
+                    placement="top"
+                    :hide-after="0"
+                  >
                     <button
                       class="dy-pressable size-8 rounded-lg flex-cc bg-g-100/70 text-g-500 hover:bg-danger/10 hover:text-danger"
                       aria-label="移除房间"
@@ -218,12 +228,13 @@
         </ElCol>
       </ElRow>
       <!-- 空态区分「一个房间都没有」与「筛选没匹配上」（P0-5 的诚实收尾） -->
-      <div v-if="!filteredRooms.length && !loading && !queryError" class="art-card dy-empty-card px-5 py-4 mb-5">
+      <div
+        v-if="!filteredRooms.length && !loading && !queryError"
+        class="art-card dy-empty-card px-5 py-4 mb-5"
+      >
         <el-empty
           :description="
-            search.trim()
-              ? `没有匹配「${search.trim()}」的房间`
-              : '暂无房间，点击右上角添加'
+            search.trim() ? `没有匹配「${search.trim()}」的房间` : '暂无房间，点击右上角添加'
           "
         />
         <div v-if="search.trim()" class="text-center -mt-2">
@@ -302,88 +313,86 @@
       :close-on-click-modal="false"
     >
       <div v-if="!preview" class="mb-3">
+        <label class="block text-sm text-g-700 mb-1.5">
+          房间号 <span class="text-danger">*</span>
+        </label>
+        <el-input
+          v-model="newRoomId"
+          placeholder="请输入抖音房间号或抖音号"
+          clearable
+          @keyup.enter="doLookup"
+        >
+          <template #prefix>
+            <ArtSvgIcon icon="ri:live-line" class="text-g-400" />
+          </template>
+        </el-input>
+        <div class="mt-1.5 text-xs text-g-500">纯数字为房间号，含字母为抖音号</div>
+      </div>
+
+      <!-- 步骤 2：预览确认（避免加错房间） -->
+      <div v-else class="mb-3">
+        <div class="rounded-xl border border-t-d px-3.5 py-3">
+          <div class="flex items-center gap-3">
+            <div class="relative shrink-0 flex">
+              <el-avatar :size="44" :src="preview.avatar">{{
+                (preview.nickname || preview.room_id)?.[0]
+              }}</el-avatar>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-medium text-g-900 truncate">
+                {{ preview.nickname || '未获取到主播名' }}
+              </div>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="size-1.5 rounded-full shrink-0" :class="previewDotClass" />
+                <span class="text-xs text-g-600">{{ previewStatusText }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-dashed border-t-d text-xs space-y-1.5">
+            <div class="flex justify-between gap-3">
+              <span class="text-g-500 shrink-0">房间号</span>
+              <span class="text-g-900 font-mono truncate">{{ preview.room_id }}</span>
+            </div>
+            <div v-if="preview.room_title" class="flex justify-between gap-3">
+              <span class="text-g-500 shrink-0">直播间标题</span>
+              <span class="text-g-900 truncate">{{ preview.room_title }}</span>
+            </div>
+          </div>
+        </div>
+        <el-alert
+          v-if="preview.already_monitored"
+          type="warning"
+          :closable="false"
+          class="mt-2.5"
+          title="该房间已在监控列表中，继续添加会提示重复"
+        />
+        <el-alert
+          v-else-if="!preview.nickname && preview.room_status !== 'offline'"
+          type="warning"
+          :closable="false"
+          class="mt-2.5"
+          title="上游暂时无法确认该房间，请再确认房间号是否正确"
+        />
+        <div v-else-if="!preview.nickname" class="mt-2 text-xs text-g-500">
+          该房间当前未开播，暂时拿不到主播资料；添加后开播会自动补全
+        </div>
+        <div class="mt-3">
           <label class="block text-sm text-g-700 mb-1.5">
-            房间号 <span class="text-danger">*</span>
+            主播名 <span class="text-g-400">（选填）</span>
           </label>
           <el-input
-            v-model="newRoomId"
-            placeholder="请输入抖音房间号或抖音号"
+            v-model="newRoomName"
+            :placeholder="preview.nickname ? `留空则用「${preview.nickname}」` : '留空则自动获取'"
             clearable
-            @keyup.enter="doLookup"
           >
             <template #prefix>
-              <ArtSvgIcon icon="ri:live-line" class="text-g-400" />
+              <ArtSvgIcon icon="ri:user-line" class="text-g-400" />
             </template>
           </el-input>
-          <div class="mt-1.5 text-xs text-g-500">纯数字为房间号，含字母为抖音号</div>
         </div>
+      </div>
 
-        <!-- 步骤 2：预览确认（避免加错房间） -->
-        <div v-else class="mb-3">
-          <div class="rounded-xl border border-t-d px-3.5 py-3">
-            <div class="flex items-center gap-3">
-              <div class="relative shrink-0 flex">
-                <el-avatar :size="44" :src="preview.avatar">{{
-                  (preview.nickname || preview.room_id)?.[0]
-                }}</el-avatar>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="font-medium text-g-900 truncate">
-                  {{ preview.nickname || '未获取到主播名' }}
-                </div>
-                <div class="flex items-center gap-1.5 mt-1">
-                  <span class="size-1.5 rounded-full shrink-0" :class="previewDotClass" />
-                  <span class="text-xs text-g-600">{{ previewStatusText }}</span>
-                </div>
-              </div>
-            </div>
-            <div class="mt-3 pt-3 border-t border-dashed border-t-d text-xs space-y-1.5">
-              <div class="flex justify-between gap-3">
-                <span class="text-g-500 shrink-0">房间号</span>
-                <span class="text-g-900 font-mono truncate">{{ preview.room_id }}</span>
-              </div>
-              <div v-if="preview.room_title" class="flex justify-between gap-3">
-                <span class="text-g-500 shrink-0">直播间标题</span>
-                <span class="text-g-900 truncate">{{ preview.room_title }}</span>
-              </div>
-            </div>
-          </div>
-          <el-alert
-            v-if="preview.already_monitored"
-            type="warning"
-            :closable="false"
-            class="mt-2.5"
-            title="该房间已在监控列表中，继续添加会提示重复"
-          />
-          <el-alert
-            v-else-if="!preview.nickname && preview.room_status !== 'offline'"
-            type="warning"
-            :closable="false"
-            class="mt-2.5"
-            title="上游暂时无法确认该房间，请再确认房间号是否正确"
-          />
-          <div v-else-if="!preview.nickname" class="mt-2 text-xs text-g-500">
-            该房间当前未开播，暂时拿不到主播资料；添加后开播会自动补全
-          </div>
-          <div class="mt-3">
-            <label class="block text-sm text-g-700 mb-1.5">
-              主播名 <span class="text-g-400">（选填）</span>
-            </label>
-            <el-input
-              v-model="newRoomName"
-              :placeholder="
-                preview.nickname ? `留空则用「${preview.nickname}」` : '留空则自动获取'
-              "
-              clearable
-            >
-              <template #prefix>
-                <ArtSvgIcon icon="ri:user-line" class="text-g-400" />
-              </template>
-            </el-input>
-          </div>
-        </div>
-
-        <!--
+      <!--
           按钮移进 #footer（原来放在 body 里）：这样它的内边距、上边框、
           右对齐都由 Element 统一处理，和「确认暂停监控」那座弹窗长得一样。
           取消不再用 text 无边框样式，改为默认带边框按钮。
@@ -431,16 +440,12 @@
     removeRoom,
     lookupRoom,
     type Room,
-    type LookupResult,
+    type LookupResult
   } from '@/api/douyin'
-  import { useUserStore } from '@/store/modules/user'
   import { usePermissionStore } from '@/store/modules/permission'
   import { fmtTime } from '@/utils/format'
 
   defineOptions({ name: 'DouyinRooms' })
-
-  const userStore = useUserStore()
-  const isAdmin = computed(() => userStore.info.roles?.includes('R_SUPER') ?? false)
 
   /*
    * 细粒度操作权限：房间相关动作按 role_actions 里的 key 判断，
@@ -493,10 +498,7 @@
     if (!kw) return stableSort(rooms.value)
     return stableSort(
       rooms.value.filter((r) => {
-        const hay = [r.room_id, r.name, r.roomTitle]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase()
+        const hay = [r.room_id, r.name, r.roomTitle].filter(Boolean).join(' ').toLowerCase()
         return hay.includes(kw)
       })
     )
@@ -658,7 +660,7 @@
         room_status: 'unknown',
         has_room: false,
         already_monitored: false,
-        name_source: 'none',
+        name_source: 'none'
       }
     } finally {
       looking.value = false
@@ -693,16 +695,16 @@
   async function pause(row: Room) {
     const recording = row.recording
     const html = recording
-      ? '该房间<b>正在录制</b>，暂停会立即结束当前场次，并停止记录弹幕 / 礼物 / 进场。'
-        + '<br><br>恢复后需要等抓取代理重新确认开播（实测约 1 分钟），这段时间的数据不会记录。'
-        + '<br><br>历史数据不会被删除。'
+      ? '该房间<b>正在录制</b>，暂停会立即结束当前场次，并停止记录弹幕 / 礼物 / 进场。' +
+        '<br><br>恢复后需要等抓取代理重新确认开播（实测约 1 分钟），这段时间的数据不会记录。' +
+        '<br><br>历史数据不会被删除。'
       : '暂停后将停止监控该房间。<br><br>历史数据会保留，随时可以恢复监控。'
     try {
       await ElMessageBox.confirm(html, recording ? '暂停正在录制的房间？' : '确认暂停监控', {
         confirmButtonText: '暂停监控',
         cancelButtonText: '取消',
         type: recording ? 'warning' : 'info',
-        dangerouslyUseHTMLString: true,
+        dangerouslyUseHTMLString: true
       })
     } catch {
       return // 用户取消

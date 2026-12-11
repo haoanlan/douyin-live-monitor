@@ -74,7 +74,8 @@
                 class="select-none text-transparent"
                 style="background: var(--el-skeleton-color, #e9ecef); border-radius: 3px"
                 aria-hidden="true"
-                >聚合 Go 抓取代理、监控脚本与各房间 WebSocket 连接的健康状态，用于快速判断当前是否在正常采集。</span
+                >聚合 Go 抓取代理、监控脚本与各房间 WebSocket
+                连接的健康状态，用于快速判断当前是否在正常采集。</span
               >
             </p>
           </div>
@@ -131,7 +132,9 @@
             </div>
             <span class="size-9 rounded-lg bg-theme/10 shrink-0" />
           </div>
-          <div class="mt-4 flex items-center justify-between gap-2 border-t border-g-100 pt-3 text-xs">
+          <div
+            class="mt-4 flex items-center justify-between gap-2 border-t border-g-100 pt-3 text-xs"
+          >
             <el-skeleton-item
               variant="text"
               style="width: 120px; height: 16px; vertical-align: middle"
@@ -175,11 +178,7 @@
               而这里已经有一个图标了，点下去按钮会变宽（用户反馈"点击大小会变"）。
               改成让原图标原地旋转：宽度恒定，反馈照样有。
             -->
-            <ArtSvgIcon
-              icon="ri:refresh-line"
-              class="mr-1"
-              :class="loading ? 'dy-spin' : ''"
-            />
+            <ArtSvgIcon icon="ri:refresh-line" class="mr-1" :class="loading ? 'dy-spin' : ''" />
             刷新状态
           </el-button>
           <el-button
@@ -311,7 +310,10 @@
             :class="it.level === 'error' ? 'text-danger' : 'text-warning'"
           />
           <div class="min-w-0 flex-1">
-            <div class="text-xs mb-0.5" :class="it.level === 'error' ? 'text-danger' : 'text-warning'">
+            <div
+              class="text-xs mb-0.5"
+              :class="it.level === 'error' ? 'text-danger' : 'text-warning'"
+            >
               {{ it.level === 'error' ? '错误' : '警告' }}
             </div>
             <div class="text-sm leading-relaxed text-g-800 break-words">{{ it.text }}</div>
@@ -331,8 +333,8 @@
           <h3 class="text-lg font-semibold text-g-900 m-0">Go 代理配置</h3>
           <p class="mt-1 text-sm leading-6 text-g-600">
             配置源是根目录 <code class="pc-code">config.yaml</code>，代理启动时按它生成
-            <code class="pc-code">proxy-config.yaml</code>；Cookie 按「临时 &gt; 房间专用 &gt; 默认 &gt;
-            自动获取」取值。
+            <code class="pc-code">proxy-config.yaml</code>；Cookie 按「临时 &gt; 房间专用 &gt; 默认
+            &gt; 自动获取」取值。
           </p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -432,13 +434,17 @@
 
           <div class="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3">
             <div
-          v-for="f in cookieFacts"
-          :key="f.label"
-          class="mon-kv"
-          :class="{ 'dy-kv--wide': (f.value || '').length > 16 }"
-        >
+              v-for="f in cookieFacts"
+              :key="f.label"
+              class="mon-kv"
+              :class="{ 'dy-kv--wide': (f.value || '').length > 16 }"
+            >
               <div class="mon-kv__label">{{ f.label }}</div>
-              <div class="mon-kv__value" :class="f.tone || 'text-g-900'" :title="f.title || f.value">
+              <div
+                class="mon-kv__value"
+                :class="f.tone || 'text-g-900'"
+                :title="f.title || f.value"
+              >
                 {{ f.value }}
               </div>
             </div>
@@ -461,7 +467,10 @@
                 class="flex items-center gap-2 py-1.5"
                 :class="i ? 'border-t border-g-100' : ''"
               >
-                <span class="text-sm text-g-800 truncate min-w-0 flex-1" :title="r.name || r.roomId">
+                <span
+                  class="text-sm text-g-800 truncate min-w-0 flex-1"
+                  :title="r.name || r.roomId"
+                >
                   {{ r.name || r.roomId }}
                 </span>
                 <span class="text-xs shrink-0" :class="sourceTone(r.source, r.auth)">
@@ -497,23 +506,24 @@
           <h4 class="text-base font-semibold text-g-900 m-0">其他配置</h4>
           <div class="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3">
             <div
-          v-for="f in proxyFacts"
-          :key="f.label"
-          class="mon-kv"
-          :class="{ 'dy-kv--wide': (f.value || '').length > 16 }"
-        >
+              v-for="f in proxyFacts"
+              :key="f.label"
+              class="mon-kv"
+              :class="{ 'dy-kv--wide': (f.value || '').length > 16 }"
+            >
               <div class="mon-kv__label">{{ f.label }}</div>
-              <div class="mon-kv__value" :class="f.tone || 'text-g-900'" :title="f.title || f.value">
+              <div
+                class="mon-kv__value"
+                :class="f.tone || 'text-g-900'"
+                :title="f.title || f.value"
+              >
                 {{ f.value }}
               </div>
             </div>
           </div>
         </div>
 
-        <p
-          v-if="blockedSections.length"
-          class="min-w-0 text-xs leading-5 text-g-500 xl:col-span-2"
-        >
+        <p v-if="blockedSections.length" class="min-w-0 text-xs leading-5 text-g-500 xl:col-span-2">
           当前二进制不支持的段（不写入，避免代理启动失败）：{{
             blockedSections.map((b) => b.key).join(' / ')
           }}；改完 config.yaml 需要重启代理才生效。
@@ -575,15 +585,17 @@
                 placeholder="ttwid=...; sessionid=...（留空 = 匿名态）"
               />
               <div class="pc-field__hint">
-                浏览器登录 <code class="pc-code">live.douyin.com</code> 后从任意请求头复制完整 Cookie；含
-                <code class="pc-code">sessionid</code> 才算登录态
+                浏览器登录 <code class="pc-code">live.douyin.com</code> 后从任意请求头复制完整
+                Cookie；含 <code class="pc-code">sessionid</code> 才算登录态
               </div>
             </div>
 
             <div class="pc-switch-row">
               <div class="min-w-0">
                 <div class="pc-label">使用预存 Cookie（cookie.use_stored）</div>
-                <div class="pc-field__hint">关掉后预存 Cookie 被忽略，只剩代理自动获取的匿名 ttwid</div>
+                <div class="pc-field__hint"
+                  >关掉后预存 Cookie 被忽略，只剩代理自动获取的匿名 ttwid</div
+                >
               </div>
               <el-switch v-model="draft['cookie.use_stored']" />
             </div>
@@ -596,7 +608,9 @@
                   添加
                 </el-button>
               </div>
-              <div class="pc-field__hint">某个直播间要用别的账号时配这里；没配的房间回退到默认 Cookie</div>
+              <div class="pc-field__hint"
+                >某个直播间要用别的账号时配这里；没配的房间回退到默认 Cookie</div
+              >
 
               <div v-if="roomCookieRows.length" class="pc-room-list">
                 <div class="pc-room-list__head">
@@ -621,7 +635,12 @@
                     />
                   </el-select>
                   <el-input v-model="row.cookie" placeholder="该房间的 Cookie" />
-                  <el-button class="pc-room-row__del" text type="danger" @click="roomCookieRows.splice(i, 1)">
+                  <el-button
+                    class="pc-room-row__del"
+                    text
+                    type="danger"
+                    @click="roomCookieRows.splice(i, 1)"
+                  >
                     <ArtSvgIcon icon="ri:delete-bin-line" />
                   </el-button>
                 </div>
@@ -643,7 +662,12 @@
             <div class="pc-field">
               <label class="pc-label">日志级别</label>
               <el-select v-model="draft['log.level']" class="w-full">
-                <el-option v-for="o in ['debug', 'info', 'warn', 'error']" :key="o" :label="o" :value="o" />
+                <el-option
+                  v-for="o in ['debug', 'info', 'warn', 'error']"
+                  :key="o"
+                  :label="o"
+                  :value="o"
+                />
               </el-select>
             </div>
             <div class="pc-field">
@@ -837,7 +861,10 @@
           用抖音 App 扫码即可，登录成功后 Cookie 会自动写入 config.yaml。
         </p>
 
-        <div class="mt-4 flex-cc rounded-xl border border-g-200 bg-white" style="width: 208px; height: 208px">
+        <div
+          class="mt-4 flex-cc rounded-xl border border-g-200 bg-white"
+          style="width: 208px; height: 208px"
+        >
           <img v-if="qr.qr" :src="qr.qr" alt="登录二维码" style="width: 192px; height: 192px" />
           <div v-else class="text-xs text-g-500 px-4">
             {{ qrStarting ? '正在打开登录窗口并获取二维码…' : '暂无二维码' }}
@@ -857,7 +884,9 @@
       <template #footer>
         <div class="flex items-center justify-end gap-2">
           <el-button v-if="!qrTerminal" @click="cancelQrLogin">取消并关闭窗口</el-button>
-          <el-button type="primary" @click="qrOpen = false">{{ qrTerminal ? '关闭' : '隐藏' }}</el-button>
+          <el-button type="primary" @click="qrOpen = false">{{
+            qrTerminal ? '关闭' : '隐藏'
+          }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -926,8 +955,6 @@
    */
   const statusKnown = computed(() => Boolean(status.value) && !statusError.value)
 
-
-
   /**
    * Hero 内嵌 kv 小卡 —— 只放「环境事实」，且全页不重复。
    *
@@ -967,7 +994,6 @@
     return '无'
   })
 
-
   /** 数据新鲜度：实时来源是 0ms，日志来源会累积 */
   const freshText = computed(() => {
     const age = status.value?.ws?.ageMs
@@ -979,7 +1005,6 @@
     if (mins < 1440) return `${Math.round(mins / 60)} 小时前`
     return `${Math.round(mins / 1440)} 天前`
   })
-
 
   /**
    * 两个服务（Go 抓取代理 / 监控脚本）的当前状态与要按的动作。
@@ -1146,7 +1171,12 @@
         footTone: 'text-g-700',
         title: daemonItem?.detail || '',
         action: daemonItem?.action
-          ? { text: daemonItem.action.text, icon: daemonItem.action.icon, act: daemonItem.action.act, kind: 'service' }
+          ? {
+              text: daemonItem.action.text,
+              icon: daemonItem.action.icon,
+              act: daemonItem.action.act,
+              kind: 'service'
+            }
           : null
       },
       {
@@ -1167,7 +1197,12 @@
         footTone: !unknown && proxyHealthy.value ? 'text-success' : 'text-g-700',
         title: proxyItem?.detail || '',
         action: proxyItem?.action
-          ? { text: proxyItem.action.text, icon: proxyItem.action.icon, act: proxyItem.action.act, kind: 'service' }
+          ? {
+              text: proxyItem.action.text,
+              icon: proxyItem.action.icon,
+              act: proxyItem.action.act,
+              kind: 'service'
+            }
           : null
       },
       {
@@ -1177,7 +1212,11 @@
         suffix: '',
         text: cookieState,
         textTone:
-          cookieState === '登录态' ? 'text-success' : cookieState === '未配置' ? 'text-g-500' : 'text-warning',
+          cookieState === '登录态'
+            ? 'text-success'
+            : cookieState === '未配置'
+              ? 'text-g-500'
+              : 'text-warning',
         footLabel: '配置是否已生效',
         footValue: !proxyCfgInfo?.exists ? '—' : proxyCfgInfo.inSync ? '已生效' : '待重启代理',
         footTone: proxyCfgInfo?.inSync === false ? 'text-warning' : 'text-g-700',
@@ -1199,7 +1238,11 @@
             : 'ri:shield-check-line',
         count: null,
         suffix: '',
-        text: !statusKnown.value ? '状态未知' : issueCount.value ? `${issueCount.value} 项待处理` : '无异常',
+        text: !statusKnown.value
+          ? '状态未知'
+          : issueCount.value
+            ? `${issueCount.value} 项待处理`
+            : '无异常',
         textTone: !statusKnown.value
           ? 'text-g-500'
           : errorCount.value
@@ -1213,7 +1256,11 @@
           : issueCount.value
             ? issues.value[0].text.slice(0, 34) + (issues.value[0].text.length > 34 ? '…' : '')
             : '代理与监控脚本均正常',
-        footTone: errorCount.value ? 'text-danger' : issueCount.value ? 'text-warning' : 'text-g-700',
+        footTone: errorCount.value
+          ? 'text-danger'
+          : issueCount.value
+            ? 'text-warning'
+            : 'text-g-700',
         title: issues.value.map((i) => i.text).join('\n') || '未发现异常',
         action: issueCount.value
           ? { text: '查看', icon: 'ri:list-check', act: '', kind: 'issues' }
@@ -1227,7 +1274,8 @@
     if (!proxyCfg.value?.exists) return { text: '未知', cls: 'bg-g-100 text-g-600' }
     if (!d?.configured) return { text: '未配置', cls: 'bg-g-100 text-g-600' }
     if (d.auth === 'login') return { text: '登录态', cls: 'bg-success/12 text-success' }
-    if (d.auth === 'anonymous') return { text: '匿名态（只有 ttwid）', cls: 'bg-warning/12 text-warning' }
+    if (d.auth === 'anonymous')
+      return { text: '匿名态（只有 ttwid）', cls: 'bg-warning/12 text-warning' }
     return { text: '已配置（键未识别）', cls: 'bg-warning/12 text-warning' }
   })
 
@@ -1267,7 +1315,9 @@
         label: '房间专用 Cookie',
         value: `${c?.rooms?.count || 0} 个`,
         tone: c?.rooms?.count ? 'text-success' : 'text-g-900',
-        title: (c?.rooms?.entries || []).map((e) => `${e.roomId}（${e.auth}）`).join('、') || '没有按房间单独配'
+        title:
+          (c?.rooms?.entries || []).map((e) => `${e.roomId}（${e.auth}）`).join('、') ||
+          '没有按房间单独配'
       }
     ]
   })
@@ -1310,7 +1360,9 @@
   const effectiveCookies = computed(() => proxyCfg.value?.effective || [])
 
   /** 只列"走专用 Cookie"的房间（例外才有信息量，房间数会增减） */
-  const roomsWithOwnCookie = computed(() => effectiveCookies.value.filter((r) => r.source === 'room'))
+  const roomsWithOwnCookie = computed(() =>
+    effectiveCookies.value.filter((r) => r.source === 'room')
+  )
 
   /** 档位命中概况：专用 / 默认 / 自动各几个房间 */
   const cookieSourceSummary = computed(() => {
@@ -1345,7 +1397,10 @@
   const draftBadge = computed(() => {
     const v = String(draft.value['cookie.douyin'] || '')
     if (!v.trim()) return { text: '未配置（匿名态）', cls: 'bg-g-100 text-g-600' }
-    const login = /(?:^|;\s*)(sessionid|sessionid_ss|sid_tt|uid_tt|sso_uid_tt|sid_ucp_v1|passport_assist_user)=/.test(v)
+    const login =
+      /(?:^|;\s*)(sessionid|sessionid_ss|sid_tt|uid_tt|sso_uid_tt|sid_ucp_v1|passport_assist_user)=/.test(
+        v
+      )
     if (login) return { text: '登录态', cls: 'bg-success/12 text-success' }
     if (/(?:^|;\s*)(ttwid|odin_tt|msToken|s_v_web_id)=/.test(v)) {
       return { text: '匿名态（只有 ttwid 这类）', cls: 'bg-warning/12 text-warning' }
@@ -1370,10 +1425,12 @@
       const f = await fetchProxyConfigForm()
       form.value = f
       draft.value = { ...(f.values || {}) }
-      roomCookieRows.value = Object.entries(f.values?.['cookie.rooms'] || {}).map(([roomId, cookie]) => ({
-        roomId,
-        cookie: String(cookie)
-      }))
+      roomCookieRows.value = Object.entries(f.values?.['cookie.rooms'] || {}).map(
+        ([roomId, cookie]) => ({
+          roomId,
+          cookie: String(cookie)
+        })
+      )
       editorOpen.value = true
     } catch (e) {
       saveError.value = apiErrorMessage(e, '读取代理配置失败')
@@ -1440,7 +1497,7 @@
     try {
       const f = await fetchProxyConfigForm()
       form.value = f
-      draft.value = { ...(draft.value), 'cookie.douyin': f.values?.['cookie.douyin'] || '' }
+      draft.value = { ...draft.value, 'cookie.douyin': f.values?.['cookie.douyin'] || '' }
     } catch {
       /* 读不回来也不影响已写入的结果 */
     }
@@ -1550,7 +1607,9 @@
         return
       }
       saveWarnings.value = res?.warnings || []
-      ElMessage.success(restart ? '已保存，正在重启代理…' : '已保存到 config.yaml（重启代理后生效）')
+      ElMessage.success(
+        restart ? '已保存，正在重启代理…' : '已保存到 config.yaml（重启代理后生效）'
+      )
       if (restart) {
         const act = await performServiceAction('restart-proxy')
         if (act?.ok) ElMessage.success(act.message || '代理已重启')
@@ -1612,7 +1671,8 @@
       {
         label: '连接数据来源',
         value: `${dataSourceText.value} · ${freshText.value}`,
-        title: '房间连接状态由监控脚本经控制通道上报；控制通道不可用时退回解析监控日志，此时新鲜度会显示延迟'
+        title:
+          '房间连接状态由监控脚本经控制通道上报；控制通道不可用时退回解析监控日志，此时新鲜度会显示延迟'
       }
     ]
   })
@@ -1700,7 +1760,9 @@
            * 弹窗背后那层内容整体位移。锁滚动在这里没有收益（遮罩照样挡点击），
            * 关掉即可根除这类抖动。桌面端滚动条占位已被 reset.scss 处理过，保持锁滚动。
            */
-          lockScroll: !(typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches)
+          lockScroll: !(
+            typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
+          )
         }
       )
       return true
@@ -1928,7 +1990,6 @@
   :deep(.el-button.is-disabled:hover) {
     color: var(--art-gray-500, rgb(107 114 128)) !important;
   }
-
 
   /* ===== 控件行间距 =====     Element Plus 默认给相邻按钮加 margin-left: 12px。只要该行用了 flex gap，
      两个按钮之间的间距就会是 gap + 12，与"第一个控件到第一个按钮"的 gap 不一致。

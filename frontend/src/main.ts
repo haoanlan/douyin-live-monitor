@@ -64,7 +64,7 @@ try {
     if (store.pageTransition === 'dy-fade-lift') store.setPageTransition('slide-left')
     localStorage.setItem(MIGRATION_KEY, '1')
   }
-} catch (e) {
+} catch {
   /* 迁移失败不影响启动 */
 }
 initRouter(app)

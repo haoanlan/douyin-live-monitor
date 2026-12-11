@@ -71,13 +71,32 @@
             <el-avatar :size="56" :src="profile?.avatar">{{ profile?.nickname?.[0] }}</el-avatar>
           </div>
           <div class="flex-1 min-w-0">
-            <div class="text-lg font-bold text-g-900 leading-snug line-clamp-2 pr-10 md:truncate md:pr-[86px]">{{ profile?.nickname || '-' }}</div>
+            <div
+              class="text-lg font-bold text-g-900 leading-snug line-clamp-2 pr-10 md:truncate md:pr-[86px]"
+              >{{ profile?.nickname || '-' }}</div
+            >
             <div class="mt-1.5 flex flex-wrap items-center gap-1">
               <!-- 三个维度各一个 chip：消费力 / 偏好 / 弹幕形态 / 互动性 —— 手机上一行放得下，超出自动换行但不挤 -->
-              <span v-if="profile?.giftStyle" class="inline-flex items-center rounded px-1.5 py-[1px] text-[10.5px] leading-[15px] bg-g-100 text-g-600 whitespace-nowrap">{{ profile.giftStyle }}</span>
-              <span v-if="profile?.giftPref" class="inline-flex items-center rounded px-1.5 py-[1px] text-[10.5px] leading-[15px] bg-g-100 text-g-600 whitespace-nowrap">{{ profile.giftPref }}</span>
-              <span v-if="profile?.danmakuStyle" class="inline-flex items-center rounded px-1.5 py-[1px] text-[10.5px] leading-[15px] bg-g-100 text-g-600 whitespace-nowrap">{{ profile.danmakuStyle }}</span>
-              <span v-if="profile?.danmakuTone === '热情互动'" class="inline-flex items-center rounded px-1.5 py-[1px] text-[10.5px] leading-[15px] bg-g-100 text-g-600 whitespace-nowrap">{{ profile.danmakuTone }}</span>
+              <span
+                v-if="profile?.giftStyle"
+                class="inline-flex items-center rounded px-1.5 py-[1px] text-[10.5px] leading-[15px] bg-g-100 text-g-600 whitespace-nowrap"
+                >{{ profile.giftStyle }}</span
+              >
+              <span
+                v-if="profile?.giftPref"
+                class="inline-flex items-center rounded px-1.5 py-[1px] text-[10.5px] leading-[15px] bg-g-100 text-g-600 whitespace-nowrap"
+                >{{ profile.giftPref }}</span
+              >
+              <span
+                v-if="profile?.danmakuStyle"
+                class="inline-flex items-center rounded px-1.5 py-[1px] text-[10.5px] leading-[15px] bg-g-100 text-g-600 whitespace-nowrap"
+                >{{ profile.danmakuStyle }}</span
+              >
+              <span
+                v-if="profile?.danmakuTone === '热情互动'"
+                class="inline-flex items-center rounded px-1.5 py-[1px] text-[10.5px] leading-[15px] bg-g-100 text-g-600 whitespace-nowrap"
+                >{{ profile.danmakuTone }}</span
+              >
             </div>
             <!-- 顶部原来在这里展示"库内名字"，用户要求去掉（需要看名字历史可去信息查询页的别名入口） -->
           </div>
@@ -87,7 +106,9 @@
           元信息单独一层：身份（名字 + chips）→ 元信息（活跃时间）→ 数据（统计卡）。
           原来时间紧跟在 chips 下面，两类信息挤在一起，"标签"和"时间"看起来是一件事。
         -->
-        <div class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] leading-relaxed text-g-400">
+        <div
+          class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] leading-relaxed text-g-400"
+        >
           <span class="inline-flex items-center gap-1">
             <ArtSvgIcon icon="ri:play-circle-line" class="text-[12px] text-g-300" />
             首次活跃 {{ fmtTime(profile?.firstSeen) }}
@@ -146,7 +167,9 @@
         <!-- 左列 -->
         <el-col :sm="24" :md="12">
           <div class="art-card p-5 mb-5">
-            <div class="art-card-header"><div class="title"><h4>常用礼物</h4></div></div>
+            <div class="art-card-header"
+              ><div class="title"><h4>常用礼物</h4></div></div
+            >
             <div class="flex flex-col gap-2.5 mt-4">
               <div
                 v-for="i in 5"
@@ -158,13 +181,18 @@
                 </span>
                 <el-skeleton-item variant="text" class="!size-7 shrink-0" />
                 <el-skeleton-item variant="text" style="flex: 1; height: 16px" />
-                <el-skeleton-item variant="text" style="width: 50px; height: 14px; flex: 0 0 auto" />
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 50px; height: 14px; flex: 0 0 auto"
+                />
               </div>
             </div>
           </div>
 
           <div class="art-card p-5 flex flex-col">
-            <div class="art-card-header"><div class="title"><h4>活跃时段</h4></div></div>
+            <div class="art-card-header"
+              ><div class="title"><h4>活跃时段</h4></div></div
+            >
             <div class="flex items-end gap-0.5 h-24 flex-1 min-h-24">
               <el-skeleton-item
                 v-for="i in 12"
@@ -181,7 +209,9 @@
           </div>
 
           <div class="art-card p-5">
-            <div class="art-card-header"><div class="title"><h4>活跃场次</h4></div></div>
+            <div class="art-card-header"
+              ><div class="title"><h4>活跃场次</h4></div></div
+            >
             <div class="flex flex-col gap-2.5 mt-4">
               <div
                 v-for="i in 4"
@@ -193,9 +223,15 @@
                 </el-avatar>
                 <div class="flex-1 min-w-0">
                   <el-skeleton-item variant="text" style="width: 55%; height: 15px" />
-                  <el-skeleton-item variant="text" style="width: 40%; height: 12px; margin-top: 6px" />
+                  <el-skeleton-item
+                    variant="text"
+                    style="width: 40%; height: 12px; margin-top: 6px"
+                  />
                 </div>
-                <el-skeleton-item variant="text" style="width: 48px; height: 15px; flex: 0 0 auto" />
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 48px; height: 15px; flex: 0 0 auto"
+                />
               </div>
             </div>
           </div>
@@ -204,7 +240,9 @@
         <!-- 右列 -->
         <el-col :sm="24" :md="12">
           <div class="art-card p-5 mb-5">
-            <div class="art-card-header"><div class="title"><h4>常送主播</h4></div></div>
+            <div class="art-card-header"
+              ><div class="title"><h4>常送主播</h4></div></div
+            >
             <div class="flex flex-col gap-2.5 mt-4">
               <div
                 v-for="i in 5"
@@ -215,7 +253,10 @@
                   <el-skeleton-item variant="text" style="width: 100%; height: 100%" />
                 </span>
                 <el-skeleton-item variant="text" style="flex: 1; height: 16px" />
-                <el-skeleton-item variant="text" style="width: 50px; height: 14px; flex: 0 0 auto" />
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 50px; height: 14px; flex: 0 0 auto"
+                />
               </div>
             </div>
           </div>
@@ -233,15 +274,23 @@
                 :key="i"
                 class="dy-rank-row flex items-center gap-2.5 rounded-xl bg-g-100/50 px-3 py-2"
               >
-                <el-skeleton-item variant="text" style="width: 34px; height: 22px; flex: 0 0 auto" />
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 34px; height: 22px; flex: 0 0 auto"
+                />
                 <el-skeleton-item variant="text" style="flex: 1; height: 15px" />
-                <el-skeleton-item variant="text" style="width: 56px; height: 14px; flex: 0 0 auto" />
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 56px; height: 14px; flex: 0 0 auto"
+                />
               </div>
             </div>
           </div>
 
           <div class="art-card p-5">
-            <div class="art-card-header"><div class="title"><h4>馈赠明细</h4></div></div>
+            <div class="art-card-header"
+              ><div class="title"><h4>馈赠明细</h4></div></div
+            >
             <div class="flex flex-col gap-2.5 mt-4">
               <div
                 v-for="i in 5"
@@ -253,7 +302,10 @@
                 </span>
                 <el-skeleton-item variant="text" class="!size-7 shrink-0" />
                 <el-skeleton-item variant="text" style="flex: 1; height: 16px" />
-                <el-skeleton-item variant="text" style="width: 50px; height: 14px; flex: 0 0 auto" />
+                <el-skeleton-item
+                  variant="text"
+                  style="width: 50px; height: 14px; flex: 0 0 auto"
+                />
               </div>
             </div>
           </div>
@@ -265,7 +317,9 @@
         <!-- 左列 -->
         <el-col :sm="24" :md="12">
           <div class="art-card p-5 mb-5" :class="paneClass('overview')">
-            <div class="art-card-header"><div class="title"><h4>常用礼物</h4></div></div>
+            <div class="art-card-header"
+              ><div class="title"><h4>常用礼物</h4></div></div
+            >
             <!-- 行样式与总览页一致：圆角矩形长条，不用表格分割线（用户要求） -->
             <div class="flex flex-col gap-2.5 mt-4">
               <div
@@ -306,9 +360,15 @@
           </div>
 
           <div class="art-card p-5 flex flex-col" :class="paneClass('overview')">
-            <div class="art-card-header"><div class="title"><h4>活跃时段</h4></div></div>
+            <div class="art-card-header"
+              ><div class="title"><h4>活跃时段</h4></div></div
+            >
             <!-- 图表区 flex-1：矩形网格行内等高后由它吃掉多余高度，避免卡片下方留一大片空白 -->
-            <div class="flex items-end gap-0.5 h-24 flex-1 min-h-24" role="img" :aria-label="hourBarsAria">
+            <div
+              class="flex items-end gap-0.5 h-24 flex-1 min-h-24"
+              role="img"
+              :aria-label="hourBarsAria"
+            >
               <div
                 v-for="h in hourBars"
                 :key="h.hour"
@@ -327,7 +387,9 @@
           </div>
 
           <div class="art-card p-5" :class="paneClass('sessions')">
-            <div class="art-card-header"><div class="title"><h4>活跃场次</h4></div></div>
+            <div class="art-card-header"
+              ><div class="title"><h4>活跃场次</h4></div></div
+            >
             <!-- 条形行 + 整行可点（与总览「最近场次」同一套交互） -->
             <!-- 固定高度 + 卡内滚动：场次可能上百条，全铺出来卡片会非常长（用户要求） -->
             <div class="flex flex-col gap-2.5 mt-4 max-h-[360px] overflow-y-auto dy-scroll">
@@ -368,7 +430,9 @@
         <!-- 右列 -->
         <el-col :sm="24" :md="12">
           <div class="art-card p-5 mb-5" :class="paneClass('sessions')">
-            <div class="art-card-header"><div class="title"><h4>常送主播</h4></div></div>
+            <div class="art-card-header"
+              ><div class="title"><h4>常送主播</h4></div></div
+            >
             <div class="flex flex-col gap-2.5 mt-4">
               <div
                 v-for="(s, i) in profile?.topStreamers || []"
@@ -388,7 +452,11 @@
                   >{{ fmtNum(s.diamonds) }}钻</span
                 >
               </div>
-              <el-empty v-if="!profile?.topStreamers?.length" description="暂无数据" :image-size="60" />
+              <el-empty
+                v-if="!profile?.topStreamers?.length"
+                description="暂无数据"
+                :image-size="60"
+              />
             </div>
           </div>
 
@@ -426,7 +494,10 @@
                 -->
                 <div class="dy-recent-body min-w-0 flex-1">
                   <!-- 弹幕内容里的 [比心] 这类是抖音表情代码，交给 emojiHtml 渲染成图，不要当纯文本显示 -->
-                  <div class="dy-recent-text text-sm text-g-700" v-html="emojiHtml(a.content)"></div>
+                  <div
+                    class="dy-recent-text text-sm text-g-700"
+                    v-html="emojiHtml(a.content)"
+                  ></div>
                   <!-- 第二行（窄屏）：直播间 · 时间；宽屏由 CSS 改成行内，接在内容后面 -->
                   <div class="dy-recent-meta">
                     <span v-if="a.streamer" class="dy-recent-room">{{ a.streamer }}</span>
@@ -444,7 +515,9 @@
           </div>
 
           <div class="art-card p-5" :class="paneClass('detail')">
-            <div class="art-card-header"><div class="title"><h4>馈赠明细</h4></div></div>
+            <div class="art-card-header"
+              ><div class="title"><h4>馈赠明细</h4></div></div
+            >
             <!-- 固定高度 + 卡内滚动（与活跃场次同一套） -->
             <div class="flex flex-col gap-2.5 mt-4 max-h-[360px] overflow-y-auto dy-scroll">
               <div
@@ -641,7 +714,7 @@
     height: 2px;
     background-color: var(--art-gray-300);
   }
-/* ---------- 手机端 tab：只显示当前那一组卡片 ---------- */
+  /* ---------- 手机端 tab：只显示当前那一组卡片 ---------- */
   @media (max-width: 767px) {
     .dy-mobile-pane--off {
       display: none !important;
@@ -670,7 +743,6 @@
     transition:
       color 0.15s,
       background-color 0.15s;
-
 
     &::after {
       position: absolute;

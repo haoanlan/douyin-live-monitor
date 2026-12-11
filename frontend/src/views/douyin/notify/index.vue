@@ -33,8 +33,8 @@
               <ArtSvgIcon icon="ri:add-line" class="mr-1" />新建规则
             </ElButton>
             <span class="ml-1 text-xs text-g-500">
-              共 <b class="text-g-700">{{ rules.length }}</b> 条 ·
-              启用 <b class="text-success">{{ rules.filter((r) => r.enabled).length }}</b>
+              共 <b class="text-g-700">{{ rules.length }}</b> 条 · 启用
+              <b class="text-success">{{ rules.filter((r) => r.enabled).length }}</b>
             </span>
           </div>
         </template>
@@ -83,7 +83,9 @@
         </template>
         <template #quiet="{ row }">
           <span class="text-xs text-g-500">
-            {{ row.quiet_hours?.start ? `${row.quiet_hours.start}–${row.quiet_hours.end}` : '不限' }}
+            {{
+              row.quiet_hours?.start ? `${row.quiet_hours.start}–${row.quiet_hours.end}` : '不限'
+            }}
           </span>
         </template>
         <template #enabled="{ row }">
@@ -127,7 +129,9 @@
           <el-tag size="small" effect="light">{{ channelTypeLabel(row.type) }}</el-tag>
         </template>
         <template #url="{ row }">
-          <span class="truncate text-xs text-g-500" :title="row.config?.url">{{ maskUrl(row.config?.url) }}</span>
+          <span class="truncate text-xs text-g-500" :title="row.config?.url">{{
+            maskUrl(row.config?.url)
+          }}</span>
         </template>
         <template #enabled="{ row }">
           <el-switch
@@ -142,7 +146,11 @@
 
     <!-- ============ 发送记录 ============ -->
     <ElCard v-else-if="activeTab === 'logs'" class="art-table-card flex-1">
-      <ArtTableHeader v-model:columns="logColumnChecks" :loading="false" @refresh="loadLogs(logPage)">
+      <ArtTableHeader
+        v-model:columns="logColumnChecks"
+        :loading="false"
+        @refresh="loadLogs(logPage)"
+      >
         <template #left>
           <div class="flex flex-wrap items-center gap-2">
             <div class="dy-seg">
@@ -152,12 +160,19 @@
                 type="button"
                 class="dy-seg__item"
                 :class="{ 'is-active': logStatus === s.value }"
-                @click="logStatus = s.value; loadLogs(1)"
+                @click="
+                  () => {
+                    logStatus = s.value
+                    loadLogs(1)
+                  }
+                "
               >
                 {{ s.label }}
               </button>
             </div>
-            <span class="text-xs text-g-500">共 <b class="text-g-700">{{ logTotal }}</b> 条</span>
+            <span class="text-xs text-g-500"
+              >共 <b class="text-g-700">{{ logTotal }}</b> 条</span
+            >
           </div>
         </template>
       </ArtTableHeader>
@@ -181,7 +196,9 @@
         <template #status="{ row }">
           <el-tooltip :content="row.error || '没有报错'" placement="top" :show-after="200">
             <el-tag
-              :type="row.status === 'sent' ? 'success' : row.status === 'skipped' ? 'warning' : 'danger'"
+              :type="
+                row.status === 'sent' ? 'success' : row.status === 'skipped' ? 'warning' : 'danger'
+              "
               size="small"
               effect="light"
             >
@@ -190,13 +207,19 @@
           </el-tooltip>
         </template>
         <template #error="{ row }">
-          <span class="text-xs" :class="row.error ? 'text-danger' : 'text-g-400'">{{ row.error || '—' }}</span>
+          <span class="text-xs" :class="row.error ? 'text-danger' : 'text-g-400'">{{
+            row.error || '—'
+          }}</span>
         </template>
       </ArtTable>
     </ElCard>
 
     <!-- ============ 规则弹窗 ============ -->
-    <el-dialog v-model="ruleDialogVisible" :title="ruleForm.id ? '编辑规则' : '新建规则'" :width="isMobile ? '92%' : '520px'">
+    <el-dialog
+      v-model="ruleDialogVisible"
+      :title="ruleForm.id ? '编辑规则' : '新建规则'"
+      :width="isMobile ? '92%' : '520px'"
+    >
       <el-form :label-width="isMobile ? '68px' : '88px'" label-position="left">
         <el-form-item label="事件">
           <el-select v-model="ruleForm.event" placeholder="选择事件" class="w-full">
@@ -206,7 +229,12 @@
           </el-select>
         </el-form-item>
         <el-form-item label="直播间">
-          <el-popover placement="bottom-end" :width="280" trigger="click" popper-class="dy-host-pop">
+          <el-popover
+            placement="bottom-end"
+            :width="280"
+            trigger="click"
+            popper-class="dy-host-pop"
+          >
             <template #reference>
               <button type="button" class="rule-room-btn">
                 <ArtSvgIcon icon="ri:live-line" />
@@ -228,7 +256,9 @@
                   @click.stop
                   @change="toggleRuleRoom(r.room_id)"
                 />
-                <el-avatar :size="20" :src="r.avatar || undefined" class="shrink-0">{{ r.name?.[0] }}</el-avatar>
+                <el-avatar :size="20" :src="r.avatar || undefined" class="shrink-0">{{
+                  r.name?.[0]
+                }}</el-avatar>
                 <span class="min-w-0 flex-1 truncate text-sm text-g-800">{{ r.name }}</span>
               </label>
             </div>
@@ -236,7 +266,12 @@
         </el-form-item>
         <!-- 只对「主播上场」有意义；必须选人：只提醒你勾的这些人 -->
         <el-form-item v-if="ruleForm.event === 'anchor_on_stage'" label="关注的人">
-          <el-popover placement="bottom-end" :width="300" trigger="click" popper-class="dy-host-pop">
+          <el-popover
+            placement="bottom-end"
+            :width="300"
+            trigger="click"
+            popper-class="dy-host-pop"
+          >
             <template #reference>
               <button type="button" class="rule-room-btn rule-people-btn">
                 <ArtSvgIcon icon="ri:user-voice-line" />
@@ -258,7 +293,10 @@
                   @click.stop
                   @change="toggleWatchUid(pp.uid)"
                 />
-                <span class="min-w-0 flex-1 truncate text-sm text-g-800" :title="pp.nickname || pp.uid">
+                <span
+                  class="min-w-0 flex-1 truncate text-sm text-g-800"
+                  :title="pp.nickname || pp.uid"
+                >
                   {{ personName(pp) }}
                 </span>
                 <span class="shrink-0 text-[11px] text-g-400">{{ pp.rooms }} 房</span>
@@ -271,7 +309,12 @@
         </el-form-item>
 
         <el-form-item label="推送渠道">
-          <el-select v-model="ruleForm.channel_ids" multiple placeholder="至少选一个" class="w-full">
+          <el-select
+            v-model="ruleForm.channel_ids"
+            multiple
+            placeholder="至少选一个"
+            class="w-full"
+          >
             <el-option v-for="c in channels" :key="c.id" :label="c.name" :value="c.id" />
           </el-select>
         </el-form-item>
@@ -304,12 +347,18 @@
           发送测试
         </el-button>
         <el-button @click="ruleDialogVisible = false">取消</el-button>
-        <el-button type="primary" class="!min-w-[88px]" :loading="saving" @click="submitRule">保存</el-button>
+        <el-button type="primary" class="!min-w-[88px]" :loading="saving" @click="submitRule"
+          >保存</el-button
+        >
       </template>
     </el-dialog>
 
     <!-- ============ 渠道弹窗 ============ -->
-    <el-dialog v-model="channelDialogVisible" :title="channelForm.id ? '编辑渠道' : '新增渠道'" :width="isMobile ? '92%' : '520px'">
+    <el-dialog
+      v-model="channelDialogVisible"
+      :title="channelForm.id ? '编辑渠道' : '新增渠道'"
+      :width="isMobile ? '92%' : '520px'"
+    >
       <el-form label-width="88px" label-position="left">
         <el-form-item label="类型">
           <el-select v-model="channelForm.type" class="w-full">
@@ -329,8 +378,12 @@
       </el-form>
       <template #footer>
         <el-button @click="channelDialogVisible = false">取消</el-button>
-        <el-button class="!min-w-[112px]" :loading="testingId === -1" @click="testDraftChannel">测试这条</el-button>
-        <el-button type="primary" class="!min-w-[88px]" :loading="saving" @click="submitChannel">保存</el-button>
+        <el-button class="!min-w-[112px]" :loading="testingId === -1" @click="testDraftChannel"
+          >测试这条</el-button
+        >
+        <el-button type="primary" class="!min-w-[88px]" :loading="saving" @click="submitChannel"
+          >保存</el-button
+        >
       </template>
     </el-dialog>
   </div>
@@ -357,10 +410,7 @@
     type NotifyLog,
     type NotifyRule
   } from '@/api/notify'
-  import {
-    fetchUpstagePeople,
-    type UpstagePerson
-  } from '@/api/upstage'
+  import { fetchUpstagePeople, type UpstagePerson } from '@/api/upstage'
   import { fetchRooms } from '@/api/douyin'
   import { usePermissionStore } from '@/store/modules/permission'
   import { useIsMobile } from '@/hooks/core/useIsMobile'
@@ -425,9 +475,24 @@
     { prop: 'channels', label: '推送渠道', minWidth: 180, useSlot: true, slotName: 'channels' },
     ...(isMobile.value
       ? []
-      : [{ prop: 'watch', label: '关注的人', width: 130, useSlot: true, slotName: 'watch' } as ColumnOption]),
+      : [
+          {
+            prop: 'watch',
+            label: '关注的人',
+            width: 130,
+            useSlot: true,
+            slotName: 'watch'
+          } as ColumnOption
+        ]),
     { prop: 'quiet', label: '免打扰', width: 140, useSlot: true, slotName: 'quiet' },
-    { prop: 'enabled', label: '状态', width: 80, align: 'left', useSlot: true, slotName: 'enabled' },
+    {
+      prop: 'enabled',
+      label: '状态',
+      width: 80,
+      align: 'left',
+      useSlot: true,
+      slotName: 'enabled'
+    },
     {
       prop: 'operation',
       label: '操作',
@@ -435,14 +500,20 @@
       width: 120,
       fixed: 'right',
       formatter: (row: NotifyRule) =>
-        h('div', { style: 'display:flex;align-items:center;justify-content:flex-start;gap:4px;width:100%' }, [
-          ...(can('notify.manage')
-            ? [
-                h(ArtButtonTable, { type: 'edit', onClick: () => openRuleDialog(row) }),
-                h(ArtButtonTable, { type: 'delete', onClick: () => removeRule(row) })
-              ]
-            : [])
-        ])
+        h(
+          'div',
+          {
+            style: 'display:flex;align-items:center;justify-content:flex-start;gap:4px;width:100%'
+          },
+          [
+            ...(can('notify.manage')
+              ? [
+                  h(ArtButtonTable, { type: 'edit', onClick: () => openRuleDialog(row) }),
+                  h(ArtButtonTable, { type: 'delete', onClick: () => removeRule(row) })
+                ]
+              : [])
+          ]
+        )
     }
   ]
 
@@ -455,7 +526,14 @@
     { prop: 'name', label: '名称', minWidth: 150, useSlot: true, slotName: 'name' },
     { prop: 'type', label: '类型', width: 130, useSlot: true, slotName: 'type' },
     { prop: 'url', label: '地址', minWidth: 240, useSlot: true, slotName: 'url' },
-    { prop: 'enabled', label: '状态', width: 80, align: 'left', useSlot: true, slotName: 'enabled' },
+    {
+      prop: 'enabled',
+      label: '状态',
+      width: 80,
+      align: 'left',
+      useSlot: true,
+      slotName: 'enabled'
+    },
     {
       prop: 'operation',
       label: '操作',
@@ -463,23 +541,29 @@
       width: 160,
       fixed: 'right',
       formatter: (row: NotifyChannel) =>
-        h('div', { style: 'display:flex;align-items:center;justify-content:flex-start;gap:4px;width:100%' }, [
-          ...(can('notify.test')
-            ? [
-                h(ArtButtonTable, {
-                  icon: 'ri:send-plane-line',
-                  iconClass: 'bg-primary/12 text-primary',
-                  onClick: () => testChannel(row)
-                })
-              ]
-            : []),
-          ...(can('notify.manage')
-            ? [
-                h(ArtButtonTable, { type: 'edit', onClick: () => openChannelDialog(row) }),
-                h(ArtButtonTable, { type: 'delete', onClick: () => removeChannel(row) })
-              ]
-            : [])
-        ])
+        h(
+          'div',
+          {
+            style: 'display:flex;align-items:center;justify-content:flex-start;gap:4px;width:100%'
+          },
+          [
+            ...(can('notify.test')
+              ? [
+                  h(ArtButtonTable, {
+                    icon: 'ri:send-plane-line',
+                    iconClass: 'bg-primary/12 text-primary',
+                    onClick: () => testChannel(row)
+                  })
+                ]
+              : []),
+            ...(can('notify.manage')
+              ? [
+                  h(ArtButtonTable, { type: 'edit', onClick: () => openChannelDialog(row) }),
+                  h(ArtButtonTable, { type: 'delete', onClick: () => removeChannel(row) })
+                ]
+              : [])
+          ]
+        )
     }
   ]
 
@@ -496,13 +580,15 @@
    * 之前这里只传了 ArtTable 的 :columns，ArtTableHeader 收不到，弹层就是空的。
    * 三张表统一走 useTableColumns：defs 是默认列，columns 是实际渲染（跟着勾选变化）。
    */
-  const { columns: ruleColumnsShown, columnChecks: ruleColumnChecks } = useTableColumns(() => ruleColumns)
+  const { columns: ruleColumnsShown, columnChecks: ruleColumnChecks } = useTableColumns(
+    () => ruleColumns
+  )
   const { columns: channelColumnsShown, columnChecks: channelColumnChecks } = useTableColumns(
     () => channelColumns
   )
-  const { columns: logColumnsShown, columnChecks: logColumnChecks } = useTableColumns(() => logColumns)
-
-
+  const { columns: logColumnsShown, columnChecks: logColumnChecks } = useTableColumns(
+    () => logColumns
+  )
 
   /* ---------------- 元数据 ---------------- */
   const eventGroups = computed(() => {
@@ -515,7 +601,8 @@
   })
 
   const eventLabel = (key: string) => events.value.find((e) => e.key === key)?.label || key
-  const channelTypeLabel = (key: string) => channelTypes.value.find((t) => t.key === key)?.label || key
+  const channelTypeLabel = (key: string) =>
+    channelTypes.value.find((t) => t.key === key)?.label || key
   const channelTypeHint = computed(
     () => channelTypes.value.find((t) => t.key === channelForm.value.type)?.hint || ''
   )
@@ -621,7 +708,9 @@
 
   async function removeChannel(row: NotifyChannel) {
     try {
-      await ElMessageBox.confirm(`删除渠道「${row.name}」？引用它的规则会推不出去。`, '确认删除', { type: 'warning' })
+      await ElMessageBox.confirm(`删除渠道「${row.name}」？引用它的规则会推不出去。`, '确认删除', {
+        type: 'warning'
+      })
     } catch {
       return
     }
@@ -684,7 +773,8 @@
   }
 
   /** uid 太长，界面上只露尾号，避免一排数字串 */
-  const shortUid = (uid: string) => (uid && uid.length > 6 ? `尾号${uid.slice(-6)}` : uid || '未命名')
+  const shortUid = (uid: string) =>
+    uid && uid.length > 6 ? `尾号${uid.slice(-6)}` : uid || '未命名'
 
   /** 候选人显示名：有昵称用昵称，没有就用尾号 */
   function personName(p: { uid: string; nickname?: string | null }) {
@@ -871,7 +961,9 @@
             : {},
         channel_ids: ruleForm.value.channel_ids,
         quiet_hours:
-          quietStart.value && quietEnd.value ? { start: quietStart.value, end: quietEnd.value } : null,
+          quietStart.value && quietEnd.value
+            ? { start: quietStart.value, end: quietEnd.value }
+            : null,
         enabled: ruleForm.value.enabled ? 1 : 0
       } as never)
       rules.value = r.items || []
@@ -903,7 +995,9 @@
 
   async function removeRule(row: NotifyRule) {
     try {
-      await ElMessageBox.confirm(`删除「${eventLabel(row.event)}」规则？`, '确认删除', { type: 'warning' })
+      await ElMessageBox.confirm(`删除「${eventLabel(row.event)}」规则？`, '确认删除', {
+        type: 'warning'
+      })
     } catch {
       return
     }

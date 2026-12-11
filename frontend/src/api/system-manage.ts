@@ -55,8 +55,8 @@ export async function fetchGetRoleList(
   const roles = pickArray<any>(res, 'roles')
 
   // menuCount / actionCount 是本地多出来的两列（role_menus / role_actions 的条数）
-  let rows: (Api.SystemManage.RoleListItem & { menuCount: number; actionCount: number })[] = roles.map(
-    (r: any, i: number) => ({
+  let rows: (Api.SystemManage.RoleListItem & { menuCount: number; actionCount: number })[] =
+    roles.map((r: any, i: number) => ({
       roleId: i + 1,
       roleName: r.name || r.key || '',
       roleCode: r.key || '',
@@ -65,8 +65,7 @@ export async function fetchGetRoleList(
       createTime: '',
       menuCount: Number(r.menu_count) || 0,
       actionCount: Number(r.action_count) || 0
-    })
-  )
+    }))
 
   const kw = (v?: string) => (v || '').toLowerCase().trim()
   const name = kw(params.roleName)

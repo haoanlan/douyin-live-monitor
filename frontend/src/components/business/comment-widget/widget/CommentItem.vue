@@ -4,7 +4,10 @@
       <div class="flex-c">
         <div
           class="size-5 mr-2.5 text-xs font-medium rounded-full flex-cc"
-          :style="{ background: avatarColor(comment.author), color: avatarTextColor(comment.author) }"
+          :style="{
+            background: avatarColor(comment.author),
+            color: avatarTextColor(comment.author)
+          }"
         >
           {{ comment.author.substring(0, 1) }}
         </div>
