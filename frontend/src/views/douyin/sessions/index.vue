@@ -405,6 +405,17 @@ import { markDataDirty } from '@/utils/data-freshness'
   }
 
   /**
+   * 请求序号（竞态守卫）。
+   *
+   * 同一个页面有三条路径会调 refresh()：15 秒轮询、路由 query.hostId 变化、keep-alive 重新激活。
+   * 它们的响应**不保证按发起顺序返回** —— 旧房间那次晚到，就会把新房间的列表覆盖掉，
+   * 表现就是「偶发地，场次历史里出现了别的直播间的场次」（网络越慢越容易撞上；
+   * 不是浏览器缓存 —— 每次请求的 URL 都带不同的 hostId）。
+   * 每次发请求递增；回来时序号或 hostId 对不上就丢弃这次结果。
+   */
+  let refreshSeq = 0
+
+  /**
    * 拉取场次列表。
    *
    * P0-3 修复点：原来第一行是 `if (!hostId.value) return`，
@@ -416,21 +427,28 @@ import { markDataDirty } from '@/utils/data-freshness'
    * 请求失败则进入错误态（带重试），而不是静默显示空列表。
    */
   async function refresh() {
-    if (!hostId.value) {
+    const reqHostId = hostId.value
+    if (!reqHostId) {
+      refreshSeq++
       sessions.value = []
       queryError.value = ''
       loading.value = false
       return
     }
+    const seq = ++refreshSeq
     const isFirst = !sessions.value.length
     if (isFirst) loading.value = true
     try {
-      sessions.value = await fetchSessions(hostId.value)
+      const rows = await fetchSessions(reqHostId)
+      // 期间换了直播间（或又发起了新请求）→ 这份是过期数据，丢掉
+      if (seq !== refreshSeq || reqHostId !== hostId.value) return
+      sessions.value = rows
       queryError.value = ''
     } catch (e) {
+      if (seq !== refreshSeq || reqHostId !== hostId.value) return
       queryError.value = apiErrorMessage(e, '场次列表加载失败')
     } finally {
-      loading.value = false
+      if (seq === refreshSeq) loading.value = false
     }
   }
 
@@ -625,6 +643,18 @@ import { markDataDirty } from '@/utils/data-freshness'
     if (!activatedOnce) {
       activatedOnce = true
       return
+    }
+    /*
+     * 本页是 keep-alive 的：重新激活时 `hostId` 还是上次停留时那个直播间，
+     * 而 URL 上的 query.hostId 可能已经换成另一个房间（从房间管理点进来）。
+     * 先按 URL 校准再 refresh，否则会拿旧 id 发一次请求 —— 它要是晚到，
+     * 就会把新房间的列表覆盖成旧房间的（「场次历史里出现别的直播间的场次」）。
+     */
+    const q = (route.query.hostId as string) || ''
+    if (q !== hostId.value) {
+      hostId.value = q
+      selectedIds.value = []
+      page.value = 1
     }
     refresh()
     startPolling()
