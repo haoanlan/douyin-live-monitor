@@ -501,10 +501,6 @@ function rankListHTML(variant, users, meta, pageLabel) {
 // 纯 CSS：色块、字体、纹理（网点/条纹/硬阴影/贴纸），不依赖任何图片素材
 
 /* ---------- ① blocks：撞色大色块（高饱和三色 + 粗黑大字 + 几何切割） ---------- */
-const BL = {
-  ink: '#101014', paper: '#F4F1EA', blue: '#1B3FD8', yellow: '#FFD400', red: '#FF4B2B',
-  sans: "'Noto Sans SC','Noto Sans CJK SC','Source Han Sans SC',system-ui,'Hanazono Mincho',sans-serif",
-};
 function rankMetaLine(meta) { return `${esc(meta.target)} · 共 ${meta.gifters} 位送礼人`; }
 
 /* ---------- ④ ticket：票据/凭证风（打孔票根 + 虚线撕口 + 流水号 + 盖章） ---------- */
@@ -573,7 +569,7 @@ const TB = {
   sans: "'Noto Sans SC','Noto Sans CJK SC','Source Han Sans SC',system-ui,'Hanazono Mincho',sans-serif",
 };
 function tbFont() { return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">`; }
-function tbAv(url, size, sq) {
+function tbAv(url, size, _sq) {
   const st = `width:${size}px;height:${size}px;`;
   if (!url) return `<span class="av" style="${st}display:block;background:rgba(14,14,16,0.12)"></span>`;
   const u = url.startsWith('//') ? 'https:' + url : url;
@@ -677,59 +673,6 @@ function tgListHTML(users, meta, pageLabel) {
     <div class="vrule"></div>
     <div class="foot"><span>${esc(rankDate(meta.dateStr))}</span><span>共 ${meta.gifters} 位送礼人</span></div>
   </div>`);
-}
-function tgxCSS() {
-  return `*{margin:0;padding:0;box-sizing:border-box}
-html,body{width:540px;height:720px;overflow:hidden}
-body{background:${TB.bg};color:${TB.ink};font-family:${TB.sans};-webkit-font-smoothing:antialiased}
-.page{position:relative;width:540px;height:720px;overflow:hidden}
-.mega{position:absolute;left:32px;top:34px;width:480px;font-weight:900;font-size:66px;line-height:0.98;letter-spacing:-3px}
-.sub{position:absolute;left:34px;top:200px;font-weight:900;font-size:11.5px;letter-spacing:3.5px}
-.ghost{position:absolute;right:-24px;top:-18px;font-weight:900;font-size:118px;letter-spacing:-8px;color:rgba(14,14,16,0.06)}
-.hotline{position:absolute;left:0;top:0;width:540px;height:12px;background:${TB.hot}}
-.foot{position:absolute;left:0;bottom:0;width:540px;height:54px;background:${TB.ink};border-top:5px solid ${TB.hot};
-  display:flex;align-items:center;justify-content:space-between;padding:0 34px}
-.foot span{color:${TB.bg};font-weight:700;font-size:10.5px;letter-spacing:3px}
-/* A 阶梯条 */
-.bars{position:absolute;left:34px;right:34px;top:246px;bottom:76px;display:flex;flex-direction:column;justify-content:space-between}
-.brow{display:flex;align-items:center;gap:12px}
-.bnum{font-weight:900;font-size:13px;width:26px;flex-shrink:0;color:rgba(14,14,16,0.4);font-variant-numeric:tabular-nums}
-.bbar{height:34px;display:flex;align-items:center;gap:9px;padding:0 12px;min-width:0;max-width:100%}
-.bnm{font-weight:900;font-size:15px;letter-spacing:-0.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-/* B 字号堆叠 */
-.stack{position:absolute;left:34px;right:34px;top:246px;bottom:76px;display:flex;flex-direction:column;justify-content:space-between}
-.srow{display:flex;align-items:baseline;gap:12px;min-width:0}
-.snum{font-weight:900;font-size:13px;width:24px;flex-shrink:0;color:rgba(14,14,16,0.38)}
-.snm{font-weight:900;letter-spacing:-1px;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-/* C 竖排 */
-.vcols{position:absolute;left:34px;right:34px;top:250px;height:352px;display:flex;flex-direction:row-reverse;gap:11px}
-.vcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
-.vnum{font-weight:900;font-size:15px;color:rgba(14,14,16,0.42);font-variant-numeric:tabular-nums}
-.vav{width:26px;height:26px;border-radius:50%;overflow:hidden;flex-shrink:0}
-.vnm{writing-mode:vertical-rl;font-weight:900;font-size:17px;letter-spacing:1.5px;max-height:262px;overflow:hidden;text-overflow:ellipsis}
-.av{width:20px;height:20px;border-radius:50%;object-fit:cover;flex-shrink:0;background:rgba(14,14,16,0.1)}
-/* 名次刻度尺：标出本页在 1..N 里的位置 */
-.ruler{position:absolute;left:34px;right:34px;top:126px;height:3px;background:rgba(14,14,16,0.14)}
-.rfill{position:absolute;top:0;height:3px;background:${TB.hot}}
-.rtick{position:absolute;top:-3px;width:1px;height:9px;background:rgba(14,14,16,0.35)}
-.rlab{position:absolute;top:8px;font-weight:900;font-size:9.5px;color:rgba(14,14,16,0.45)}
-/* rankbar 名次页：双栏条梯 */
-.cbgrid{position:absolute;left:34px;right:34px;top:150px;bottom:70px;display:flex;gap:28px}
-.cbcol{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
-.cbrow{display:flex;align-items:center;gap:8px}
-.cbnum{font-weight:900;font-size:11px;width:22px;flex-shrink:0;color:rgba(14,14,16,0.4);font-variant-numeric:tabular-nums}
-.cbbar{height:26px;display:flex;align-items:center;gap:7px;padding:0 9px;min-width:0;max-width:100%}
-.cbnm{font-weight:900;font-size:12.5px;letter-spacing:-0.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-/* 名次页共用 */
-.lhead{position:absolute;left:34px;top:30px}
-.lhead .t{font-weight:900;font-size:42px;line-height:1;letter-spacing:-1.5px}
-.lhead .p{font-weight:900;font-size:12px;letter-spacing:3px;margin-top:9px;color:rgba(14,14,16,0.6)}
-.lgrid{position:absolute;left:32px;right:32px;top:142px;bottom:66px;display:flex;gap:30px}
-.col{flex:1;min-width:0;display:flex;flex-direction:column}
-.lrow{flex:1;min-height:0;display:flex;align-items:center;gap:9px;border-bottom:1px solid rgba(14,14,16,0.13)}
-.lrow:last-child{border-bottom:none}
-.li{font-weight:900;font-size:14px;width:28px;flex-shrink:0;font-variant-numeric:tabular-nums;letter-spacing:-0.5px}
-.ln{font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}`;
 }
 
 /* ---------- ⑩ 三种非表格的排名呈现（共用 typegrid 版头） ---------- */
@@ -858,7 +801,7 @@ function nwColTop(arr, off, av, fs, big, gridRows) {
   const cs = gridRows
     ? `flex:1;min-width:0;min-height:0;display:grid;grid-template-rows:repeat(${gridRows},1fr)`   // 等高网格：行位严格对齐
     : 'flex:1;min-width:0;display:flex;flex-direction:column;min-height:0';
-  return `<div style="${cs}">${arr.map((u, i) => `<div class="lrow" style="${rs}">
+  return `<div style="${cs}">${arr.map((u, _i) => `<div class="lrow" style="${rs}">
     <span class="lnum">${u._rank}</span>${tbAv(u.avatar, A, false)}<span class="lnm" style="font-size:${F}px">${magName(u)}</span></div>`).join('')}</div>`;
 }
 function nwTopHTML(users, meta) {
@@ -1452,7 +1395,7 @@ function moTopHTML(users, meta) {
 function moListHTML(users, meta, pageLabel) {
   const half = Math.min(15, users.length); // 列优先：左列排满 15 行再起右列
   const fs = half > 20 ? 13 : half > 15 ? 15 : 17;
-  const col = (arr, off) => `<div style="flex:1;min-width:0;display:flex;flex-direction:column;min-height:0">${arr.map((u, i) => `<div class="row">
+  const col = (arr, _off) => `<div style="flex:1;min-width:0;display:flex;flex-direction:column;min-height:0">${arr.map((u, _i) => `<div class="row">
     <span class="rn" style="width:22px;font-size:11px">${u._rank}</span>${tbAv(u.avatar, fs + 6, false)}<span class="nm" style="font-size:${fs}px">${magName(u)}</span></div>`).join('')}</div>`;
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">${numFontLink()}<style>${moCSS()}</style></head><body>
   <div class="page">

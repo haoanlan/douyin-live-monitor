@@ -519,7 +519,7 @@ function generateHTML(data) {
     giftStats[userKey].diamonds += parseInt(String(g.total_diamonds), 10) || 0;
   }
   const topGift = Object.entries(giftStats).sort((a, b) => b[1].diamonds - a[1].diamonds).slice(0, 10)
-    .map(([key, s]) => ({ name: s.name, diamonds: s.diamonds, displayId: s.displayId }));
+    .map(([_key, s]) => ({ name: s.name, diamonds: s.diamonds, displayId: s.displayId }));
 
   const dmStats = {};
   for (const dm of data.danmaku || []) {
@@ -528,7 +528,7 @@ function generateHTML(data) {
     dmStats[dmKey].count += 1;
   }
   const topDanmaku = Object.entries(dmStats).sort((a, b) => b[1].count - a[1].count).slice(0, 10)
-    .map(([key, s]) => ({ name: s.name, count: s.count, displayId: s.displayId }));
+    .map(([_key, s]) => ({ name: s.name, count: s.count, displayId: s.displayId }));
 
   // 数据库存储的是北京时间字符串，直接解析显示，不需要额外时区转换
   const startTime = data.start_time.replace(/:\d{2}$/, '').replace(' ', ' ');

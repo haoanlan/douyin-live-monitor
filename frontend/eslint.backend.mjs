@@ -31,9 +31,9 @@ export default [
       globals: { ...globals.node, ...globals.es2023 }
     },
     rules: {
-      // 死代码：先按 warning 报（当前 80 处待清），清完再升级为 error
+      // 死代码：backlog 已清零（80 -> 0），从这里开始一律 error
       'no-unused-vars': [
-        'warn',
+        'error',
         {
           args: 'after-used',
           argsIgnorePattern: '^_',
