@@ -1839,12 +1839,13 @@
         to_nickname: manualGiftTo.value || peopleAnchorName.value || ''
       })
       ElMessage.success('已补录 ' + manualGiftName.value + ' × ' + manualGiftCount.value + '，合计 ' + fmtNum((r as any).total_diamonds || 0) + ' 钻')
-      return true
+      // 表单复位要放在 return 之前：调用方 submitManualGiftAndClose 只关视图+刷新列表，不复位表单
+      // （原先这几行写在 return true 之后，永远不执行，导致下次打开补录弹窗仍是上一次的礼物/昵称）
       manualGiftName.value = ''
       manualGiftCount.value = 1
       manualGiftUser.value = {}
       manualGiftQuery.value = ''
-      await refresh({ silent: true })
+      return true
     } catch (e) {
       ElMessage.error(apiErrorMessage(e, '补录失败'))
       return false
