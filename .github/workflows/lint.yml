@@ -34,6 +34,12 @@ jobs:
       - name: ESLint（0 error 0 warning 才算过）
         run: npx eslint . --max-warnings=0
 
+      - name: 后端 ESLint（找死代码与笔误，只认 error）
+        working-directory: ${{ github.workspace }}
+        run: |
+          frontend/node_modules/.bin/eslint -c frontend/eslint.backend.mjs \
+            "*.js" "lib/**/*.js" "scripts/**/*.js" "test/**/*.js"
+
   backend-syntax:
     name: 后端语法检查（node --check）
     runs-on: ubuntu-latest

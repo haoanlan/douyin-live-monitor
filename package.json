@@ -7,7 +7,10 @@
     "test": "node --test",
     "test:watch": "node --test --watch",
     "start": "node web-dashboard.js",
-    "start:container": "sh deploy/container-entry.sh"
+    "start:container": "sh deploy/container-entry.sh",
+    "lint:backend": "frontend/node_modules/.bin/eslint -c frontend/eslint.backend.mjs \"*.js\" \"lib/**/*.js\" \"scripts/**/*.js\" \"test/**/*.js\"",
+    "lint:frontend": "npm --prefix frontend run lint",
+    "lint": "npm run lint:backend && npm run lint:frontend"
   },
   "keywords": [],
   "author": "",

@@ -1449,7 +1449,7 @@ async function close() {
   }
 }
 
-module.exports = { bridgeAnonymousIdentity,
+module.exports = {
   init, getPool, getDb,
   upsertStreamer, createSession, getCurrentSession, endSession, recomputeSessionAggregates, updateSessionStats,
   bridgeAnonymousIdentity, rollbackAnonBridge,
