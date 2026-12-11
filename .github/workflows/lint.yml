@@ -1,0 +1,58 @@
+name: lint
+
+on:
+  push:
+    branches: [vue]
+  pull_request:
+    branches: [vue]
+  workflow_dispatch:
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-lint:
+    name: 前端 lint（eslint + prettier）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: ESLint（0 error 0 warning 才算过）
+        run: npx eslint . --max-warnings=0
+
+  backend-syntax:
+    name: 后端语法检查（node --check）
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: node --check 全部后端 js
+        run: |
+          set -e
+          fail=0
+          while IFS= read -r f; do
+            node --check "$f" || fail=1
+          done < <(git ls-files '*.js' '*.cjs' | grep -v '^frontend/')
+          exit $fail
+
+      - name: 单元测试
+        run: node --test test/*.test.js
