@@ -24,8 +24,8 @@ export * from './constants'
 // 存储相关
 export * from './storage'
 
-// HTTP 相关
-export * from './http'
+// HTTP 基础封装（utils/http/index.ts）已随 art-wang-editor 一并移除；
+// 错误类型仍在 utils/http/error.ts、状态码在 utils/http/status.ts，按需直接 import
 
 // 表单相关
 export * from './form'

@@ -67,7 +67,6 @@ declare module 'vue' {
     ArtTimelineListCard: typeof import('./../../components/core/cards/art-timeline-list-card/index.vue')['default']
     ArtUserMenu: typeof import('./../../components/core/layouts/art-header-bar/widget/ArtUserMenu.vue')['default']
     ArtVideoPlayer: typeof import('./../../components/core/media/art-video-player/index.vue')['default']
-    ArtWangEditor: typeof import('./../../components/core/forms/art-wang-editor/index.vue')['default']
     ArtWatermark: typeof import('./../../components/core/others/art-watermark/index.vue')['default']
     ArtWorkTab: typeof import('./../../components/core/layouts/art-work-tab/index.vue')['default']
     AuthTopBar: typeof import('./../../components/core/views/login/AuthTopBar.vue')['default']
