@@ -1108,13 +1108,6 @@ async function buildPrecomputed(d, sessionId, dedupedGifts) {
       nickToAnchor[name] = { sec: g.to_user_sec_uid, avatar: g.to_avatar || '' };
     }
   }
-  const isAnon = (name) => {
-    const s = String(name || '').trim();
-    if (!s) return true;
-    if (/^(神秘人|匿名|游客)/.test(s)) return true;
-    if (/^(dou|user|用户)\d{3,}$/i.test(s)) return true;
-    return false;
-  };
   const anchorMap = {};
   for (const g of dedupedGifts) {
     const nick = String(g.to_nickname || '').trim();
