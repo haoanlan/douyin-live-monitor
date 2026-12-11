@@ -467,19 +467,12 @@ async function renderMagazine(variant, users, meta) {
 // ==================== 古风·国风插画版（guofeng）====================
 // 浅米纸 + 工笔国风插画（梅枝/丝带/玉牌/流苏，唯一彩色来源）+ 宋体排版 + 朱砂小印
 // 文字只用墨色，青绿只做小面积点题（序号/标签），避免花
-const GF_SEAL_TEXT = '林语巷';
 
 let _gfAssets = null;
-const RANK_NEW_THEMES = ['record', 'cinema', 'panel'];
 /** 日期串里重复的月份去掉（9月20-9月21日 → 9月20-21日） */
 function rankDate(s) { return String(s || '').replace(/(\d+)月(\d+)-(\d+)月(\d+)日/, '$1月$2-$4日'); }
 
 /* ---------- ① record：音乐唱片风（米白纸 / 极细大字 / 一处朱红 / 超大留白） ---------- */
-const CN = {
-  bg: '#0B0A0D', light: '#F5F2EC', l2: 'rgba(245,242,236,0.66)', l3: 'rgba(245,242,236,0.42)',
-  line: 'rgba(245,242,236,0.12)', accent: 'rgba(224,164,75,0.9)',
-  serif: "'Noto Serif SC','Noto Serif CJK SC','Source Han Serif SC','Songti SC','Hanazono Mincho',serif", sans: "'Noto Sans SC','Noto Sans CJK SC','Source Han Sans SC',system-ui,'Hanazono Mincho',sans-serif",
-};
 let _cnKey = null;
 function rankListHTML(variant, users, meta, pageLabel) {
   if (variant === 'noir') return nrListHTML(users, meta, pageLabel);
@@ -512,7 +505,6 @@ const BL = {
   ink: '#101014', paper: '#F4F1EA', blue: '#1B3FD8', yellow: '#FFD400', red: '#FF4B2B',
   sans: "'Noto Sans SC','Noto Sans CJK SC','Source Han Sans SC',system-ui,'Hanazono Mincho',sans-serif",
 };
-const BL_CHIP = [BL.blue, BL.yellow, BL.red];
 function rankMetaLine(meta) { return `${esc(meta.target)} · 共 ${meta.gifters} 位送礼人`; }
 
 /* ---------- ④ ticket：票据/凭证风（打孔票根 + 虚线撕口 + 流水号 + 盖章） ---------- */
@@ -739,16 +731,9 @@ body{background:${TB.bg};color:${TB.ink};font-family:${TB.sans};-webkit-font-smo
 .li{font-weight:900;font-size:14px;width:28px;flex-shrink:0;font-variant-numeric:tabular-nums;letter-spacing:-0.5px}
 .ln{font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}`;
 }
-function tgxDoc(t, b) { return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">${tbFont()}<title>${esc(t)}</title><style>${tgxCSS()}</style></head><body>${b}</body></html>`; }
 
 /* ---------- ⑩ 三种非表格的排名呈现（共用 typegrid 版头） ---------- */
-function tgxHead(extra) {
-  return `<div class="hotline"></div><div class="ghost">榜</div>
-    <div class="mega">园区<br>充电榜</div>
-    <div class="sub">${extra}</div>`;
-}
 /* A. 阶梯条：条宽随名次递减，第 1 名橙色，条内写名字 */
-function sigW(name, fs) { return String(name).length * fs * 1.03 + 6; }
 /** 签名墙：每个名字一个槽位，大小随名次递减，微倾斜，x 抖动避免呆板，自动夹在画布内 */
 /* ==================== 三套新风格：cute 可爱风 / news 报纸头版 / energy 能量标签 ==================== */
 const CU = { bg: '#FFF4F7', card: '#FFFFFF', ink: '#4A3B3F', soft: 'rgba(74,59,63,0.55)',
@@ -795,7 +780,7 @@ function cuRow(u, rank, av, fs, pad) {
   return `<div class="cell"${pad ? ` style="padding:${pad}"` : ''}><span class="rk${c}">${rank}</span>${tbAv(u.avatar, av, false)}<span class="nm" style="font-size:${fs}px">${magName(u)}</span></div>`;
 }
 function cuStickers() {
-  const star = assetB64('assets/kitty-star.png'), heart = assetB64('assets/kitty-heart.png');
+  const heart = assetB64('assets/kitty-heart.png');
   return heart ? `<img class="mascot" src="${heart}" style="left:74px;top:463px;width:20px;opacity:.95">` : '';
 }
 function cuTopHTML(users, meta) {
@@ -828,7 +813,7 @@ function cuTopHTML(users, meta) {
 }
 function cuListHTML(users, meta, pageLabel) {
   const half = Math.min(15, users.length); // 列优先：左列排满 15 行再起右列
-  const n = users.length, rows = 15;
+  const rows = 15;
   const avail = 508;                                  // 名次页去掉页头页脚后的可用高度（留出页脚 15px + 底边距）
   const gap = rows > 13 ? 4 : 7;
   const cardH = Math.floor((avail - gap * (rows - 1)) / rows);
@@ -866,9 +851,6 @@ body{background:${NW.paper};color:${NW.ink};font-family:${NW.serif};-webkit-font
 .lnm{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{border-radius:50%;object-fit:cover;flex-shrink:0;display:block}
 .seal{display:inline-block;background:${NW.red};color:${NW.paper};font-size:12px;font-weight:900;letter-spacing:4px;padding:5px 9px 5px 13px}`;
-}
-function nwListCol(arr, off) {
-  return `<div style="flex:1;min-width:0;display:flex;flex-direction:column;min-height:0">${arr.map((u, i) => `<div class="lrow"><span class="lnum">${off + i}</span><span class="lnm">${magName(u)}</span></div>`).join('')}</div>`;
 }
 function nwColTop(arr, off, av, fs, big, gridRows) {
   const A = av || 22, F = fs || 14.5;
@@ -1357,14 +1339,6 @@ body{background:${FA.bg};color:${FA.ink};font-family:'Noto Sans SC',system-ui,sa
 .cell.top3 .nm{font-weight:700}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid ${FA.line}}`;
 }
-function faGridHTML(users, meta, cols, av, nmFs, rowGap) {
-  const cell = (u, i) => {
-    const r = u._rank, t = r <= 3 ? ' top3' : '';
-    return `<div class="cell${t}"><span class="pic">${tbAv(u.avatar, av, false)}<span class="badge">${r}</span></span>
-      <span class="nm" style="font-size:${nmFs}px">${magName(u)}</span></div>`;
-  };
-  return { html: users.map(cell).join(''), cols };
-}
 function faTopHTML(users, meta) {
   const top = users.slice(0, 10);
   const cells = top.map(u => {
@@ -1709,11 +1683,6 @@ function rankPageCodeOf(pageLabel, meta) { return String(rankPageIndexOf(pageLab
 
 function dpFontLink() {
   return '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">';
-}
-function dpBgLayers(meta, blurPx, veilOp) {
-  const url = meta.avatar || '';
-  return `${url ? `<span class="bgimg" style="background-image:url('${esc(url)}');filter:blur(${blurPx}px) saturate(0.45) brightness(1.04)"></span>` : ''}
-    <span class="veil" style="background:rgba(242,240,236,${veilOp})"></span>`;
 }
 function dpBgBlobs(users, meta, blurPx, veilOp) {
   const ve = Math.min(0.95, Math.max(0, 1 - (1 - veilOp) * BG.strength));       // strength 越大 = 色场越明显

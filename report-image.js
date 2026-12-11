@@ -302,11 +302,6 @@ function avatarImg(url, size, nickname) {
 }
 
 /** 从礼物数据中查找某个用户的第一张头像 */
-function avatarFromGifts(gifts, nickname) {
-  if (!nickname) return '';
-  const g = (gifts||[]).find(g => g.nickname === nickname && g.avatar);
-  return g ? g.avatar : '';
-}
 
 /** 从礼物/弹幕数据中查找某个用户的第一张头像 */
 /** 特殊用户头像覆盖（用户手动指定的） */
@@ -1390,17 +1385,6 @@ async function main() {
     function fmtNum(n) { return (parseInt(n,10)||0).toLocaleString(); }
     const theme = { primary: '#FF6B9D', accent: '#FFD93D', bg: 'linear-gradient(135deg, #1a0a2e 0%, #16213e 50%, #0f3460 100%)', cardBg: 'rgba(255,255,255,0.07)' };
 
-    function colHTML(entries, offset) {
-      return entries.map(([key, s], i) => {
-        const rank = offset + i + 1;
-        const rawName = s.name || key;
-        const displayName = cleanDisplayName(rawName);
-        const isTop3 = rank <= 3;
-        const top3cls = isTop3 ? ` class="row-top3 row-${['1st','2nd','3rd'][rank-1]}"` : '';
-        const av = findAvatar(data, rawName);
-        return `<tr${top3cls}><td class="rank">${rankBadge(offset+i)}</td><td class="name"><span class="name-wrap">${avatarImg(av, 22, displayName)}<span class="name-text to-text" title="${rawName}">${displayName}</span></span></td><td class="diamonds"><span class="d-wrap"><span class="d-val">${fmtNum(s.diamonds)}</span><span class="d-unit">${ICO.diamond}</span></span></td></tr>`;
-      }).join('');
-    }
     const left = sorted.slice(0, perCol);
     const right = sorted.slice(perCol);
 
