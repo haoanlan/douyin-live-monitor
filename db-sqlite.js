@@ -212,7 +212,7 @@ async function init() {
     `CREATE INDEX IF NOT EXISTS idx_gifts_create_time ON gifts(create_time)`,
     `CREATE TABLE IF NOT EXISTS session_gift_ranking (
       session_id INTEGER NOT NULL, rank INTEGER NOT NULL,
-      nickname TEXT, avatar_url TEXT, user_sec_uid TEXT,
+      nickname TEXT, avatar_url TEXT, user_sec_uid TEXT, webcast_uid TEXT,
       total_diamonds INTEGER DEFAULT 0, gift_count INTEGER DEFAULT 0,
       PRIMARY KEY (session_id, rank), FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
     )`,
@@ -229,7 +229,7 @@ async function init() {
     )`,
     `CREATE TABLE IF NOT EXISTS session_gift_details (
       session_id INTEGER NOT NULL, id INTEGER PRIMARY KEY AUTOINCREMENT,
-      nickname TEXT, user_sec_uid TEXT, gift_name TEXT, to_nickname TEXT,
+      nickname TEXT, user_sec_uid TEXT, webcast_uid TEXT, gift_name TEXT, to_nickname TEXT,
       total_diamonds INTEGER DEFAULT 0, count INTEGER DEFAULT 0,
       avatar_url TEXT, gift_icon TEXT, create_time INTEGER DEFAULT 0,
       FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
@@ -361,6 +361,17 @@ async function init() {
   try { d.exec(`ALTER TABLE session_gift_details ADD COLUMN to_user_sec_uid TEXT DEFAULT NULL`); } catch (e) { /* 已存在 */ }
 
   /*
+   * 旧库补列：两张快照表的 webcast_uid（场次级身份键）。
+   *
+   * 为什么照片要存：同一场里两个「神秘人四阶」都没有 secUid，快照按昵称聚合会并成一个人。
+   * 榜单按 sessionUserKey（s: → w: → n:）分得开，明细/弹窗却只有昵称可比 ——
+   * 场次 589 就是「榜单两行各 30,000 / 28,908，点开弹窗 7 条礼物混在一起」。
+   * 明细和榜单各存一份 wid，前端才能按同一身份筛出各自的礼物。
+   */
+  try { d.exec(`ALTER TABLE session_gift_details ADD COLUMN webcast_uid TEXT DEFAULT NULL`); } catch (e) { /* 已存在 */ }
+  try { d.exec(`ALTER TABLE session_gift_ranking ADD COLUMN webcast_uid TEXT DEFAULT NULL`); } catch (e) { /* 已存在 */ }
+
+  /*
    * 旧库补列：gifts.icon（礼物图标 URL）。
    * 原来这条 ALTER 只写在 insertGifts() 里，要等到"第一条礼物写入"才补上；
    * 在那之前任何 `SELECT icon FROM gifts`（总览页的礼物图标、session-gift-details 的图标兜底）
@@ -369,8 +380,9 @@ async function init() {
    */
   try { d.exec('ALTER TABLE gifts ADD COLUMN icon TEXT'); } catch (e) { /* 已存在 */ }
   /*
-   * webcast_uid：直播域账号级 ID，匿名用户（mystery_man=2）唯一可用的稳定标识。
-   * 这一列目前"只进不出"——只采集、不参与任何查询/去重，等实测跨场次是否稳定后再启用。
+   * webcast_uid：**账号 × 场次级** ID（同一场内恒定，换场次必变，实测见 skill
+   * douyin-monitor/references/douyin-id-model.md）。匿名用户（mystery_man=2）没有 secUid，
+   * 场内拆分/桥接只能靠它；**跨场次不可复用**，聚合键必须带 session_id。
    * ADD COLUMN 只改元数据，300 万行的表也是毫秒级。
    */
   for (const t of ['gifts', 'danmaku', 'members']) {
@@ -1002,7 +1014,8 @@ async function buildPrecomputed(d, sessionId, dedupedGifts) {
   for (const g of dedupedGifts) {
     const uid = sessionUserKey(g);
     const av = g.avatar_url || g.avatar || null;
-    if (!giftUserMap[uid]) giftUserMap[uid] = { nickname: g.nickname, avatar_url: av, user_sec_uid: g.user_sec_uid, total_diamonds: 0, gift_count: 0 };
+    if (!giftUserMap[uid]) giftUserMap[uid] = { nickname: g.nickname, avatar_url: av, user_sec_uid: g.user_sec_uid, webcast_uid: g.webcast_uid || null, total_diamonds: 0, gift_count: 0 };
+    if (!giftUserMap[uid].webcast_uid && g.webcast_uid) giftUserMap[uid].webcast_uid = g.webcast_uid;
     if (g.nickname && !g.nickname.startsWith('神秘人')) { giftUserMap[uid].nickname = g.nickname; if (av) giftUserMap[uid].avatar_url = av; }
     giftUserMap[uid].total_diamonds += g.total_diamonds || 0;
     giftUserMap[uid].gift_count += g.repeat_count || 1;
@@ -1015,8 +1028,8 @@ async function buildPrecomputed(d, sessionId, dedupedGifts) {
     for (const r of avRows) { if (r.user_sec_uid) uidAvMap[r.user_sec_uid] = r.avatar; nickAvMap[r.nickname] = r.avatar; }
     for (const g of giftRanking) { if (!g.avatar_url) g.avatar_url = uidAvMap[g.user_sec_uid] || nickAvMap[g.nickname] || null; }
   } catch (e) {}
-  const insGR = d.prepare('INSERT INTO session_gift_ranking (session_id, rank, nickname, avatar_url, user_sec_uid, total_diamonds, gift_count) VALUES (?,?,?,?,?,?,?)');
-  giftRanking.forEach((g, i) => insGR.run(sessionId, i + 1, g.nickname, g.avatar_url, g.user_sec_uid, g.total_diamonds, g.gift_count));
+  const insGR = d.prepare('INSERT INTO session_gift_ranking (session_id, rank, nickname, avatar_url, user_sec_uid, webcast_uid, total_diamonds, gift_count) VALUES (?,?,?,?,?,?,?,?)');
+  giftRanking.forEach((g, i) => insGR.run(sessionId, i + 1, g.nickname, g.avatar_url, g.user_sec_uid, g.webcast_uid || null, g.total_diamonds, g.gift_count));
 
   // 主播排名
   /*
@@ -1087,9 +1100,14 @@ async function buildPrecomputed(d, sessionId, dedupedGifts) {
   // 礼物明细
   const giftDetailMap = {};
   for (const g of dedupedGifts) {
-    const key = (g.user_sec_uid || g.nickname) + '\x00' + (g.gift_name || '') + '\x00' + (g.to_nickname || '');
+    /*
+     * 用户部分必须用 sessionUserKey（secUid → webcastUid → 昵称）：同场两个「神秘人四阶」
+     * 都没有 secUid，按昵称分组会并成一个人，弹窗点谁都看到同一份混合明细（场次 589）。
+     */
+    const key = sessionUserKey(g) + '\x00' + (g.gift_name || '') + '\x00' + (g.to_nickname || '');
     const av = g.avatar_url || g.avatar || null;
-    if (!giftDetailMap[key]) giftDetailMap[key] = { nickname: g.nickname, user_sec_uid: g.user_sec_uid, gift_name: g.gift_name, to_nickname: g.to_nickname, total_diamonds: 0, count: 0, avatar_url: av, gift_icon: null, create_time: g.create_time || 0 };
+    if (!giftDetailMap[key]) giftDetailMap[key] = { nickname: g.nickname, user_sec_uid: g.user_sec_uid, webcast_uid: g.webcast_uid || null, gift_name: g.gift_name, to_nickname: g.to_nickname, total_diamonds: 0, count: 0, avatar_url: av, gift_icon: null, create_time: g.create_time || 0 };
+    if (!giftDetailMap[key].webcast_uid && g.webcast_uid) giftDetailMap[key].webcast_uid = g.webcast_uid;
     if (g.nickname && !g.nickname.startsWith('神秘人')) { giftDetailMap[key].nickname = g.nickname; if (av) giftDetailMap[key].avatar_url = av; }
     giftDetailMap[key].total_diamonds += g.total_diamonds || 0;
     giftDetailMap[key].count += g.repeat_count || 1;
@@ -1116,8 +1134,9 @@ async function buildPrecomputed(d, sessionId, dedupedGifts) {
     for (const dt of details) dt.gift_icon = iconMap[dt.gift_name] || giftIconMap[dt.gift_name] || null;
   } catch (e) {}
   try { d.exec('ALTER TABLE session_gift_details ADD COLUMN to_user_sec_uid TEXT'); } catch (e) {}
-  const insGD = d.prepare('INSERT INTO session_gift_details (session_id, nickname, user_sec_uid, to_user_sec_uid, gift_name, to_nickname, total_diamonds, count, avatar_url, gift_icon, create_time) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
-  for (const dt of details) insGD.run(sessionId, dt.nickname, dt.user_sec_uid, dt.to_user_sec_uid || null, dt.gift_name, dt.to_nickname, dt.total_diamonds, dt.count, dt.avatar_url, dt.gift_icon, dt.create_time);
+  try { d.exec('ALTER TABLE session_gift_details ADD COLUMN webcast_uid TEXT'); } catch (e) {}
+  const insGD = d.prepare('INSERT INTO session_gift_details (session_id, nickname, user_sec_uid, to_user_sec_uid, webcast_uid, gift_name, to_nickname, total_diamonds, count, avatar_url, gift_icon, create_time) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+  for (const dt of details) insGD.run(sessionId, dt.nickname, dt.user_sec_uid, dt.to_user_sec_uid || null, dt.webcast_uid || null, dt.gift_name, dt.to_nickname, dt.total_diamonds, dt.count, dt.avatar_url, dt.gift_icon, dt.create_time);
 
   // 时间线
   //
@@ -1184,8 +1203,9 @@ async function updateSessionStats(sessionId, stats) {
 /**
  * webcastUid 归一化。
  *
- * 抖音的 User.webcast_uid 是直播域账号级 ID（proto 字段 73），匿名用户也有值。
- * 但脱敏用户会拿到空串或 '111111' 这类占位，一律存 NULL —— 否则几十个匿名用户
+ * 抖音的 User.webcast_uid 是**账号 × 场次级** ID（proto 字段 73），匿名用户也有值。
+ * 同一场内恒定、换场次必变 —— 只能当场内身份键，聚合时键里必须带 session_id。
+ * 脱敏用户会拿到空串或 '111111' 这类占位，一律存 NULL —— 否则几十个匿名用户
  * 会被当成同一个 webcastUid 聚合到一起。
  */
 function normWebcastUid(v) {

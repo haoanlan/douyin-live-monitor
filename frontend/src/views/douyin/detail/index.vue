@@ -1227,10 +1227,16 @@
    * 规则：两边都有 sec_uid 就比 sec_uid；任一侧缺失才退回比昵称。
    */
   function isSameGiftUser(
-    gift: { user_sec_uid?: string; nickname?: string },
-    row: { user_sec_uid?: string; nickname?: string }
+    gift: { user_sec_uid?: string; webcast_uid?: string | null; nickname?: string },
+    row: { user_sec_uid?: string; webcast_uid?: string | null; nickname?: string }
   ) {
     if (gift.user_sec_uid && row.user_sec_uid) return gift.user_sec_uid === row.user_sec_uid
+    /*
+     * 匿名用户没有 secUid：同场两个「神秘人四阶」只有 webcastUid 分得开。
+     * 它是**场次级** ID（同场恒定、跨场必变），所以只能在本场比较 ——
+     * 场次 589 就是两个同名匿名用户被昵称匹配并成一份明细（7 条礼物混在一起）。
+     */
+    if (gift.webcast_uid && row.webcast_uid) return gift.webcast_uid === row.webcast_uid
     return (gift.nickname || '').trim() === (row.nickname || '').trim()
   }
 
@@ -1315,15 +1321,23 @@
      */
     const anchorSec = (anchor as unknown as { anchor_sec_uid?: string }).anchor_sec_uid || ''
     const anchorName = (anchor.anchor_name || '').trim()
-    const belongsToAnchor = (g: { to_nickname?: string; to_user_sec_uid?: string }) => {
+    const belongsToAnchor = (g: { to_nickname?: string; to_user_sec_uid?: string | null }) => {
       if (anchorSec && g.to_user_sec_uid) return g.to_user_sec_uid === anchorSec
       return (g.to_nickname || '').trim() === anchorName
     }
     ;(giftDetailsFull.value || [])
       .filter((g) => belongsToAnchor(g))
       .forEach((g) => {
-        const key = g.user_sec_uid || g.nickname || ''
-        if (!key) return
+        /*
+         * 身份键与后端 sessionUserKey 同序：secUid → webcastUid → 昵称。
+         * 只按 secUid/昵称会把同场两个同名的匿名用户（神秘人X阶）并成一行。
+         */
+        const key = g.user_sec_uid
+          ? 's:' + g.user_sec_uid
+          : g.webcast_uid
+            ? 'w:' + g.webcast_uid
+            : 'n:' + (g.nickname || '')
+        if (key === 'n:') return
         const cur = map.get(key) || {
           nickname: g.nickname || '匿名用户',
           avatar_url: g.avatar_url,

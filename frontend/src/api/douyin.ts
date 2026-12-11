@@ -148,6 +148,8 @@ export interface GiftRankItem {
   nickname: string
   avatar_url?: string
   user_sec_uid?: string
+  /** 场次级身份键（同场唯一、跨场必变）：同名的匿名用户靠它区分 */
+  webcast_uid?: string | null
   total_diamonds: number
   gift_count?: number
 }
@@ -155,6 +157,9 @@ export interface GiftRankItem {
 export interface GiftDetailItem {
   nickname: string
   user_sec_uid?: string
+  /** 场次级身份键：弹窗按 secUid → webcastUid → 昵称 认人 */
+  webcast_uid?: string | null
+  to_user_sec_uid?: string | null
   gift_name: string
   to_nickname?: string
   total_diamonds: number
