@@ -5,7 +5,6 @@ const { chromium } = require('playwright');
 const db = require('./db-sqlite.js');
 const fs = require('fs');
 const path = require('path');
-const os = require('os');
 const { comboDedupGifts, sessionUserKey } = require('./lib/gift-utils.js');
 
 // 用法: node thanks-rank.js <session_id> [session_id2 ...] [--to "昵称"] [--avatar URL]

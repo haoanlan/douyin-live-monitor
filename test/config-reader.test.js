@@ -1,11 +1,8 @@
 /**
  * config-reader 统一配置解析测试
  */
-const { test, describe, beforeEach, afterEach } = require('node:test');
+const { test, describe } = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
 
 // 由于 config-reader.js 硬编码了 CONFIG_PATH 指向项目根目录的 config.yaml，
 // 我们需要用临时文件测试。这里直接测试 extractNestedValue/extractTopValue

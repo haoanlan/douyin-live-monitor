@@ -7,7 +7,6 @@
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
-const url = require('url');
 const zlib = require('zlib');
 const db = require('./db-sqlite.js');
 const reportImg = require('./report-image.js');

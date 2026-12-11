@@ -3,7 +3,6 @@
  * 用法: node sync-gift-icons.js
  */
 const https = require('https');
-const http = require('http');
 const Database = require('better-sqlite3');
 const path = require('path');
 const { getCookie } = require('./lib/config-reader');

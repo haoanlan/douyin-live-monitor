@@ -5,7 +5,6 @@
  */
 const fs = require('fs');
 const path = require('path');
-const http = require('http');
 const https = require('https');
 
 // Feishu Open API 地址
