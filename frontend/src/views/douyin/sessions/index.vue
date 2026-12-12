@@ -131,7 +131,7 @@
           + 数据行（mt-2.5 pt-2.5 border-t + 三个指标）。
           原来只画了主行，每行矮 37px、6 行差 222px —— 数据到达时整块往下长。
         -->
-        <div v-for="i in 6" :key="i" class="rounded-xl bg-g-100/50 px-4 py-3">
+        <div v-for="i in skeletonRows" :key="i" class="rounded-xl bg-g-100/50 px-4 py-3">
           <div class="flex items-center gap-3">
             <el-skeleton-item variant="circle" style="width: 36px; height: 36px" />
             <div class="flex-1 min-w-0">
@@ -357,6 +357,11 @@
    */
   const listHostId = ref('')
   const listReady = computed(() => Boolean(hostId.value) && listHostId.value === hostId.value)
+  /**
+   * 骨架行数：切房间时按「上一份列表当前页的行数」画骨架，
+   * 卡片高度和切换前一致，数据到达时不会整块往下缩/长（首屏仍是 6 行）。
+   */
+  const skeletonRows = computed(() => Math.min(sessions.value.length, pageSize) || 6)
   /** 取数失败的真实原因；非空时页面显示错误态而不是空态（P0-3） */
   const queryError = ref('')
   const selectedIds = ref<number[]>([])
