@@ -17,7 +17,11 @@
       <div class="flex items-center justify-between gap-4 flex-wrap">
         <div class="flex items-center gap-2.5">
           <span class="font-bold text-g-900">场次历史</span>
-          <span class="text-xs text-g-500">
+          <span
+            class="text-xs text-g-500"
+            :class="{ 'opacity-60': !listReady }"
+            style="transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1)"
+          >
             共 {{ filteredSessions.length }} 场<template v-if="dateRange">（已筛选）</template>
           </span>
         </div>
@@ -63,7 +67,11 @@
         数字带单位（场/钻/件/条/人/次），单位比数字小一号且灰一档 —— 和总览的 KPI 卡同一套读法；
         次级三项字号降一级，视觉上自然分成两层，但共用一个卡面，不会出现"六张一样的卡"。
       -->
-      <div class="dy-stat-strip">
+      <div
+        class="dy-stat-strip"
+        :class="{ 'opacity-60': !listReady }"
+        style="transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1)"
+      >
         <div
           v-for="(card, idx) in summaryCards"
           :key="card.label"
@@ -109,6 +117,7 @@
 
     <!-- 场次列表 -->
     <div
+      v-if="!queryError"
       class="art-card p-5 mb-5"
       :class="{ 'dy-empty-card': hostId && !filteredSessions.length && !loading }"
     >
@@ -116,7 +125,7 @@
         首屏骨架：与真实行同形（36px 头像 + 标题 + 次行 + 右侧数值），只在首次加载时出现。
         原来这里是 v-loading 全屏遮罩 —— 卡片里一片白板转圈，数据回来后整块高度一次性撑开。
       -->
-      <div v-if="loading && !sessions.length" class="flex flex-col gap-2.5 relative">
+      <div v-if="hostId && !listReady && !queryError" class="flex flex-col gap-2.5 relative">
         <!--
           与真实 .session-row 同形：主行（36 头像 + 标题/时间两行 + 状态标签）
           + 数据行（mt-2.5 pt-2.5 border-t + 三个指标）。
@@ -152,7 +161,7 @@
       </div>
 
       <div
-        v-else
+        v-else-if="listReady"
         :class="[
           loading ? 'opacity-60' : '',
           { 'dy-empty-body': hostId && !filteredSessions.length && !loading }
@@ -338,6 +347,16 @@
   const sessions = ref<Session[]>([])
   const hostId = ref((route.query.hostId as string) || '')
   const loading = ref(true)
+  /**
+   * 当前 sessions 里装的是哪个直播间的场次。
+   *
+   * 这页是 keep-alive 的：从 A 房间切到 B 房间时，sessions 里还是 A 的列表，
+   * 而新列表要等一个请求来回 —— 这段时间模板照旧把 A 的行渲染出来，
+   * 表现就是「先显示别的直播间的场次，再闪现成本房间的」（用户反复反馈）。
+   * 用 listHostId 标记归属：列表只在「归属 == 当前 hostId」时才渲染，其余显示骨架。
+   */
+  const listHostId = ref('')
+  const listReady = computed(() => Boolean(hostId.value) && listHostId.value === hostId.value)
   /** 取数失败的真实原因；非空时页面显示错误态而不是空态（P0-3） */
   const queryError = ref('')
   const selectedIds = ref<number[]>([])
@@ -474,18 +493,25 @@
     if (!reqHostId) {
       refreshSeq++
       sessions.value = []
+      listHostId.value = ''
       queryError.value = ''
       loading.value = false
       return
     }
     const seq = ++refreshSeq
-    const isFirst = !sessions.value.length
-    if (isFirst) loading.value = true
+    /*
+     * 只有「换了直播间 / 首次进入」才出骨架。
+     * 同一房间的 15 秒轮询、删除后刷新都不该让列表闪一下。
+     * 原来判的是 `!sessions.value.length`：切房间时列表非空 → 不出骨架，
+     * 于是上一个房间的行一直挂在那儿，直到新数据回来才被换掉。
+     */
+    if (listHostId.value !== reqHostId) loading.value = true
     try {
       const rows = await fetchSessions(reqHostId)
       // 期间换了直播间（或又发起了新请求）→ 这份是过期数据，丢掉
       if (seq !== refreshSeq || reqHostId !== hostId.value) return
       sessions.value = rows
+      listHostId.value = reqHostId
       queryError.value = ''
     } catch (e) {
       if (seq !== refreshSeq || reqHostId !== hostId.value) return
