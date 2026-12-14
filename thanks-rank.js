@@ -17,23 +17,7 @@ let TARGET_AVATAR = (() => {
   return idx >= 0 ? process.argv[idx + 1] : '';
 })();
 const sessionIds = process.argv.slice(2).filter(v => /^\d+$/.test(v)).map(Number);
-// 任意名单模式：--list=<json>，JSON 为 [{rank, nickname, avatar}]，直接渲染不查库
-//   配套：--title（榜名，默认沿用脚本内文案）--unit（人数单位，默认「送礼人」）
-//         --date（日期串，如 12月10-12日）--tag（输出文件名里的标识）--bgimg（模糊背景图路径）
-const optArg = (name, dflt) => {
-  const eq = process.argv.find(a => a.startsWith('--' + name + '='));
-  if (eq) return eq.slice(name.length + 3);
-  const i = process.argv.indexOf('--' + name);
-  return i >= 0 ? (process.argv[i + 1] || '') : dflt;
-};
-const LIST_PATH = optArg('list', '');
-const RANK_TITLE = optArg('title', '');
-const RANK_UNIT = optArg('unit', '');
-const LIST_DATE = optArg('date', '');
-const LIST_TAG = optArg('tag', 'list');
-if (LIST_PATH) {
-  if (!fs.existsSync(LIST_PATH)) { console.error(`名单文件不存在: ${LIST_PATH}`); process.exit(1); }
-} else if (!sessionIds.length || !target) { console.error('用法: node thanks-rank.js <session_id> [session_id2 ...] --to "收礼人昵称" [--avatar URL]  或  --list=<json>'); process.exit(1); }
+if (!sessionIds.length || !target) { console.error('用法: node thanks-rank.js <session_id> [session_id2 ...] --to "收礼人昵称" [--avatar URL]'); process.exit(1); }
 // 模板切换：--theme=<模板名>
 //   不传        → 默认模板（DEFAULT_THEME，当前为 depth-glass 高斯模糊版）
 //   --theme=classic → 老版暗紫渐变（原默认，行为与历史版本一致）
@@ -152,12 +136,6 @@ const THEMES = {
 const activeTheme = THEMES.blue;
 
 async function getData(){
-  if (LIST_PATH) {
-    // 名单模式：直接读 JSON（[{rank, nickname, avatar}]），不查库、不做连击去重
-    const arr = JSON.parse(fs.readFileSync(LIST_PATH, 'utf8'));
-    return arr.map((u, i) => ({ nickname: u.nickname, avatar: u.avatar || '', diamonds: Number(u.diamonds) || 0, gifts: 0, _rank: Number(u.rank) || i + 1 }))
-      .sort((a, b) => a._rank - b._rank);
-  }
   // 与仪表盘详情页同一套连击去重（lib/gift-utils）；多场次时各场分别去重后再合并
   const database = db.getDb();
   const ph = sessionIds.map(() => '?').join(',');
@@ -430,13 +408,8 @@ function rankTitleFor(target) {
 }
 
 /** 杂志风渲染：540×720 CSS px @2x = 1080×1440，等字体与头像加载完成再截图 */
-const EMOJI_FONT_CSS = `@import url('https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Noto+Sans+Bengali&family=Noto+Sans+Balinese&family=Noto+Sans+Tibetan&family=Noto+Sans+Javanese&family=Noto+Sans+Limbu&display=swap');`;
-const EMOJI_STACK = ",'Noto Color Emoji','Noto Sans Bengali','Noto Sans Balinese','Noto Sans Tibetan','Noto Sans Javanese','Noto Sans Limbu'";
 async function renderMag(html, outPath, title) {
   if (title) html = html.replace(/园区充电榜/g, title);
-  // 容器里没有任何 emoji 字体，emoji/生僻装饰符会变方框：补 Google 网络字体兜底
-  html = html.replace('</style>', EMOJI_FONT_CSS + '</style>');
-  html = html.replace(/font-family:([^;{}"]+)/g, (m, stack) => (stack.includes('Noto Color Emoji') ? m : `font-family:${stack}${EMOJI_STACK}`));
   const br = await chromium.launch({ headless: true, executablePath: chromiumExe() });
   const page = await br.newPage({ viewport: { width: 540, height: 720 }, deviceScaleFactor: 2 });
   await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: 30000 });
@@ -455,28 +428,27 @@ async function renderMag(html, outPath, title) {
   console.log(`  ✅ ${path.basename(outPath)}`);
 }
 
-function withUnit(html) { return RANK_UNIT ? html.replace(/位送礼人/g, '位' + RANK_UNIT) : html; }
 async function renderMagazine(variant, users, meta) {
   /*
    * 文件名里的模板标识用**用户选的 key**（THEME_ARG），不是内部用的 variant。
    * 「钻石榜」实际复用 magazine-v1 的排版，若按 variant 命名，产物会和 magazine-v1
    * 撞名（后渲染覆盖前一个，路由还找不到 diamonds 那批）。
    */
-  const suffix = LIST_PATH ? LIST_TAG : (IS_AMOUNT_THEME ? THEME_ARG : variant);
+  const suffix = IS_AMOUNT_THEME ? THEME_ARG : variant;
   // 标题按主播区分：萱萱 = 园区充电榜，其他 = 直播感谢榜
-  const rankTitle = RANK_TITLE || rankTitleFor(meta.target);
+  const rankTitle = rankTitleFor(meta.target);
   const n = users.length;
   const topN = Math.min(10, n);
   const restCount = n - topN;
-  meta.gifters = LIST_PATH ? String(n) : (n >= 100 ? '100+' : String(n));
+  meta.gifters = n >= 100 ? '100+' : String(n);
   meta.count = n;
   meta.capped = n >= 100;
   meta.total = magTotal(users);
   meta.topAvatars = users.slice(0, 3).map(u => u.avatar).filter(Boolean);      // 四页共用同一组色晕来源（榜主 + 总榜前三）
-  const base = path.join(outputDir, `thanks_rank_${LIST_PATH ? LIST_TAG : sessionIds.join('-')}_${suffix}`);
+  const base = path.join(outputDir, `thanks_rank_${sessionIds.join('-')}_${suffix}`);
   console.log(`📐 模板 ${variant}${THEME_ARG ? '' : '（默认）'} · ${n} 人${MAG_AMOUNT ? ' · 收礼合计 ' + fmtD(meta.total) : ''}`);
   console.log(`🎨 背景 ${BG.name} · 强度 ${BG.strength} · 饱和 ×${BG.sat} · 模糊 ×${BG.blur}${BG.on ? '' : '（无色场）'}`);
-  await renderMag(withUnit(magTopHTML(variant, users.slice(0, topN), meta)), `${base}_p1.jpg`, rankTitle);
+  await renderMag(magTopHTML(variant, users.slice(0, topN), meta), `${base}_p1.jpg`, rankTitle);
   if (restCount > 0) {
     const perPage = 30;                                  // 固定每页 30 人 = 两栏各 15 行
     const listPages = Math.max(1, Math.ceil(restCount / perPage));
@@ -486,7 +458,7 @@ async function renderMagazine(variant, users, meta) {
       if (start >= end) continue;
       const label = `第 ${start + 1}-${end} 名`;
       console.log(`🖼️  名次页 ${i + 2}/${listPages + 1} (${label})`);
-      const listHtml = withUnit(rankListHTML(variant, users.slice(start, end), meta, label));
+      const listHtml = rankListHTML(variant, users.slice(start, end), meta, label);
       await renderMag(listHtml, `${base}_p${i + 2}.jpg`, rankTitle);
     }
   }
@@ -1666,12 +1638,6 @@ function dpBgBlobs(users, meta, blurPx, veilOp) {
   const blobs = picks.map((u, i) => `<span class="blob" style="background-image:url('${esc(u)}');left:${pos[i][0]}px;top:${pos[i][1]}px;width:${pos[i][2]}px;height:${pos[i][2]}px;filter:blur(${Math.round(blurPx * BG.blur)}px) saturate(${BG.sat})"></span>`).join('');
   return baseLayer + blobs + veil;
 }
-function dpBgLayers(meta, blurPx, veilOp) {
-  // 指定照片做模糊背景（--bgimg）：整页铺满 + 蒙层，替代默认的头像色晕
-  const url = meta.bgImage || meta.avatar || '';
-  return `${url ? `<span class="bgimg" style="background-image:url('${esc(url)}');filter:blur(${blurPx}px) saturate(0.45) brightness(1.04)"></span>` : ''}
-    <span class="veil" style="background:rgba(242,240,236,${veilOp})"></span>`;
-}
 function dpHead(meta, smallLabel) {
   return `<div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;border-bottom:1px solid ${DP.hair}">
       <span class="lbl">${smallLabel}</span><span class="lbl">${rankDate(meta.dateStr)}</span></div>
@@ -1721,7 +1687,7 @@ body{background:${DP.bg};color:${DP.ink};font-family:'Noto Sans SC',system-ui,sa
 function dgTopHTML(users, meta) {
   const rows = users.slice(0, 10).map(u => dpRow(u, 30, 14.5)).join('');
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">${dpFontLink()}<style>${dgCSS()}</style></head><body>
-  <div class="page">${meta.bgImage ? dpBgLayers(meta, 14, 0.34) : dpBgBlobs(users, meta, 62, 0.42)}<span class="watermark">${meta.count || meta.gifters}</span>
+  <div class="page">${dpBgBlobs(users, meta, 62, 0.42)}<span class="watermark">${meta.count || meta.gifters}</span>
     <div class="inner">
       ${dpHead(meta, '前十名')}
       <div class="glass"><div class="rows">${rows}</div></div>
@@ -1753,7 +1719,7 @@ function dgListHTML(users, meta, pageLabel) {
     `<div style="flex:1;min-width:0;display:grid;grid-auto-rows:${rowH}px;gap:${GAP}px;align-content:start">${pad(arr)}</div>`;
   const grid = `<div style="display:flex;gap:14px;align-items:flex-start">${col(left)}${col(right)}</div>`;
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">${dpFontLink()}<style>${dgCSS()}</style></head><body>
-  <div class="page">${meta.bgImage ? dpBgLayers(meta, 12, 0.38) : dpBgBlobs(users, meta, 58, 0.40)}
+  <div class="page">${dpBgBlobs(users, meta, 58, 0.40)}
     <div class="inner">
       <div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;border-bottom:1px solid ${DP.hair}">
         <span class="lbl">园区充电榜</span><span class="lbl">${esc(pageLabel)}</span></div>
@@ -1872,24 +1838,6 @@ async function resolveAvatar(targetNickname) {
 }
 
 async function main(){
-  if (LIST_PATH) {
-    if (!MAG_VARIANT) { console.error('--list 只能配主题模板（classic 老版需要 session_id）'); process.exit(1); }
-    let bgImage = '';
-    const BGIMG_ARG = optArg('bgimg', '');
-    if (BGIMG_ARG) {
-      if (!fs.existsSync(BGIMG_ARG)) { console.error(`背景图不存在: ${BGIMG_ARG}`); process.exit(1); }
-      const ext = (path.extname(BGIMG_ARG).slice(1) || 'jpeg').toLowerCase();
-      bgImage = `data:image/${ext === 'jpg' ? 'jpeg' : ext};base64,${fs.readFileSync(BGIMG_ARG).toString('base64')}`;
-    }
-    const users = await getData();
-    users.forEach((u, i) => { if (!u._rank) u._rank = i + 1; });
-    console.log(`📋 名单模式 ${LIST_PATH} · ${users.length} 人`);
-    await renderMagazine(MAG_VARIANT, users, {
-      target: target || RANK_TITLE || 'Fire限定101', avatar: TARGET_AVATAR, dateStr: LIST_DATE, sessionStr: '', bgImage,
-    });
-    console.log(`\n✅ Done (${MAG_VARIANT} · list)!`);
-    return;
-  }
   // 自动获取头像
   TARGET_AVATAR = await resolveAvatar(target);
   // 计算日期范围
