@@ -5,6 +5,7 @@
 
 const Database = require('better-sqlite3');
 const { sessionUserKey } = require('./lib/gift-utils.js');
+const { pickDisplayUser } = require('./lib/user-display.js');
 const path = require('path');
 const fs = require('fs');
 
@@ -1080,12 +1081,10 @@ function buildOverviewTotals(d, sessionId, dedupedGifts, aggDanmaku) {
     // 单场归并键：匿名用户靠 webcast_uid 区分，否则所有人共用 '111111' 被合并
     const key = sessionUserKey(g);
     const av = g.avatar_url || g.avatar || null;
-    if (!userMap[key]) userMap[key] = { user_sec_uid: uid, webcast_uid: g.webcast_uid || null, nickname: nick, avatar_url: av, total_diamonds: 0, gift_count: 0 };
+    if (!userMap[key]) userMap[key] = { user_sec_uid: uid, webcast_uid: g.webcast_uid || null, nickname: nick, avatar_url: av, total_diamonds: 0, gift_count: 0, _rows: [] };
     if (!userMap[key].webcast_uid && g.webcast_uid) userMap[key].webcast_uid = g.webcast_uid;
-    if (nick && !nick.startsWith('神秘人')) {
-      userMap[key].nickname = nick;
-      if (av) userMap[key].avatar_url = av;
-    }
+    // 昵称/头像先全收着，循环结束后用 pickDisplayUser 统一挑（真名优先，和榜单/主播榜同一套规则）
+    userMap[key]._rows.push({ nickname: nick, avatar_url: av });
     userMap[key].total_diamonds += g.total_diamonds || 0;
     userMap[key].gift_count += g.repeat_count || 1;
 
@@ -1093,6 +1092,13 @@ function buildOverviewTotals(d, sessionId, dedupedGifts, aggDanmaku) {
     if (!giftTypeMap[gk]) giftTypeMap[gk] = { gift_count: 0, diamonds: 0 };
     giftTypeMap[gk].gift_count += g.repeat_count || 1;
     giftTypeMap[gk].diamonds += g.total_diamonds || 0;
+  }
+  // 昵称统一走 pickDisplayUser：真名优先，名字和头像取同一条记录
+  for (const u of Object.values(userMap)) {
+    const picked = pickDisplayUser(u._rows || []);
+    u.nickname = picked.nickname || u.nickname || '';
+    u.avatar_url = picked.avatar_url || null;
+    delete u._rows;
   }
   const insU = d.prepare('INSERT INTO session_user_gift_totals (session_id, user_sec_uid, webcast_uid, nickname, avatar_url, total_diamonds, gift_count) VALUES (?,?,?,?,?,?,?)');
   for (const u of Object.values(userMap)) insU.run(sessionId, u.user_sec_uid, u.webcast_uid || null, u.nickname, u.avatar_url, u.total_diamonds, u.gift_count);
@@ -1130,11 +1136,19 @@ async function buildPrecomputed(d, sessionId, dedupedGifts) {
   for (const g of dedupedGifts) {
     const uid = sessionUserKey(g);
     const av = g.avatar_url || g.avatar || null;
-    if (!giftUserMap[uid]) giftUserMap[uid] = { nickname: g.nickname, avatar_url: av, user_sec_uid: g.user_sec_uid, webcast_uid: g.webcast_uid || null, total_diamonds: 0, gift_count: 0 };
+    if (!giftUserMap[uid]) giftUserMap[uid] = { nickname: g.nickname, avatar_url: av, user_sec_uid: g.user_sec_uid, webcast_uid: g.webcast_uid || null, total_diamonds: 0, gift_count: 0, _rows: [] };
     if (!giftUserMap[uid].webcast_uid && g.webcast_uid) giftUserMap[uid].webcast_uid = g.webcast_uid;
-    if (g.nickname && !g.nickname.startsWith('神秘人')) { giftUserMap[uid].nickname = g.nickname; if (av) giftUserMap[uid].avatar_url = av; }
+    if (g.nickname) giftUserMap[uid]._rows.push({ nickname: g.nickname, avatar_url: av });
     giftUserMap[uid].total_diamonds += g.total_diamonds || 0;
     giftUserMap[uid].gift_count += g.repeat_count || 1;
+  }
+  // 昵称统一走 pickDisplayUser：真名优先，名字和头像取同一条记录
+  for (const u of Object.values(giftUserMap)) {
+    if (!u._rows || !u._rows.length) continue;
+    const picked = pickDisplayUser(u._rows);
+    u.nickname = picked.nickname || u.nickname || '';
+    u.avatar_url = picked.avatar_url || null;
+    delete u._rows;
   }
   const giftRanking = Object.values(giftUserMap).sort((a, b) => b.total_diamonds - a.total_diamonds).slice(0, 20);
   // 补全缺失的头像：从 gifts 表按 uid/nickname 查
