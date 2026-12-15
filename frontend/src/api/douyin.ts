@@ -131,7 +131,6 @@ export interface SessionDetail {
   anchorRanking?: AnchorRankItem[]
   danmakuRanking?: DanmakuRankItem[]
   danmakuWords?: { content: string; cnt: number }[]
-  danmaku?: DanmakuItem[]
   hasReport?: boolean
 }
 
