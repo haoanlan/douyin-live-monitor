@@ -500,7 +500,10 @@ async function shutdown(signal) {
   _shuttingDown = true;
   console.log(`[dashboard] 收到 ${signal}，正在退出...`);
   try {
-    await monitor.stopWorker({ closeDb: false });
+    // 嵌入模式：worker 在本进程里，必须刷库 + 收尾场次再退。
+    // 独立模式（DASHBOARD_EMBED_WORKER=0）：worker 是另一个进程，这里碰它会误删它的
+    // monitor.pid（stopWorker 会 unlink PID_FILE）、还会清掉它还没收尾的状态 —— 别动它。
+    if (EMBED_WORKER) await monitor.stopWorker({ closeDb: false });
   } catch (e) {
     console.error('[dashboard] 停止 worker 异常:', e.message);
   }
