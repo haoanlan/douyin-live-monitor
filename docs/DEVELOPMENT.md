@@ -12,9 +12,9 @@
 npm install                                   # 后端依赖
 cd frontend && npm install && npm run build   # 前端构建（含 vue-tsc 类型检查）
 npm test                                      # node:test，32 个用例，约 130ms
-node web-dashboard.js                         # 单进程启动（内嵌 worker）
-DASHBOARD_EMBED_WORKER=0 node web-dashboard.js  # 只跑面板，不采集
-node monitor.js --daemon                      # 独立 worker（拆分模式）
+node web-dashboard.js                         # 单进程启动（内嵌 worker，默认）
+node monitor.js --daemon                      # 独立 worker（配合下一行 = 两进程，生产用）
+DASHBOARD_EMBED_WORKER=0 node web-dashboard.js  # 只跑面板；控制命令走 monitor.sock，worker 需另行启动
 node scripts/build-release.js                 # 打 win/linux 发布包
 
 # 批量查粉丝团等级（从库里取送礼粉丝，匿名 ttwid，风控空响应自动换 ttwid）

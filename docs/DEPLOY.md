@@ -6,8 +6,9 @@
 
 | 组件 | 进程 | 端口 | 说明 |
 | --- | --- | --- | --- |
-| 看板 + 采集 | `node web-dashboard.js`（内嵌 worker） | 9871 | 浏览器访问；REST + 静态前端 |
-| Go 抓取代理 | `douyinLive-linux-amd64` | 1088 | 只监听内网；看板自动拉起 |
+| 看板（HTTP） | `node web-dashboard.js`（`DASHBOARD_EMBED_WORKER=0`） | 9871 | 浏览器访问；REST + 静态前端 |
+| 采集 worker | `node monitor.js --daemon` | — | WebSocket 采集、写库、托管 Go 代理；控制走 `monitor.sock`（Windows 为命名管道） |
+| Go 抓取代理 | `douyinLive-linux-amd64` | 1088 | 只监听内网；worker 自动拉起 |
 | SQLite | `db/douyin.db` | — | WAL 模式，约 1GB+，**不要放进镜像** |
 
 最低配置：1 核 1G 能跑；出图（Chromium）建议 2G 内存以上。磁盘按数据量估：
@@ -65,7 +66,7 @@ chmod +x douyinLive-linux-amd64
 3. 实测三件事：Xvfb 在不在、字体在不在、Chromium 的动态库缺不缺；
    缺什么装什么，齐了直接跳过；
 4. 把 Chromium 下到项目目录 `.pw-browsers`、字体下到 `.runtime-fonts`（都在挂载盘，重建容器不丢）；
-5. `exec node web-dashboard.js`，node 成为容器主进程。
+5. 后台起 `node monitor.js --daemon`（采集 worker），再 `DASHBOARD_EMBED_WORKER=0 exec node web-dashboard.js`，node 成为容器主进程。
 
 想彻底跳过 apt（重启秒起）：构建运行环境镜像，把依赖烘进镜像。
 
@@ -146,9 +147,11 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now douyin-monitor douyin-dashboard
 ```
 
-> 两个 unit 是「守护进程 + 看板分开跑」的旧模式。现在默认单进程
-> （`node web-dashboard.js` 内嵌 worker），只启用 `douyin-dashboard.service` 就够。
-> 只有需要独立控制 worker 时才跑两个。
+> 两个 unit 现在是**两进程模式**：`douyin-dashboard.service` 带 `DASHBOARD_EMBED_WORKER=0`，
+> worker 由 `douyin-monitor.service` 单独起（控制走 `monitor.sock`）。
+> 想退回单进程（`node web-dashboard.js` 内嵌 worker）：删掉 dashboard unit 里的
+> `DASHBOARD_EMBED_WORKER=0` 并停掉 `douyin-monitor.service` 即可（`deploy/deploy.sh`
+> 生成的单 unit 就是这种）。
 
 常用命令：
 

@@ -9,7 +9,7 @@
 #   · apt 安装 xvfb（虚拟屏，扫码登录的有头浏览器需要）
 #   · 把 chromium 下到项目目录 .pw-browsers（挂载出来的，重建容器也不丢）
 #   · 起 Xvfb :99 并 export DISPLAY
-#   · exec node web-dashboard.js（node 成为容器主进程）
+#   · 后台起 node monitor.js --daemon（采集 worker），再 exec node web-dashboard.js（node 成为容器主进程）
 #
 # 不需要你手动进容器装任何东西。
 # =============================================================================
