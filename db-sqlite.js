@@ -853,11 +853,6 @@ async function createSession(streamerId, roomTitle, roomId) {
   return info.lastInsertRowid;
 }
 
-/** 获取当前直播 session */
-async function getCurrentSession() {
-  const d = getDb();
-  return d.prepare('SELECT * FROM sessions WHERE end_time IS NULL ORDER BY start_time DESC LIMIT 1').get() || null;
-}
 
 /** 结束 session */
 async function endSession(sessionId, durationSeconds, filePath) {
@@ -996,40 +991,6 @@ function bridgeAnonymousIdentity(sessionId) {
   return changed;
 }
 
-/**
- * 回退匿名身份桥接：按审计表把被改过的行还原成原始匿名值。
- *
- * @param {number} [sessionId] 只回退某个场次；不传则回退全部
- * @returns {number} 还原的行数
- */
-function rollbackAnonBridge(sessionId) {
-  const d = getDb();
-  let logs;
-  try {
-    logs = sessionId
-      ? d.prepare('SELECT * FROM anon_bridge_log WHERE session_id = ? ORDER BY id DESC').all(sessionId)
-      : d.prepare('SELECT * FROM anon_bridge_log ORDER BY id DESC').all();
-  } catch (e) {
-    return 0;
-  }
-  if (!logs.length) return 0;
-  const upd = {};
-  for (const t of ['gifts', 'danmaku', 'members']) {
-    upd[t] = d.prepare(`UPDATE ${t} SET user_sec_uid = ?, user_display_id = ? WHERE rowid = ?`);
-  }
-  let n = 0;
-  const run = d.transaction(() => {
-    for (const l of logs) {
-      if (!upd[l.tbl]) continue;
-      upd[l.tbl].run(l.old_sec_uid, l.old_display_id, l.row_id);
-      n++;
-    }
-    if (sessionId) d.prepare('DELETE FROM anon_bridge_log WHERE session_id = ?').run(sessionId);
-    else d.prepare('DELETE FROM anon_bridge_log').run();
-  });
-  run();
-  return n;
-}
 
 /**
  * 重算某个场次的聚合数据（agg_* + 预聚合表）。
@@ -1441,60 +1402,12 @@ async function insertMembers(sessionId, items) {
 
 /** 礼物排行 */
 
-/** 弹幕查询 */
-async function getDanmaku(sessionId, { user = '', page = 1, limit = 100 } = {}) {
-  const d = getDb();
-  let where = 'WHERE session_id = ?';
-  const params = [sessionId];
-  if (user) {
-    where += ' AND nickname LIKE ?';
-    params.push(`%${user}%`);
-  }
-  const { cnt } = d.prepare(`SELECT COUNT(*) as cnt FROM danmaku ${where}`).get(...params);
-  const offset = (page - 1) * limit;
-  const items = d.prepare(`SELECT * FROM danmaku ${where} ORDER BY id DESC LIMIT ? OFFSET ?`)
-    .all(...params, limit, offset);
-  return { items, total: cnt, page, limit };
-}
 
-/** 词云 */
-async function getWordCloud(sessionId, limit = 100) {
-  const d = getDb();
-  return d.prepare(`
-    SELECT content as text, COUNT(*) as count
-    FROM danmaku
-    WHERE session_id = ? AND content IS NOT NULL AND content != ''
-    GROUP BY content
-    ORDER BY count DESC
-    LIMIT ?
-  `).all(sessionId, limit);
-}
 
 /** 团员排名 */
 
-/** 主播列表 */
-async function getStreamers() {
-  const d = getDb();
-  const rows = d.prepare(`
-    SELECT s.*,
-      (SELECT room_title FROM sessions WHERE streamer_id = s.id AND end_time IS NULL ORDER BY start_time DESC LIMIT 1) as live_title,
-      EXISTS(SELECT 1 FROM sessions WHERE streamer_id = s.id AND end_time IS NULL) as live
-    FROM streamers s ORDER BY s.name
-  `).all();
-  return rows.map(r => ({ ...r, live: !!r.live }));
-}
 
-/** 主播场次列表 */
-async function getSessions(streamerId) {
-  const d = getDb();
-  return d.prepare('SELECT * FROM sessions WHERE streamer_id = ? ORDER BY start_time DESC').all(streamerId);
-}
 
-/** 单场详情 */
-async function getSession(sessionId) {
-  const d = getDb();
-  return d.prepare('SELECT * FROM sessions WHERE id = ?').get(sessionId) || null;
-}
 
 async function updateStreamerName(sessionId, name, avatar) {
   const d = getDb();
@@ -1532,10 +1445,9 @@ async function close() {
 
 module.exports = {
   init, getPool, getDb,
-  upsertStreamer, createSession, getCurrentSession, endSession, recomputeSessionAggregates, updateSessionStats,
-  bridgeAnonymousIdentity, rollbackAnonBridge,
+  upsertStreamer, createSession, endSession, recomputeSessionAggregates, updateSessionStats,
+  bridgeAnonymousIdentity,
   insertDanmaku, insertGifts, insertMembers,
-  getDanmaku, getWordCloud,
-  getStreamers, getSessions, getSession, close,
+  close,
   updateStreamerName, updateStreamerAvatar
 };
