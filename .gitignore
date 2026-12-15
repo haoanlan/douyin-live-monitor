@@ -63,6 +63,7 @@ frontend/dist/
 frontend/node_modules/
 frontend/pnpm-lock.yaml
 frontend/.tsbuildinfo
+frontend/tsconfig.*.tsbuildinfo
 frontend/db/
 frontend/docs/
 frontend/.vscode/
