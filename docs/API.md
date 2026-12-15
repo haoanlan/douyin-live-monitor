@@ -86,7 +86,6 @@
 | GET | `/api/overview` | 总览聚合（5 分钟缓存） |
 | GET | `/api/overview/warmup` | 预热缓存 |
 | GET | `/api/status` | 采集状态 + 代理健康 |
-| GET | `/api/danmaku/search?q=` | 弹幕搜索 |
 | GET | `/api/users/search?q=` | 昵称模糊搜索 |
 | GET | `/api/users/:secUid` | 用户画像 |
 | GET | `/api/anonymous-lookup?q=` | 匿名用户跨主播查询 |
