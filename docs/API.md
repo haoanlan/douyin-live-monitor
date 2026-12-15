@@ -55,7 +55,6 @@
 | GET | `/api/sessions?streamerId=&limit=&offset=` | 场次列表 |
 | GET | `/api/sessions/:id/detail` | 场次详情（含最新 200 条明细） |
 | GET | `/api/sessions/:id/gift-details` | 全量礼物明细（分页） |
-| GET | `/api/sessions/:id/gifts` | 礼物记录 |
 | GET | `/api/sessions/:id/danmaku` | 弹幕记录 |
 | GET | `/api/sessions/:id/online` | 在线人数曲线 |
 | GET | `/api/sessions/:id/anchor-gifts` | 某主播收到的礼物（按人） |
