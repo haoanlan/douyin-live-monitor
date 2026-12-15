@@ -78,7 +78,6 @@
 | GET | `/api/hosts` | 主播维度汇总 |
 | GET | `/api/hosts/:id/sessions` | 某主播的场次 |
 | GET | `/api/hosts/trends?hostIds=..&range=30d&granularity=day` | 趋势 |
-| GET | `/api/trends` | 趋势（旧入口，保留） |
 
 ## 总览与查询
 
