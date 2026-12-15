@@ -1427,8 +1427,6 @@ export function deleteManualGift(id: number) {
   return request.del<{ ok: boolean }>({ timeout: 60000, url: `/api/gifts/manual/${id}` })
 }
 
-/** 所有虚拟身份（manual:*），供"确认后合并"用 */
-/** 把虚拟身份合并到真实 sec_uid（只改归属，不动金额；幂等） */
 /** 最近的场次列表（补录礼物时选场次用） */
 export interface ManualGiftRow {
   id: number

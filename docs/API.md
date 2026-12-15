@@ -105,8 +105,6 @@
 | GET | `/api/sessions/:id/gifts/manual` | 某场补录记录 |
 | POST | `/api/sessions/:id/gifts/manual` | 补录一条礼物 |
 | DELETE | `/api/gifts/manual/:id` | 撤销补录 |
-| GET | `/api/manual/users` | 虚拟用户列表 |
-| POST | `/api/manual/merge` | 把 `manual:x` 合并到真实 uid |
 
 ## 通知
 
