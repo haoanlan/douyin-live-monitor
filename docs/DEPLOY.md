@@ -66,7 +66,7 @@ chmod +x douyinLive-linux-amd64
 3. 实测三件事：Xvfb 在不在、字体在不在、Chromium 的动态库缺不缺；
    缺什么装什么，齐了直接跳过；
 4. 把 Chromium 下到项目目录 `.pw-browsers`、字体下到 `.runtime-fonts`（都在挂载盘，重建容器不丢）；
-5. 后台起 `node monitor.js --daemon`（采集 worker，带监管循环：崩溃/被杀 5 秒后自动拉起，连续失败退避到 60 秒；界面点「停止监控」后不拉起，等再点「启动」），再 `DASHBOARD_EMBED_WORKER=0 exec node web-dashboard.js`，node 成为容器主进程。
+5. 后台起监管进程 `node lib/worker-supervisor.js`（它负责拉起 `node monitor.js --daemon`，崩溃/被杀 5 秒后自动拉起、连续失败退避到 60 秒；界面点「停止监控」后不拉起，等再点「启动」；日志 `logs/worker-supervisor.log`），再 `DASHBOARD_EMBED_WORKER=0 exec node web-dashboard.js`，node 成为容器主进程。
 
 想彻底跳过 apt（重启秒起）：构建运行环境镜像，把依赖烘进镜像。
 

@@ -276,38 +276,10 @@ done
 # 5) 启动（exec 让 node 成为容器主进程）
 # ---------------------------------------------------------------------------
 # 两进程模式：采集 worker 独立进程（原来嵌在仪表盘进程里，一次慢查询就会卡住采集）
-info "启动监控 worker: node monitor.js --daemon"
-node monitor.js --daemon >/dev/null 2>&1 &
-
-# worker 监管：容器里没有 systemd，worker 崩了（OOM / 未捕获异常 / 被 kill）原来就再也不会起来。
-# 靠 monitor.pid 判断「该不该拉起」：
-#   · PID 文件还在但进程不在了 = 非正常退出 → 5 秒后重新拉起（连续快速失败退避到 60 秒）
-#   · PID 文件没了 = 用户点了「停止监控」（worker 停止时自己删的）→ 不自动拉起，等界面再点「启动」
-#   · PID 还活着 = 正常（也可能是用户从界面刚点「启动」拉起来的），什么都不做
-(
-  fails=0
-  while true; do
-    pid="$(sed -n 's/.*"pid"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' monitor.pid 2>/dev/null | head -n 1)"
-    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-      sleep 5
-      continue
-    fi
-    if [ -f monitor.pid ]; then
-      t0=$(date +%s)
-      rc=0
-      node monitor.js --daemon >/dev/null 2>&1 || rc=$?
-      ran=$(( $(date +%s) - t0 ))
-      if [ "$ran" -ge 60 ]; then fails=0; fi
-      fails=$((fails + 1))
-      delay=$((fails * 5))
-      if [ "$delay" -gt 60 ]; then delay=60; fi
-      printf '[entry] worker 异常退出 (rc=%s，运行 %ss)，%ss 后重新拉起\n' "$rc" "$ran" "$delay"
-      sleep "$delay"
-    else
-      sleep 5
-    fi
-  done
-) &
+# 由监管进程 lib/worker-supervisor.js 负责起 worker 并在它崩溃后拉起
+# （用户点「停止监控」后不拉起，等界面再点「启动」；规则见该文件头注释）
+info "启动监控 worker（监管进程: lib/worker-supervisor.js）"
+node lib/worker-supervisor.js >/dev/null 2>&1 &
 
 export DASHBOARD_EMBED_WORKER=0
 info "启动 node web-dashboard.js"
