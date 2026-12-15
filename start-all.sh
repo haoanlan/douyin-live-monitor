@@ -125,7 +125,7 @@ case "${1:-start}" in
     if port_listening 9871; then
       echo "   9871 已在监听，跳过"
     else
-      nohup node web-dashboard.js >> "$LOG_DIR/dashboard.log" 2>&1 &
+      DASHBOARD_EMBED_WORKER=0 nohup node web-dashboard.js >> "$LOG_DIR/dashboard.log" 2>&1 &
       echo $! > "$PID_DASH"
       sleep 2
       port_listening 9871 && echo "   已启动 PID $(cat "$PID_DASH") → http://127.0.0.1:9871" \

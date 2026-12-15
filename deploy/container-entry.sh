@@ -275,5 +275,9 @@ done
 # ---------------------------------------------------------------------------
 # 5) 启动（exec 让 node 成为容器主进程）
 # ---------------------------------------------------------------------------
+# 两进程模式：采集 worker 独立进程（原来嵌在仪表盘进程里，一次慢查询就会卡住采集）
+info "启动监控 worker: node monitor.js --daemon"
+node monitor.js --daemon >/dev/null 2>&1 &
+export DASHBOARD_EMBED_WORKER=0
 info "启动 node web-dashboard.js"
 exec node web-dashboard.js

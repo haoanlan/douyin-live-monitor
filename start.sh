@@ -7,5 +7,5 @@ pkill -f "node web-dashboard.js" 2>/dev/null
 sleep 2
 nohup node monitor.js --daemon > /dev/null 2>&1 &
 echo "monitor started, pid=$!"
-nohup node web-dashboard.js > /dev/null 2>&1 &
+DASHBOARD_EMBED_WORKER=0 nohup node web-dashboard.js > /dev/null 2>&1 &
 echo "dashboard started, pid=$!"

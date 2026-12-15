@@ -54,13 +54,23 @@ function writeLauncher(dir, plat, proxy, hasProxy) {
   if (plat === 'win') {
     fs.writeFileSync(
       path.join(dir, 'start.bat'),
-      '@echo off\r\ncd /d %~dp0\r\necho Starting http://127.0.0.1:9871\r\nnode web-dashboard.js\r\npause\r\n',
+      '@echo off\r\n' +
+      'cd /d %~dp0\r\n' +
+      'rem 两进程：采集 worker 独立进程 + 仪表盘（worker 不再嵌进仪表盘）\r\n' +
+      'set DASHBOARD_EMBED_WORKER=0\r\n' +
+      'start "" /b node monitor.js --daemon\r\n' +
+      'echo Starting http://127.0.0.1:9871\r\n' +
+      'node web-dashboard.js\r\n' +
+      'pause\r\n',
       'utf8'
     );
   } else {
     fs.writeFileSync(
       path.join(dir, 'start.sh'),
-      '#!/usr/bin/env bash\nset -e\ncd "$(dirname "$0")"\n[ -d node_modules ] || npm install --omit=dev\nexec node web-dashboard.js\n',
+      '#!/usr/bin/env bash\nset -e\ncd \"$(dirname \"$0\")\"\n[ -d node_modules ] || npm install --omit=dev\n' +
+      'node monitor.js --daemon >/dev/null 2>&1 &\n' +
+      "trap 'kill $! 2>/dev/null' EXIT INT TERM\n" +
+      'DASHBOARD_EMBED_WORKER=0 node web-dashboard.js\n',
       'utf8'
     );
   }
