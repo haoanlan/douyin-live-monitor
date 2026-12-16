@@ -3,7 +3,7 @@
  */
 const { test, describe } = require('node:test');
 const assert = require('node:assert');
-const { comboDedupGifts } = require('../lib/gift-utils');
+const { comboDedupGifts, getGiftIconLookup } = require('../lib/gift-utils');
 
 describe('comboDedupGifts', () => {
   test('空数组返回空数组', () => {
@@ -227,4 +227,33 @@ describe('comboDedupGifts', () => {
     assert.strictEqual(r.length, 2);
   });
 
+});
+
+
+describe('getGiftIconLookup', () => {
+  // 懒加载图标：按名字点查（走 idx_gifts_gift_name），命中后把同名缺图标的行补上
+  let Database = null;
+  try {
+    Database = require('better-sqlite3');
+  } catch (e) {
+    Database = null;
+  }
+
+  test('按名字点查图标；命中后补写同名缺 icon 的行；查不到返回 null', { skip: !Database }, () => {
+    const db = new Database(':memory:');
+    db.exec('CREATE TABLE gifts (id INTEGER PRIMARY KEY, gift_name TEXT, icon TEXT)');
+    const ins = db.prepare('INSERT INTO gifts (gift_name, icon) VALUES (?, ?)');
+    ins.run('跑车', 'http://a.png');
+    ins.run('跑车', null);
+    ins.run('跑车', '');
+    ins.run('从来没图标', null);
+    const lookup = getGiftIconLookup(db);
+    assert.strictEqual(lookup('跑车'), 'http://a.png');
+    assert.strictEqual(
+      db.prepare("SELECT COUNT(*) c FROM gifts WHERE gift_name = '跑车' AND (icon IS NULL OR icon = '')").get().c,
+      0
+    );
+    assert.strictEqual(lookup('从来没图标'), null);
+    assert.strictEqual(lookup(''), null);
+  });
 });
