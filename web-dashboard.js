@@ -432,28 +432,12 @@ async function start() {
       console.warn('[upstage] 建表失败:', e.message);
     }
     /*
-     * 上场提醒的心跳：10 秒一次，判离场 + 补发挂起项。
-     * 用 unref 让进程能正常退出。
+     * 上场提醒的 tick（判离场 / 补发挂起项）与团员榜预热原来挂在这里，
+     * 已移到 worker 启动里（lib/worker/lifecycle.js）：
+     * 引擎的「最近一帧时间」是进程内 Map，而人脸 / PK 容器帧只在 worker 的
+     * message-handler 里喂给 engine。拆成两进程后 dashboard 从没收到过帧，
+     * tick 每次都被「全局断流」判跳过 → present 永不复位 → 下一场不提醒。
      */
-    try {
-      const upstageEngine = require('./lib/upstage/engine');
-      const upstageTimer = setInterval(() => {
-        try { upstageEngine.tick(db.getDb()); } catch (e) { console.warn('[upstage] tick 失败:', e.message); }
-      }, 10000);
-      if (typeof upstageTimer.unref === 'function') upstageTimer.unref();
-
-      /*
-       * 自动模式：每 60 秒把「关注名单里的房间」的团员榜预热一遍。
-       * 用户明确说过「不需要每次自己去拉接口 —— 只要是开启状态就自动推送」，
-       * 所以映射在后台维护，命中时直接有名字，不用等。
-       */
-      const warmTimer = setInterval(() => {
-        try { upstageEngine.warmRankMaps(db.getDb()); } catch (e) { console.warn('[upstage] 预热失败:', e.message); }
-      }, 60 * 1000);
-      if (typeof warmTimer.unref === 'function') warmTimer.unref();
-    } catch (e) {
-      console.warn('[upstage] 启动心跳失败:', e.message);
-    }
     /*
      * 礼物价格聚合表：启动先算一次（约 1.5 秒，扫 96 万行），之后每 10 分钟一次。
      *
